@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a450d2adf7f54249972323474ec664a, type: 3}
+  m_Name: WeaponCatalog
+  m_EditorClassIdentifier: MautKaKuva.Runtime::MautKaKuva.Data.WeaponCatalog
+  weapons:
+  - {fileID: 11400000, guid: f9cf33022e7794ade822809f43859d1c, type: 2}
+  - {fileID: 11400000, guid: 271cb5826ce9844f5b75bcb3153a41d2, type: 2}
+  - {fileID: 11400000, guid: 2f82b4a9827164f49a5242cd4fda2a32, type: 2}
+  - {fileID: 11400000, guid: d99b4f3e145e24223a04ad4af39c13ee, type: 2}
+  - {fileID: 11400000, guid: 88cb777901d764938bd9846e279a0bc2, type: 2}
+  - {fileID: 11400000, guid: db43b02d1eac24f7abf7324b5b8d56dd, type: 2}
+  - {fileID: 11400000, guid: d6ed0f6b8d9ad40ff9535412a0c51435, type: 2}
+  - {fileID: 11400000, guid: 9890d9d7999eb45d38894fa5ec549eb0, type: 2}
+  - {fileID: 11400000, guid: ca1cef5daaf294510bb0a9b3e78a1939, type: 2}
+  - {fileID: 11400000, guid: 6100a361e445243d883ddb2b941689fe, type: 2}
+  - {fileID: 11400000, guid: 47f4961a2e636476199854d2c62853a0, type: 2}
+  - {fileID: 11400000, guid: b5c9ab74a48cb49b3b25295f7ed4e2ad, type: 2}
+  - {fileID: 11400000, guid: d43cc83f3afc34575a1213865ec4b112, type: 2}
+  - {fileID: 11400000, guid: d904998dbde484b249380766651e996d, type: 2}
+  - {fileID: 11400000, guid: 5da614d3dca7f41dc80d02829c7ca872, type: 2}
+  - {fileID: 11400000, guid: 18a8eea0cc1fe403d920827350dfbfcf, type: 2}
+  - {fileID: 11400000, guid: 78ed9adff10814b8093b8ec1cb456675, type: 2}
+  - {fileID: 11400000, guid: b964a21679aa545cf9ca522c6f01bf45, type: 2}
+  - {fileID: 11400000, guid: 1620dfc15042b44959dabc9f8f168856, type: 2}

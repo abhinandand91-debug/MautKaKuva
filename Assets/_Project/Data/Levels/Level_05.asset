@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52fc399b0421f47a8bc9ff12214a4bf5, type: 3}
+  m_Name: Level_05
+  m_EditorClassIdentifier: MautKaKuva.Runtime::MautKaKuva.Data.LevelData
+  levelNumber: 5
+  enemyCount: 1
+  killsRequired: 1
+  enemyHealth: 150
+  difficulty: 0.5
+  isBoss: 1
+  bossName: Robin
+  enemiesFightEachOther: 1
+  hazards:
+  - {fileID: 11400000, guid: d82bd188110874e9eb048724b9de92b8, type: 2}
+  - {fileID: 11400000, guid: 11b33a1b54156431f9891daf3ee7c8b8, type: 2}
+  - {fileID: 11400000, guid: 42a4f9d68224948ba8787cd62bc52d2b, type: 2}
+  - {fileID: 11400000, guid: 3eb12b27ea3d44fc4aac335732710dad, type: 2}
+  enemyWeapons:
+  - {fileID: 11400000, guid: 88cb777901d764938bd9846e279a0bc2, type: 2}
+  - {fileID: 11400000, guid: d99b4f3e145e24223a04ad4af39c13ee, type: 2}

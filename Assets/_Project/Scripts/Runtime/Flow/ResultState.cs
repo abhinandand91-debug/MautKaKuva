@@ -1,0 +1,58 @@
+using MautKaKuva.Simulation;
+
+namespace MautKaKuva.Flow
+{
+    public sealed class ResultState : IGameState
+    {
+        private readonly GameSession session;
+        private readonly GameStateMachine machine;
+        private readonly GameStates states;
+        private bool won;
+
+        public ResultState(GameSession session, GameStateMachine machine, GameStates states)
+        {
+            this.session = session;
+            this.machine = machine;
+            this.states = states;
+        }
+
+        public void Enter()
+        {
+            session.Hud.SetVisible(false);
+            won = session.Match.Context.Result == MatchResult.Won;
+            session.ResultPanel.Show(won, session.Match.Context.Score.Kills);
+            session.ResultPanel.ContinueClicked += OnContinue;
+        }
+
+        public void Exit()
+        {
+            session.ResultPanel.ContinueClicked -= OnContinue;
+            session.ResultPanel.Hide();
+        }
+
+        public void Tick()
+        {
+        }
+
+        public void FixedTick()
+        {
+        }
+
+        private void OnContinue()
+        {
+            if (won)
+            {
+                AdvanceLevel();
+            }
+
+            machine.Change(states.Loadout);
+        }
+
+        private void AdvanceLevel()
+        {
+            int next = session.SelectedLevel + 1;
+            session.Progress.UnlockLevel(next);
+            session.SelectedLevel = next;
+        }
+    }
+}

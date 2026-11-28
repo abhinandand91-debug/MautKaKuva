@@ -1,0 +1,234 @@
+using System.Collections.Generic;
+using MautKaKuva.Simulation;
+using MautKaKuva.Utils;
+using UnityEngine;
+
+namespace MautKaKuva.Presentation
+{
+    public sealed class MatchPresenter : MonoBehaviour
+    {
+        [SerializeField] private CarView carPrefab;
+        [SerializeField] private ProjectileView projectilePrefab;
+        [SerializeField] private BombView bombPrefab;
+        [SerializeField] private PadView padPrefab;
+        [SerializeField] private Transform viewRoot;
+        [SerializeField] private Color playerColor = new Color(0.2f, 0.5f, 1f);
+        [SerializeField] private Color enemyColor = new Color(0.8f, 0.25f, 0.2f);
+        [SerializeField] private Color bossColor = new Color(0.6f, 0.2f, 0.8f);
+
+        private readonly Dictionary<int, CarView> carViews = new Dictionary<int, CarView>();
+        private readonly Dictionary<int, ProjectileView> projectileViews = new Dictionary<int, ProjectileView>();
+        private readonly Dictionary<int, BombView> bombViews = new Dictionary<int, BombView>();
+        private readonly Dictionary<int, PadView> padViews = new Dictionary<int, PadView>();
+        private ViewPool<CarView> carPool;
+        private ViewPool<ProjectileView> projectilePool;
+        private ViewPool<BombView> bombPool;
+        private MatchContext context;
+
+        public CarView PlayerView { get; private set; }
+
+        private void Awake()
+        {
+            carPool = new ViewPool<CarView>(carPrefab, viewRoot, 8);
+            projectilePool = new ViewPool<ProjectileView>(projectilePrefab, viewRoot, 32);
+            bombPool = new ViewPool<BombView>(bombPrefab, viewRoot, 4);
+        }
+
+        public void Begin(MatchContext matchContext)
+        {
+            context = matchContext;
+            CreateExistingViews();
+            Subscribe();
+        }
+
+        public void End()
+        {
+            Unsubscribe();
+            ReleaseAll();
+            context = null;
+            PlayerView = null;
+        }
+
+        private void LateUpdate()
+        {
+            if (context == null)
+            {
+                return;
+            }
+
+            float alpha = RenderAlpha();
+
+            foreach (CarView view in carViews.Values)
+            {
+                view.Render(alpha);
+            }
+
+            foreach (ProjectileView view in projectileViews.Values)
+            {
+                view.Render(alpha);
+            }
+        }
+
+        private float RenderAlpha()
+        {
+            return Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime);
+        }
+
+        private void CreateExistingViews()
+        {
+            for (int i = 0; i < context.Pads.Count; i++)
+            {
+                CreatePadView(context.Pads[i]);
+            }
+
+            for (int i = 0; i < context.Cars.Count; i++)
+            {
+                CreateCarView(context.Cars[i]);
+            }
+        }
+
+        private void Subscribe()
+        {
+            context.Events.CarSpawned += CreateCarView;
+            context.Events.CarDestroyed += OnCarDestroyed;
+            context.Events.ProjectileSpawned += CreateProjectileView;
+            context.Events.ProjectileRemoved += RemoveProjectileView;
+            context.Events.BombSpawned += CreateBombView;
+            context.Events.BombRemoved += RemoveBombView;
+            context.Events.PadKillStarted += OnPadKillStarted;
+        }
+
+        private void Unsubscribe()
+        {
+            context.Events.CarSpawned -= CreateCarView;
+            context.Events.CarDestroyed -= OnCarDestroyed;
+            context.Events.ProjectileSpawned -= CreateProjectileView;
+            context.Events.ProjectileRemoved -= RemoveProjectileView;
+            context.Events.BombSpawned -= CreateBombView;
+            context.Events.BombRemoved -= RemoveBombView;
+            context.Events.PadKillStarted -= OnPadKillStarted;
+        }
+
+        private void CreatePadView(PadState pad)
+        {
+            PadView view = Instantiate(padPrefab, viewRoot);
+            view.Bind(pad);
+            padViews[pad.Id] = view;
+        }
+
+        private void CreateCarView(CarState car)
+        {
+            if (carViews.ContainsKey(car.Id))
+            {
+                return;
+            }
+
+            CarView view = carPool.Get();
+            view.Bind(car, ColorFor(car));
+            carViews[car.Id] = view;
+
+            if (car.Id == context.PlayerCarId)
+            {
+                PlayerView = view;
+            }
+        }
+
+        private Color ColorFor(CarState car)
+        {
+            if (car.Team == CarTeam.Player)
+            {
+                return playerColor;
+            }
+
+            if (context.Level.IsBoss)
+            {
+                return bossColor;
+            }
+
+            return enemyColor;
+        }
+
+        private void OnCarDestroyed(CarState car, int killerId)
+        {
+            if (!carViews.TryGetValue(car.Id, out CarView view))
+            {
+                return;
+            }
+
+            carViews.Remove(car.Id);
+            carPool.Release(view);
+        }
+
+        private void CreateProjectileView(ProjectileState projectile)
+        {
+            ProjectileView view = projectilePool.Get();
+            view.Bind(projectile);
+            projectileViews[projectile.Id] = view;
+        }
+
+        private void RemoveProjectileView(ProjectileState projectile)
+        {
+            if (!projectileViews.TryGetValue(projectile.Id, out ProjectileView view))
+            {
+                return;
+            }
+
+            projectileViews.Remove(projectile.Id);
+            projectilePool.Release(view);
+        }
+
+        private void CreateBombView(BombState bomb)
+        {
+            BombView view = bombPool.Get();
+            view.Bind(bomb);
+            bombViews[bomb.Id] = view;
+        }
+
+        private void RemoveBombView(BombState bomb)
+        {
+            if (!bombViews.TryGetValue(bomb.Id, out BombView view))
+            {
+                return;
+            }
+
+            bombViews.Remove(bomb.Id);
+            bombPool.Release(view);
+        }
+
+        private void OnPadKillStarted(PadState pad, CarState victim)
+        {
+            if (padViews.TryGetValue(pad.Id, out PadView view))
+            {
+                view.StartKill(pad.KillTimer.Remaining);
+            }
+        }
+
+        private void ReleaseAll()
+        {
+            foreach (CarView view in carViews.Values)
+            {
+                carPool.Release(view);
+            }
+
+            foreach (ProjectileView view in projectileViews.Values)
+            {
+                projectilePool.Release(view);
+            }
+
+            foreach (BombView view in bombViews.Values)
+            {
+                bombPool.Release(view);
+            }
+
+            foreach (PadView view in padViews.Values)
+            {
+                Destroy(view.gameObject);
+            }
+
+            carViews.Clear();
+            projectileViews.Clear();
+            bombViews.Clear();
+            padViews.Clear();
+        }
+    }
+}

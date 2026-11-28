@@ -1,0 +1,20 @@
+id,displayName,kind,damage,cost,ammo,fireInterval,projectileSpeed,range,cooldown,duration,speedMultiplier,unlockLevel
+simple_guard,Simple Guard,Melee,10,10,0,0,0,0,0,0,1,1
+side_cutter,Side Cutter,Melee,20,20,0,0,0,0,0,0,1,1
+medium_knife_guard,Medium Knife Guard,Melee,15,15,0,0,0,0,0,0,1,6
+wheel_knife_1,Wheel Knife 1,Melee,5,5,0,0,0,0,0,0,1,6
+cutter_guard,Cutter Guard,Melee,30,30,0,0,0,0,0,0,1,11
+large_knife_guard,Large Knife Guard,Melee,20,20,0,0,0,0,0,0,1,11
+wheel_knife_2,Wheel Knife 2,Melee,10,10,0,0,0,0,0,0,1,11
+wheel_knife_3,Wheel Knife 3,Melee,15,15,0,0,0,0,0,0,1,16
+boost,Boost,Boost,0,20,0,0,0,0,5,1.5,1.6,6
+machine_gun_medium,Machine Gun (Medium),Projectile,5,50,150,0.15,30,18,0,0,1,21
+machine_gun_long,Machine Gun (Long),Projectile,5,55,200,0.15,34,26,0,0,1,21
+rocket_medium,Rocket (Medium),Projectile,30,70,50,0.8,22,20,0,0,1,26
+rocket_long,Rocket (Long),Projectile,30,75,70,0.8,26,28,0,0,1,26
+fire_medium,Fire (Medium),Fire,10,30,0,0,0,7,0,120,1,16
+fire_long,Fire (Long),Fire,10,35,0,0,0,9,0,150,1,16
+shield,Shield,Shield,0,20,0,0,0,0,300,20,1,16
+freeze,Freeze,Freeze,0,25,5,4,30,26,0,10,1,21
+ground_bomb,Ground Bomb,Bomb,50,15,2,1.5,0,3,0,0,1,26
+health_200,Health 200,HealthLock,0,0,0,0,0,0,0,0,1,31

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52fc399b0421f47a8bc9ff12214a4bf5, type: 3}
+  m_Name: Level_15
+  m_EditorClassIdentifier: MautKaKuva.Runtime::MautKaKuva.Data.LevelData
+  levelNumber: 15
+  enemyCount: 1
+  killsRequired: 1
+  enemyHealth: 160
+  difficulty: 0.6
+  isBoss: 1
+  bossName: Alex
+  enemiesFightEachOther: 1
+  hazards:
+  - {fileID: 11400000, guid: 1d4a3bcaa89964f00a9fee9e20cd0d60, type: 2}
+  - {fileID: 11400000, guid: 40adec2dc2a8c40688aaebce9d9251b1, type: 2}
+  - {fileID: 11400000, guid: 7374196fc478645bda8f25fec41bc2dd, type: 2}
+  - {fileID: 11400000, guid: 0abdfbdc8e1104935a65ae8a42b5a9cb, type: 2}
+  enemyWeapons:
+  - {fileID: 11400000, guid: b5c9ab74a48cb49b3b25295f7ed4e2ad, type: 2}
+  - {fileID: 11400000, guid: 9890d9d7999eb45d38894fa5ec549eb0, type: 2}
+  - {fileID: 11400000, guid: 88cb777901d764938bd9846e279a0bc2, type: 2}
+  - {fileID: 11400000, guid: 271cb5826ce9844f5b75bcb3153a41d2, type: 2}

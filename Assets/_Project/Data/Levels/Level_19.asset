@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52fc399b0421f47a8bc9ff12214a4bf5, type: 3}
+  m_Name: Level_19
+  m_EditorClassIdentifier: MautKaKuva.Runtime::MautKaKuva.Data.LevelData
+  levelNumber: 19
+  enemyCount: 6
+  killsRequired: 4
+  enemyHealth: 100
+  difficulty: 0.65
+  isBoss: 0
+  bossName: 
+  enemiesFightEachOther: 1
+  hazards:
+  - {fileID: 11400000, guid: fec9d088b8b6e42e1ba6e78470f777b4, type: 2}
+  enemyWeapons:
+  - {fileID: 11400000, guid: 9890d9d7999eb45d38894fa5ec549eb0, type: 2}
+  - {fileID: 11400000, guid: d99b4f3e145e24223a04ad4af39c13ee, type: 2}
+  - {fileID: 11400000, guid: f9cf33022e7794ade822809f43859d1c, type: 2}
+  - {fileID: 11400000, guid: 271cb5826ce9844f5b75bcb3153a41d2, type: 2}

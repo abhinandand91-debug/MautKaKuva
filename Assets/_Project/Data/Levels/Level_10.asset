@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52fc399b0421f47a8bc9ff12214a4bf5, type: 3}
+  m_Name: Level_10
+  m_EditorClassIdentifier: MautKaKuva.Runtime::MautKaKuva.Data.LevelData
+  levelNumber: 10
+  enemyCount: 1
+  killsRequired: 1
+  enemyHealth: 160
+  difficulty: 0.55
+  isBoss: 1
+  bossName: Marshal
+  enemiesFightEachOther: 1
+  hazards:
+  - {fileID: 11400000, guid: 31461943d659248fe892924de59a734a, type: 2}
+  - {fileID: 11400000, guid: b4caa425e15e748728dfe29e7d66b5c5, type: 2}
+  - {fileID: 11400000, guid: 27a99aa3c39474c2fbe0c2bfd4979d8b, type: 2}
+  - {fileID: 11400000, guid: 96bb27fb6b3574e449115b7bb8a30871, type: 2}
+  enemyWeapons:
+  - {fileID: 11400000, guid: 88cb777901d764938bd9846e279a0bc2, type: 2}
+  - {fileID: 11400000, guid: 9890d9d7999eb45d38894fa5ec549eb0, type: 2}
+  - {fileID: 11400000, guid: 271cb5826ce9844f5b75bcb3153a41d2, type: 2}

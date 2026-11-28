@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52fc399b0421f47a8bc9ff12214a4bf5, type: 3}
+  m_Name: Level_20
+  m_EditorClassIdentifier: MautKaKuva.Runtime::MautKaKuva.Data.LevelData
+  levelNumber: 20
+  enemyCount: 1
+  killsRequired: 1
+  enemyHealth: 160
+  difficulty: 0.65
+  isBoss: 1
+  bossName: Lester
+  enemiesFightEachOther: 1
+  hazards:
+  - {fileID: 11400000, guid: 0e731a00d317b482281d35cf22f64a50, type: 2}
+  - {fileID: 11400000, guid: d5d9f582679624afd92c5bb6cb29e944, type: 2}
+  - {fileID: 11400000, guid: b9619dc890c7f4bcebc2c10f6c7be5bc, type: 2}
+  - {fileID: 11400000, guid: fec9d088b8b6e42e1ba6e78470f777b4, type: 2}
+  enemyWeapons:
+  - {fileID: 11400000, guid: 5da614d3dca7f41dc80d02829c7ca872, type: 2}
+  - {fileID: 11400000, guid: 9890d9d7999eb45d38894fa5ec549eb0, type: 2}
+  - {fileID: 11400000, guid: 88cb777901d764938bd9846e279a0bc2, type: 2}
+  - {fileID: 11400000, guid: 271cb5826ce9844f5b75bcb3153a41d2, type: 2}

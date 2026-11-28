@@ -1,0 +1,86 @@
+using System;
+
+namespace MautKaKuva.Simulation
+{
+    public sealed class MatchEvents
+    {
+        public event Action<CarState> CarSpawned;
+        public event Action<CarState> CarFrozen;
+        public event Action<CarState> CarEscaped;
+        public event Action<CarState, int> CarDestroyed;
+        public event Action<CarState, float, int> DamageDealt;
+        public event Action<CarState, int> PlayerDied;
+        public event Action<CarState> PlayerRespawned;
+        public event Action<ProjectileState> ProjectileSpawned;
+        public event Action<ProjectileState> ProjectileRemoved;
+        public event Action<BombState> BombSpawned;
+        public event Action<BombState> BombRemoved;
+        public event Action<PadState, CarState> PadKillStarted;
+        public event Action<MatchResult> MatchEnded;
+
+        public void RaiseCarSpawned(CarState car)
+        {
+            CarSpawned?.Invoke(car);
+        }
+
+        public void RaiseCarFrozen(CarState car)
+        {
+            CarFrozen?.Invoke(car);
+        }
+
+        public void RaiseCarEscaped(CarState car)
+        {
+            CarEscaped?.Invoke(car);
+        }
+
+        public void RaiseCarDestroyed(CarState car, int killerId)
+        {
+            CarDestroyed?.Invoke(car, killerId);
+        }
+
+        public void RaiseDamageDealt(CarState car, float amount, int attackerId)
+        {
+            DamageDealt?.Invoke(car, amount, attackerId);
+        }
+
+        public void RaisePlayerDied(CarState car, int livesLeft)
+        {
+            PlayerDied?.Invoke(car, livesLeft);
+        }
+
+        public void RaisePlayerRespawned(CarState car)
+        {
+            PlayerRespawned?.Invoke(car);
+        }
+
+        public void RaiseProjectileSpawned(ProjectileState projectile)
+        {
+            ProjectileSpawned?.Invoke(projectile);
+        }
+
+        public void RaiseProjectileRemoved(ProjectileState projectile)
+        {
+            ProjectileRemoved?.Invoke(projectile);
+        }
+
+        public void RaiseBombSpawned(BombState bomb)
+        {
+            BombSpawned?.Invoke(bomb);
+        }
+
+        public void RaiseBombRemoved(BombState bomb)
+        {
+            BombRemoved?.Invoke(bomb);
+        }
+
+        public void RaisePadKillStarted(PadState pad, CarState victim)
+        {
+            PadKillStarted?.Invoke(pad, victim);
+        }
+
+        public void RaiseMatchEnded(MatchResult result)
+        {
+            MatchEnded?.Invoke(result);
+        }
+    }
+}

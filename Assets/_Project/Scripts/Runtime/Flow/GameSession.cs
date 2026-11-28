@@ -1,0 +1,53 @@
+using MautKaKuva.Controls;
+using MautKaKuva.Data;
+using MautKaKuva.Persistence;
+using MautKaKuva.Presentation;
+using MautKaKuva.Simulation;
+using MautKaKuva.UI;
+
+namespace MautKaKuva.Flow
+{
+    public sealed class GameSession
+    {
+        public GameDatabase Database { get; }
+        public IProgressStore Progress { get; }
+        public MatchBuilder MatchBuilder { get; }
+        public MatchPresenter Presenter { get; }
+        public CameraRig CameraRig { get; }
+        public IPlayerControls Controls { get; }
+        public HudView Hud { get; }
+        public HudStaticView HudStatic { get; }
+        public LoadoutPanelView LoadoutPanel { get; }
+        public ResultPanelView ResultPanel { get; }
+        public Loadout Loadout { get; }
+
+        public int SelectedLevel { get; set; } = 1;
+        public MatchSimulation Match { get; set; }
+
+        public GameSession(GameDatabase database, IProgressStore progress, MatchPresenter presenter, CameraRig cameraRig,
+            IPlayerControls controls, HudView hud, HudStaticView hudStatic, LoadoutPanelView loadoutPanel, ResultPanelView resultPanel)
+        {
+            Database = database;
+            Progress = progress;
+            MatchBuilder = new MatchBuilder(database);
+            Presenter = presenter;
+            CameraRig = cameraRig;
+            Controls = controls;
+            Hud = hud;
+            HudStatic = hudStatic;
+            LoadoutPanel = loadoutPanel;
+            ResultPanel = resultPanel;
+            Loadout = new Loadout(database.Config.LoadoutSlots);
+        }
+
+        public int MaxSelectableLevel()
+        {
+            if (Database.Config.UnlockEverything)
+            {
+                return Database.Levels.Count;
+            }
+
+            return Progress.HighestUnlockedLevel;
+        }
+    }
+}

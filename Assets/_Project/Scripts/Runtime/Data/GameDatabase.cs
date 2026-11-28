@@ -1,0 +1,22 @@
+using UnityEngine;
+
+namespace MautKaKuva.Data
+{
+    [CreateAssetMenu(menuName = "MautKaKuva/Game Database", fileName = "GameDatabase")]
+    public sealed class GameDatabase : ScriptableObject
+    {
+        [SerializeField] private GameConfig config;
+        [SerializeField] private CarTuningData playerTuning;
+        [SerializeField] private CarTuningData enemyTuning;
+        [SerializeField] private LevelCatalog levels;
+        [SerializeField] private WeaponCatalog weapons;
+        [SerializeField] private CameraProfileData[] cameraProfiles;
+
+        public GameConfig Config => config;
+        public CarTuningData PlayerTuning => playerTuning;
+        public CarTuningData EnemyTuning => enemyTuning;
+        public LevelCatalog Levels => levels;
+        public WeaponCatalog Weapons => weapons;
+        public CameraProfileData[] CameraProfiles => cameraProfiles;
+    }
+}

@@ -1,0 +1,162 @@
+using MautKaKuva.Controls;
+using MautKaKuva.UI;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace MautKaKuva.EditorTools
+{
+    public sealed class HudBuilder
+    {
+        private static readonly Vector2 JoystickPosition = new Vector2(260f, 260f);
+        private static readonly Vector2 Slot0Position = new Vector2(-430f, 230f);
+        private static readonly Vector2 Slot1Position = new Vector2(-180f, 230f);
+        private static readonly Vector2 SlotSize = new Vector2(220f, 220f);
+        private static readonly Color PanelColor = new Color(0f, 0f, 0f, 0.55f);
+
+        private readonly Transform staticParent;
+        private readonly Transform dynamicParent;
+        private RectTransform knob;
+
+        public JoystickView Joystick { get; private set; }
+        public HoldButtonView Slot0 { get; private set; }
+        public HoldButtonView Slot1 { get; private set; }
+        public HudView Hud { get; private set; }
+        public HudStaticView HudStatic { get; private set; }
+        public Button CameraButton { get; private set; }
+
+        public HudBuilder(Transform staticParent, Transform dynamicParent)
+        {
+            this.staticParent = staticParent;
+            this.dynamicParent = dynamicParent;
+        }
+
+        public void Build()
+        {
+            BuildDynamic();
+            BuildStatic();
+        }
+
+        private void BuildDynamic()
+        {
+            RectTransform host = UiFactory.CreateRect("HudDynamic", dynamicParent);
+            UiFactory.Stretch(host);
+            RectTransform root = UiFactory.CreateRect("Root", host);
+            UiFactory.Stretch(root);
+
+            Image fill = CreateHealthFill(root);
+            Text healthText = CreateLabel(root, "HealthText", "200%", 30, UiAnchor.TopLeft, new Vector2(38f, -38f), new Vector2(544f, 48f), TextAnchor.MiddleCenter);
+            Text kills = CreateLabel(root, "KillsText", "KILLS 0 / 1", 36, UiAnchor.TopCenter, new Vector2(0f, -90f), new Vector2(500f, 50f), TextAnchor.MiddleCenter);
+            Text lives = CreateLabel(root, "LivesText", "LIVES 3", 36, UiAnchor.TopRight, new Vector2(-30f, -30f), new Vector2(300f, 50f), TextAnchor.MiddleRight);
+            Text slot0 = CreateLabel(root, "Slot0Text", string.Empty, 32, UiAnchor.BottomRight, Slot0Position + new Vector2(0f, 120f), new Vector2(220f, 44f), TextAnchor.MiddleCenter);
+            Text slot1 = CreateLabel(root, "Slot1Text", string.Empty, 32, UiAnchor.BottomRight, Slot1Position + new Vector2(0f, 120f), new Vector2(220f, 44f), TextAnchor.MiddleCenter);
+            slot0.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            slot1.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            knob = CreateKnob(root);
+
+            Hud = host.gameObject.AddComponent<HudView>();
+            WireHud(root.gameObject, fill, healthText, kills, lives, new Object[] { slot0, slot1 });
+        }
+
+        private void WireHud(GameObject root, Image fill, Text healthText, Text kills, Text lives, Object[] slotTexts)
+        {
+            UnityEditor.SerializedObject so = SerializedUtil.Open(Hud);
+            SerializedUtil.SetReference(so, "root", root);
+            SerializedUtil.SetReference(so, "healthFill", fill);
+            SerializedUtil.SetReference(so, "healthText", healthText);
+            SerializedUtil.SetReference(so, "killsText", kills);
+            SerializedUtil.SetReference(so, "livesText", lives);
+            SerializedUtil.SetReferences(so, "slotTexts", slotTexts);
+            SerializedUtil.Apply(so);
+        }
+
+        private Image CreateHealthFill(Transform parent)
+        {
+            RectTransform rect = UiFactory.CreateRect("HealthFill", parent);
+            UiFactory.Place(rect, UiAnchor.TopLeft, new Vector2(38f, -38f), new Vector2(544f, 48f));
+            Image image = UiFactory.AddImage(rect, new Color(0.2f, 0.85f, 0.35f), false);
+            image.type = Image.Type.Filled;
+            image.fillMethod = Image.FillMethod.Horizontal;
+            image.fillAmount = 1f;
+            return image;
+        }
+
+        private RectTransform CreateKnob(Transform parent)
+        {
+            RectTransform rect = UiFactory.CreateRect("JoystickKnob", parent);
+            UiFactory.Place(rect, UiAnchor.BottomLeft, JoystickPosition, new Vector2(130f, 130f));
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            UiFactory.AddImage(rect, new Color(1f, 1f, 1f, 0.8f), false);
+            return rect;
+        }
+
+        private Text CreateLabel(Transform parent, string name, string content, int size, UiAnchor anchor, Vector2 position, Vector2 dimensions, TextAnchor alignment)
+        {
+            Text text = UiFactory.AddText(parent, name, content, size, alignment);
+            UiFactory.Place(text.rectTransform, anchor, position, dimensions);
+            return text;
+        }
+
+        private void BuildStatic()
+        {
+            RectTransform host = UiFactory.CreateRect("HudStatic", staticParent);
+            UiFactory.Stretch(host);
+            RectTransform root = UiFactory.CreateRect("Root", host);
+            UiFactory.Stretch(root);
+
+            BuildHealthFrame(root);
+            Text level = CreateLabel(root, "LevelLabel", "LEVEL 1", 40, UiAnchor.TopCenter, new Vector2(0f, -30f), new Vector2(900f, 56f), TextAnchor.MiddleCenter);
+            BuildJoystick(root);
+            Text label0 = BuildSlot(root, "Slot0", Slot0Position, out HoldButtonView hold0);
+            Text label1 = BuildSlot(root, "Slot1", Slot1Position, out HoldButtonView hold1);
+            Slot0 = hold0;
+            Slot1 = hold1;
+            CameraButton = UiFactory.AddButton(root, "CameraButton", "CAMERA", 30, new Color(0.15f, 0.15f, 0.2f, 0.85f));
+            UiFactory.Place((RectTransform)CameraButton.transform, UiAnchor.TopRight, new Vector2(-30f, -90f), new Vector2(220f, 70f));
+
+            HudStatic = host.gameObject.AddComponent<HudStaticView>();
+            WireStatic(root.gameObject, level, new Object[] { label0, label1 });
+        }
+
+        private void WireStatic(GameObject root, Text level, Object[] slotLabels)
+        {
+            UnityEditor.SerializedObject so = SerializedUtil.Open(HudStatic);
+            SerializedUtil.SetReference(so, "root", root);
+            SerializedUtil.SetReference(so, "levelLabel", level);
+            SerializedUtil.SetReferences(so, "slotLabels", slotLabels);
+            SerializedUtil.Apply(so);
+        }
+
+        private void BuildHealthFrame(Transform parent)
+        {
+            RectTransform frame = UiFactory.CreateRect("HealthFrame", parent);
+            UiFactory.Place(frame, UiAnchor.TopLeft, new Vector2(30f, -30f), new Vector2(560f, 64f));
+            UiFactory.AddImage(frame, PanelColor, false);
+            CreateLabel(parent, "HealthCaption", "HEALTH", 24, UiAnchor.TopLeft, new Vector2(34f, -100f), new Vector2(300f, 34f), TextAnchor.MiddleLeft);
+        }
+
+        private void BuildJoystick(Transform parent)
+        {
+            RectTransform rect = UiFactory.CreateRect("JoystickBase", parent);
+            UiFactory.Place(rect, UiAnchor.BottomLeft, JoystickPosition, new Vector2(320f, 320f));
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            UiFactory.AddImage(rect, new Color(1f, 1f, 1f, 0.25f), true);
+            Joystick = rect.gameObject.AddComponent<JoystickView>();
+            UnityEditor.SerializedObject so = SerializedUtil.Open(Joystick);
+            SerializedUtil.SetReference(so, "baseRect", rect);
+            SerializedUtil.SetReference(so, "knob", knob);
+            SerializedUtil.Apply(so);
+        }
+
+        private Text BuildSlot(Transform parent, string name, Vector2 position, out HoldButtonView hold)
+        {
+            RectTransform rect = UiFactory.CreateRect(name, parent);
+            UiFactory.Place(rect, UiAnchor.BottomRight, position, SlotSize);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            UiFactory.AddImage(rect, new Color(0.9f, 0.45f, 0.1f, 0.8f), true);
+            hold = rect.gameObject.AddComponent<HoldButtonView>();
+            Text label = UiFactory.AddText(rect, "Label", "-", 28, TextAnchor.MiddleCenter);
+            UiFactory.Stretch(label.rectTransform);
+            return label;
+        }
+    }
+}

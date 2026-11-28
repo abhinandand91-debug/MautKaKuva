@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fc4edbb183f3479eb8dd38da248f2d5, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: MautKaKuva.Runtime::MautKaKuva.Data.GameConfig
+  playerMaxHealth: 200
+  killHeal: 30
+  escapeHeal: 25
+  livesPerLevel: 3
+  respawnInvulnerability: 2
+  freezeThresholdFraction: 0.2
+  freezeDuration: 6
+  padKillDelay: 1
+  killScore: 1
+  loadoutSlots: 2
+  arenaRadius: 30
+  carRadius: 1.3
+  padRadius: 2.5
+  padRingFraction: 0.6
+  contactCooldown: 0.5
+  minHitSpeed: 3
+  unlockEverything: 1
