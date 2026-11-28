@@ -36,11 +36,24 @@ namespace MautKaKuva.Tests
 
             Camera camera = Camera.main;
             RenderTexture target = RenderTexture.GetTemporary(1280, 720, 24);
+            Canvas[] canvases = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None);
+            SetCanvasMode(canvases, camera, RenderMode.ScreenSpaceCamera);
             camera.targetTexture = target;
             camera.Render();
             camera.targetTexture = null;
+            SetCanvasMode(canvases, camera, RenderMode.ScreenSpaceOverlay);
             SaveTexture(target, Path.Combine(folder, name + ".png"));
             RenderTexture.ReleaseTemporary(target);
+        }
+
+        private static void SetCanvasMode(Canvas[] canvases, Camera camera, RenderMode mode)
+        {
+            foreach (Canvas canvas in canvases)
+            {
+                canvas.renderMode = mode;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+            }
         }
 
         private static void SaveTexture(RenderTexture source, string path)

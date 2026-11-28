@@ -9,16 +9,16 @@ namespace MautKaKuva.EditorTools
     {
         public const string WeaponItemPath = ProjectPaths.Prefabs + "/WeaponItemView.prefab";
 
-        private static readonly Color DimColor = new Color(0f, 0f, 0f, 0.75f);
-        private static readonly Color PanelColor = new Color(0.1f, 0.1f, 0.12f, 0.96f);
-        private static readonly Color ButtonColor = new Color(0.85f, 0.4f, 0.1f);
+        private static readonly Color DimColor = UiTheme.Dim;
+        private static readonly Color PanelColor = UiTheme.Steel;
+        private static readonly Color ButtonColor = UiTheme.Orange;
 
         public static WeaponItemView BuildWeaponItemPrefab()
         {
             AssetUtil.EnsureFolder(ProjectPaths.Prefabs);
             RectTransform rect = new GameObject("WeaponItemView", typeof(RectTransform)).GetComponent<RectTransform>();
-            rect.sizeDelta = new Vector2(440f, 100f);
-            Image image = UiFactory.AddImage(rect, new Color(0.2f, 0.2f, 0.22f), true);
+            rect.sizeDelta = new Vector2(330f, 88f);
+            Image image = UiFactory.AddSlicedImage(rect, UiSpriteFactory.Load(ProjectPaths.CardSprite), new Color(0.3f, 0.33f, 0.38f), true);
             Button button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             Text label = UiFactory.AddText(rect, "Label", "Weapon", 24, TextAnchor.MiddleCenter);
@@ -78,7 +78,7 @@ namespace MautKaKuva.EditorTools
             UiFactory.Stretch(host);
             RectTransform root = CreateDimmedRoot(host);
             RectTransform panel = CreatePanel(root, new Vector2(900f, 520f));
-            Text title = AddCentered(panel, "TitleText", "LEVEL COMPLETE", 64, UiAnchor.TopCenter, new Vector2(0f, -70f), new Vector2(800f, 90f));
+            Text title = AddCentered(panel, "TitleText", "LEVEL COMPLETE", 68, UiAnchor.TopCenter, new Vector2(0f, -70f), new Vector2(800f, 90f));
             Text detail = AddCentered(panel, "DetailText", "Kills: 0", 40, UiAnchor.Center, new Vector2(0f, 10f), new Vector2(800f, 60f));
             Button next = AddButton(panel, "ContinueButton", "CONTINUE", UiAnchor.BottomCenter, new Vector2(0f, 50f), new Vector2(380f, 90f));
 
@@ -104,7 +104,7 @@ namespace MautKaKuva.EditorTools
         {
             RectTransform panel = UiFactory.CreateRect("Panel", root);
             UiFactory.Place(panel, UiAnchor.Center, Vector2.zero, size);
-            UiFactory.AddImage(panel, PanelColor, false);
+            UiFactory.AddSlicedImage(panel, UiSpriteFactory.Load(ProjectPaths.PanelSprite), PanelColor, false);
             return panel;
         }
 
@@ -129,7 +129,7 @@ namespace MautKaKuva.EditorTools
             RectTransform list = UiFactory.CreateRect("WeaponList", panel);
             UiFactory.Place(list, UiAnchor.Center, new Vector2(0f, 20f), new Vector2(1400f, 580f));
             GridLayoutGroup grid = list.gameObject.AddComponent<GridLayoutGroup>();
-            grid.cellSize = new Vector2(440f, 100f);
+            grid.cellSize = new Vector2(330f, 88f);
             grid.spacing = new Vector2(12f, 12f);
             grid.childAlignment = TextAnchor.UpperCenter;
             return list;

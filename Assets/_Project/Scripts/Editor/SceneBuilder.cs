@@ -36,10 +36,23 @@ namespace MautKaKuva.EditorTools
             GameObject go = new GameObject("Directional Light");
             Light light = go.AddComponent<Light>();
             light.type = LightType.Directional;
-            light.intensity = 0.8f;
-            go.transform.rotation = Quaternion.Euler(55f, -30f, 0f);
+            light.intensity = 1f;
+            light.color = new Color(1f, 0.92f, 0.78f);
+            go.transform.rotation = Quaternion.Euler(52f, -32f, 0f);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.45f, 0.45f, 0.5f);
+            RenderSettings.ambientLight = new Color(0.52f, 0.47f, 0.42f);
+            ConfigureFog();
+        }
+
+        private static readonly Color HazeColor = new Color(0.86f, 0.74f, 0.58f);
+
+        private static void ConfigureFog()
+        {
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = HazeColor;
+            RenderSettings.fogStartDistance = 60f;
+            RenderSettings.fogEndDistance = 170f;
         }
 
         private static Camera CreateCamera()
@@ -49,7 +62,7 @@ namespace MautKaKuva.EditorTools
             Camera camera = go.AddComponent<Camera>();
             go.AddComponent<AudioListener>();
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color(0.55f, 0.7f, 0.85f);
+            camera.backgroundColor = HazeColor;
             go.transform.position = new Vector3(0f, 48f, -28f);
             go.transform.LookAt(Vector3.zero);
             return camera;

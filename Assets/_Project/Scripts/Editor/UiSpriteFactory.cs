@@ -14,6 +14,25 @@ namespace MautKaKuva.EditorTools
             AssetUtil.EnsureFolder(ProjectPaths.UiArt);
             WriteIfMissing(ProjectPaths.CircleSprite, false);
             WriteIfMissing(ProjectPaths.RingSprite, true);
+            FixImportMode(ProjectPaths.CircleSprite);
+            FixImportMode(ProjectPaths.RingSprite);
+            BakeThemeSprites();
+        }
+
+        public static Sprite Load(string path)
+        {
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+
+        private static void BakeThemeSprites()
+        {
+            ShapeBaker.Bake(ProjectPaths.PanelSprite, 128, p => UiShapes.Panel(p, 64f, 22f, 4f, 0.95f, 0.62f, true), 28f);
+            ShapeBaker.Bake(ProjectPaths.ButtonSprite, 128, p => UiShapes.Panel(p, 64f, 26f, 5f, 1f, 0.68f, false), 30f);
+            ShapeBaker.Bake(ProjectPaths.CardSprite, 128, p => UiShapes.Panel(p, 64f, 14f, 3f, 0.95f, 0.8f, false), 18f);
+            ShapeBaker.Bake(ProjectPaths.BarFrameSprite, 128, p => UiShapes.Panel(p, 64f, 22f, 4f, 0.2f, 0.1f, false), 28f);
+            ShapeBaker.Bake(ProjectPaths.SolidSprite, 8, p => Color.white, 0f);
+            ShapeBaker.Bake(ProjectPaths.HeartSprite, 128, p => UiShapes.Outlined(UiShapes.Heart(p, 0.9f), UiShapes.Heart(p, 1.05f)), 0f);
+            ShapeBaker.Bake(ProjectPaths.CrosshairSprite, 128, p => UiShapes.Outlined(UiShapes.Crosshair(p, 0f), UiShapes.Crosshair(p, 3.5f)), 0f);
         }
 
         public static Sprite Circle()
@@ -70,10 +89,23 @@ namespace MautKaKuva.EditorTools
             return Mathf.Min(outer, inner);
         }
 
+        private static void FixImportMode(string path)
+        {
+            TextureImporter importer = (TextureImporter)AssetImporter.GetAtPath(path);
+
+            if (importer.spriteImportMode == SpriteImportMode.Single)
+            {
+                return;
+            }
+
+            ConfigureImport(path);
+        }
+
         private static void ConfigureImport(string path)
         {
             TextureImporter importer = (TextureImporter)AssetImporter.GetAtPath(path);
             importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
             importer.alphaIsTransparency = true;
             importer.mipmapEnabled = false;
             importer.SaveAndReimport();

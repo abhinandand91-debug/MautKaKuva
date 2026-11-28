@@ -14,6 +14,9 @@ namespace MautKaKuva.UI
         [SerializeField] private Text killsText;
         [SerializeField] private Text livesText;
         [SerializeField] private Text[] slotTexts;
+        [SerializeField] private Color healthyColor = new Color(0.25f, 0.85f, 0.35f);
+        [SerializeField] private Color warningColor = new Color(1f, 0.75f, 0.15f);
+        [SerializeField] private Color dangerColor = new Color(0.95f, 0.22f, 0.18f);
 
         private int shownHealth = -1;
         private int shownKills = -1;
@@ -69,7 +72,19 @@ namespace MautKaKuva.UI
 
             shownHealth = rounded;
             healthText.text = rounded + "%";
-            healthFill.fillAmount = MathUtil.Fraction(player.Health, player.MaxHealth);
+            float fraction = MathUtil.Fraction(player.Health, player.MaxHealth);
+            healthFill.fillAmount = fraction;
+            healthFill.color = HealthColor(fraction);
+        }
+
+        private Color HealthColor(float fraction)
+        {
+            if (fraction > 0.5f)
+            {
+                return Color.Lerp(warningColor, healthyColor, (fraction - 0.5f) * 2f);
+            }
+
+            return Color.Lerp(dangerColor, warningColor, fraction * 2f);
         }
 
         private void ShowKills(MatchContext context)

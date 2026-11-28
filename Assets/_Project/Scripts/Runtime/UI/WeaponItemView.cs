@@ -10,8 +10,8 @@ namespace MautKaKuva.UI
         [SerializeField] private Button button;
         [SerializeField] private Image background;
         [SerializeField] private Text label;
-        [SerializeField] private Color normalColor = new Color(0.2f, 0.2f, 0.22f);
-        [SerializeField] private Color selectedColor = new Color(0.85f, 0.4f, 0.1f);
+        [SerializeField] private Color normalColor = new Color(0.3f, 0.33f, 0.38f);
+        [SerializeField] private Color selectedColor = new Color(1f, 0.58f, 0.14f);
 
         public event Action<WeaponItemView> Clicked;
 

@@ -9,10 +9,11 @@ namespace MautKaKuva.EditorTools
 
         public static void Build()
         {
+            ArtTextures.EnsureBaked();
             GameObject arena = new GameObject("Arena");
-            Material sand = MaterialFactory.GetOrCreate("ArenaSand", new Color(0.7f, 0.5f, 0.3f));
-            Material outer = MaterialFactory.GetOrCreate("OuterGround", new Color(0.55f, 0.42f, 0.28f));
-            Material wall = MaterialFactory.GetOrCreate("ArenaWall", new Color(0.45f, 0.3f, 0.18f));
+            Material sand = MaterialFactory.GetOrCreateTextured("ArenaSand", ProjectPaths.FloorTexture, Vector2.one, 0.05f);
+            Material outer = MaterialFactory.GetOrCreateTextured("OuterGround", ProjectPaths.GroundTexture, new Vector2(30f, 30f), 0.02f);
+            Material wall = MaterialFactory.GetOrCreateTextured("ArenaWall", ProjectPaths.WallTexture, Vector2.one, 0.2f);
             PrimitiveFactory.Create(PrimitiveType.Cylinder, arena.transform, "Floor", new Vector3(0f, -0.05f, 0f), new Vector3(Radius * 2f, 0.05f, Radius * 2f), sand);
             PrimitiveFactory.Create(PrimitiveType.Plane, arena.transform, "OuterGround", new Vector3(0f, -0.2f, 0f), new Vector3(40f, 1f, 40f), outer);
             BuildWalls(arena.transform, wall);

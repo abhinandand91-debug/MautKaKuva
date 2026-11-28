@@ -109,6 +109,7 @@ namespace MautKaKuva.Presentation
             context.Events.BombRemoved += RemoveBombView;
             context.Events.PadKillStarted += OnPadKillStarted;
             context.Events.TowStarted += OnTowStarted;
+            context.Events.DamageDealt += OnDamageDealt;
             context.Events.TowEnded += OnTowEnded;
         }
 
@@ -122,6 +123,7 @@ namespace MautKaKuva.Presentation
             context.Events.BombRemoved -= RemoveBombView;
             context.Events.PadKillStarted -= OnPadKillStarted;
             context.Events.TowStarted -= OnTowStarted;
+            context.Events.DamageDealt -= OnDamageDealt;
             context.Events.TowEnded -= OnTowEnded;
         }
 
@@ -216,6 +218,14 @@ namespace MautKaKuva.Presentation
             if (padViews.TryGetValue(pad.Id, out PadView view))
             {
                 view.StartKill(pad.KillTimer.Remaining);
+            }
+        }
+
+        private void OnDamageDealt(CarState car, float amount, int attackerId)
+        {
+            if (carViews.TryGetValue(car.Id, out CarView view))
+            {
+                view.PlayHit();
             }
         }
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using MautKaKuva.Presentation;
 using UnityEditor;
 using UnityEngine;
@@ -15,6 +16,7 @@ namespace MautKaKuva.EditorTools
         public static void BuildAll()
         {
             AssetUtil.EnsureFolder(ProjectPaths.Prefabs);
+            ArtTextures.BakeAll();
             BuildCar();
             BuildProjectile();
             BuildBomb();
@@ -40,7 +42,11 @@ namespace MautKaKuva.EditorTools
             Material bubbleMaterial = MaterialFactory.GetOrCreateTransparent("ShieldBubble", new Color(0.3f, 0.7f, 1f, 0.3f));
             GameObject flame = PrimitiveFactory.Create(PrimitiveType.Sphere, root.transform, "Flame", new Vector3(0f, 0.7f, 3.4f), new Vector3(1.2f, 0.8f, 3.2f), fireMaterial);
             GameObject shield = PrimitiveFactory.Create(PrimitiveType.Sphere, root.transform, "Shield", new Vector3(0f, 0.8f, 0f), new Vector3(4.2f, 3.2f, 4.8f), bubbleMaterial);
-            WireCar(root, hull, cabin, new[] { blade, gun, boost, flame, shield });
+            List<Renderer> tinted = CarArtBuilder.AddBodyDetails(root.transform);
+            CarArtBuilder.AddShadow(root.transform);
+            ParticleSystem dust = CarArtBuilder.AddDust(root.transform);
+            ParticleSystem sparks = CarArtBuilder.AddSparks(root.transform);
+            WireCar(root, hull, cabin, tinted, new[] { blade, gun, boost, flame, shield }, dust, sparks);
             Save(root, CarPath);
         }
 
@@ -59,11 +65,15 @@ namespace MautKaKuva.EditorTools
             }
         }
 
-        private static void WireCar(GameObject root, GameObject hull, GameObject cabin, GameObject[] visuals)
+        private static void WireCar(GameObject root, GameObject hull, GameObject cabin, List<Renderer> extraTints, GameObject[] visuals, ParticleSystem dust, ParticleSystem sparks)
         {
             CarView view = root.AddComponent<CarView>();
             SerializedObject so = SerializedUtil.Open(view);
-            SerializedUtil.SetReferences(so, "tintRenderers", new Object[] { hull.GetComponent<Renderer>(), cabin.GetComponent<Renderer>() });
+            List<Object> tints = new List<Object> { hull.GetComponent<Renderer>(), cabin.GetComponent<Renderer>() };
+            tints.AddRange(extraTints);
+            SerializedUtil.SetReferences(so, "tintRenderers", tints.ToArray());
+            SerializedUtil.SetReference(so, "dust", dust);
+            SerializedUtil.SetReference(so, "sparks", sparks);
             SerializedUtil.SetReference(so, "bladeVisual", visuals[0]);
             SerializedUtil.SetReference(so, "gunVisual", visuals[1]);
             SerializedUtil.SetReference(so, "boostVisual", visuals[2]);
@@ -92,13 +102,13 @@ namespace MautKaKuva.EditorTools
 
         private static void BuildPad()
         {
-            Material plate = MaterialFactory.GetOrCreate("PadPlate", new Color(0.18f, 0.18f, 0.2f));
-            Material light = MaterialFactory.GetOrCreate("PadIndicator", Color.white);
+            Material plate = MaterialFactory.GetOrCreateTextured("PadPlate", ProjectPaths.PadPlateTexture, Vector2.one, 0.1f);
+            Material light = MaterialFactory.GetOrCreateTextured("PadIndicator", ProjectPaths.PadGrateTexture, Vector2.one, 0.3f);
             GameObject root = new GameObject("PadView");
-            PrimitiveFactory.Create(PrimitiveType.Cube, root.transform, "Plate", Vector3.zero, new Vector3(1f, 0.04f, 1f), plate);
+            PrimitiveFactory.Create(PrimitiveType.Cylinder, root.transform, "Plate", Vector3.zero, new Vector3(1f, 0.02f, 1f), plate);
             GameObject indicatorRoot = new GameObject("IndicatorRoot");
             indicatorRoot.transform.SetParent(root.transform, false);
-            GameObject indicator = PrimitiveFactory.Create(PrimitiveType.Cube, indicatorRoot.transform, "Indicator", new Vector3(0f, 0.03f, 0f), new Vector3(0.72f, 0.04f, 0.72f), light);
+            GameObject indicator = PrimitiveFactory.Create(PrimitiveType.Cylinder, indicatorRoot.transform, "Indicator", new Vector3(0f, 0.03f, 0f), new Vector3(0.7f, 0.02f, 0.7f), light);
             WirePad(root, indicator, indicatorRoot);
             Save(root, PadPath);
         }

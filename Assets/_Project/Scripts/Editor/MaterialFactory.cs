@@ -23,6 +23,27 @@ namespace MautKaKuva.EditorTools
             return material;
         }
 
+        public static Material GetOrCreateTextured(string name, string texturePath, Vector2 tiling, float glossiness)
+        {
+            Material material = GetOrCreate(name, Color.white);
+            material.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+            material.mainTextureScale = tiling;
+            material.SetFloat("_Glossiness", glossiness);
+            material.SetFloat("_Metallic", 0f);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        public static Material GetOrCreateWithShader(string name, string shaderName, string texturePath, Color color)
+        {
+            Material material = GetOrCreate(name, color);
+            material.shader = Shader.Find(shaderName);
+            material.color = color;
+            material.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
         public static Material GetOrCreateTransparent(string name, Color color)
         {
             Material material = GetOrCreate(name, color);
