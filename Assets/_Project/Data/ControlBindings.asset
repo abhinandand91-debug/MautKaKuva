@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9fdc4a2e699c24935967f6f15a919a4c, type: 3}
+  m_Name: ControlBindings
+  m_EditorClassIdentifier: MautKaKuva.Runtime::MautKaKuva.Data.ControlBindingsData
+  left: 6100000014010000
+  right: 6400000013010000
+  up: 7700000011010000
+  down: 7300000012010000
+  keyboardSlot0: 200000006a000000
+  keyboardSlot1: 300100006b000000
+  gamepadSlot0: 4a0100004f010000
+  gamepadSlot1: 4b0100004e010000
+  gamepadStickX: MKK_PadStickX
+  gamepadStickY: MKK_PadStickY

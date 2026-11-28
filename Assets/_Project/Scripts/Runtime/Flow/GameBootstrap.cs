@@ -14,6 +14,7 @@ namespace MautKaKuva.Flow
         [SerializeField] private MatchPresenter presenter;
         [SerializeField] private CameraRig cameraRig;
         [SerializeField] private ControlsHub controls;
+        [SerializeField] private HapticsPlayer haptics;
         [SerializeField] private HudView hud;
         [SerializeField] private HudStaticView hudStatic;
         [SerializeField] private LoadoutPanelView loadoutPanel;
@@ -26,7 +27,7 @@ namespace MautKaKuva.Flow
         private void Start()
         {
             IProgressStore progress = new PlayerPrefsProgressStore();
-            GameSession session = new GameSession(database, progress, presenter, cameraRig, controls, hud, hudStatic, loadoutPanel, resultPanel);
+            GameSession session = new GameSession(database, progress, presenter, cameraRig, controls, haptics, hud, hudStatic, loadoutPanel, resultPanel);
             session.SelectedLevel = progress.HighestUnlockedLevel;
             states = new GameStates(session, machine);
             cameraButton.onClick.AddListener(cameraRig.CycleProfile);

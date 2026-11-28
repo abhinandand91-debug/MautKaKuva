@@ -30,5 +30,11 @@ namespace MautKaKuva.Utils
 
             return point / distance * radius;
         }
+
+        public static float ExpApproach(float current, float target, float sharpness, float deltaTime)
+        {
+            float blend = 1f - Mathf.Exp(-sharpness * deltaTime);
+            return Mathf.Lerp(current, target, blend);
+        }
     }
 }

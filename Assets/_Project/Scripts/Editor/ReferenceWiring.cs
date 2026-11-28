@@ -18,6 +18,7 @@ namespace MautKaKuva.EditorTools
             SerializedUtil.SetReference(so, "presenter", Find<MatchPresenter>());
             SerializedUtil.SetReference(so, "cameraRig", Find<CameraRig>());
             SerializedUtil.SetReference(so, "controls", Find<ControlsHub>());
+            SerializedUtil.SetReference(so, "haptics", Find<HapticsPlayer>());
             SerializedUtil.SetReference(so, "hud", Find<HudView>());
             SerializedUtil.SetReference(so, "hudStatic", Find<HudStaticView>());
             SerializedUtil.SetReference(so, "loadoutPanel", Find<LoadoutPanelView>());
@@ -40,6 +41,7 @@ namespace MautKaKuva.EditorTools
         public static void WireControlsHub(ControlsHub hub, ControlSource[] sources)
         {
             SerializedObject so = SerializedUtil.Open(hub);
+            SerializedUtil.SetReference(so, "settings", LoadSettings());
             SerializedUtil.SetReferences(so, "sources", sources);
             SerializedUtil.Apply(so);
         }
@@ -47,9 +49,61 @@ namespace MautKaKuva.EditorTools
         public static void WireTouchSource(TouchControlSource touch, JoystickView joystick, HoldButtonView slot0, HoldButtonView slot1)
         {
             SerializedObject so = SerializedUtil.Open(touch);
+            SerializedUtil.SetReference(so, "settings", LoadSettings());
             SerializedUtil.SetReference(so, "joystick", joystick);
             SerializedUtil.SetReference(so, "slot0Button", slot0);
             SerializedUtil.SetReference(so, "slot1Button", slot1);
+            SerializedUtil.Apply(so);
+        }
+
+        public static void WireKeyboardSource(KeyboardControlSource keyboard)
+        {
+            SerializedObject so = SerializedUtil.Open(keyboard);
+            SerializedUtil.SetReference(so, "bindings", LoadBindings());
+            SerializedUtil.Apply(so);
+        }
+
+        public static void WireGamepadSource(GamepadControlSource gamepad)
+        {
+            SerializedObject so = SerializedUtil.Open(gamepad);
+            SerializedUtil.SetReference(so, "settings", LoadSettings());
+            SerializedUtil.SetReference(so, "bindings", LoadBindings());
+            SerializedUtil.Apply(so);
+        }
+
+        public static void WireHaptics(HapticsPlayer haptics, HudBuilder hud)
+        {
+            SerializedObject so = SerializedUtil.Open(haptics);
+            SerializedUtil.SetReference(so, "settings", LoadSettings());
+            SerializedUtil.Apply(so);
+            SetHaptics(hud.Joystick, haptics);
+            SetHaptics(hud.Slot0, haptics);
+            SetHaptics(hud.Slot1, haptics);
+        }
+
+        public static void WireOverlay(TouchOverlayView overlay, ControlsHub hub, HudBuilder hud)
+        {
+            SerializedObject so = SerializedUtil.Open(overlay);
+            SerializedUtil.SetReference(so, "hub", hub);
+            SerializedUtil.SetReference(so, "joystick", hud.Joystick);
+            SerializedUtil.SetReferences(so, "buttons", new Object[] { hud.Slot0, hud.Slot1 });
+            SerializedUtil.Apply(so);
+        }
+
+        public static ControlSettingsData LoadSettings()
+        {
+            return AssetDatabase.LoadAssetAtPath<ControlSettingsData>(ProjectPaths.ControlSettings);
+        }
+
+        public static ControlBindingsData LoadBindings()
+        {
+            return AssetDatabase.LoadAssetAtPath<ControlBindingsData>(ProjectPaths.ControlBindings);
+        }
+
+        private static void SetHaptics(Object target, HapticsPlayer haptics)
+        {
+            SerializedObject so = SerializedUtil.Open(target);
+            SerializedUtil.SetReference(so, "haptics", haptics);
             SerializedUtil.Apply(so);
         }
 

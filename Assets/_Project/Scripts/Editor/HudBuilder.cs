@@ -1,5 +1,7 @@
 using MautKaKuva.Controls;
+using MautKaKuva.Data;
 using MautKaKuva.UI;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,7 +9,6 @@ namespace MautKaKuva.EditorTools
 {
     public sealed class HudBuilder
     {
-        private static readonly Vector2 JoystickPosition = new Vector2(260f, 260f);
         private static readonly Vector2 Slot0Position = new Vector2(-430f, 230f);
         private static readonly Vector2 Slot1Position = new Vector2(-180f, 230f);
         private static readonly Vector2 SlotSize = new Vector2(220f, 220f);
@@ -15,7 +16,10 @@ namespace MautKaKuva.EditorTools
 
         private readonly Transform staticParent;
         private readonly Transform dynamicParent;
+        private RectTransform visualSpace;
+        private RectTransform ring;
         private RectTransform knob;
+        private CanvasGroup visualGroup;
 
         public JoystickView Joystick { get; private set; }
         public HoldButtonView Slot0 { get; private set; }
@@ -51,7 +55,7 @@ namespace MautKaKuva.EditorTools
             Text slot1 = CreateLabel(root, "Slot1Text", string.Empty, 32, UiAnchor.BottomRight, Slot1Position + new Vector2(0f, 120f), new Vector2(220f, 44f), TextAnchor.MiddleCenter);
             slot0.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             slot1.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-            knob = CreateKnob(root);
+            BuildJoystickVisual(root);
 
             Hud = host.gameObject.AddComponent<HudView>();
             WireHud(root.gameObject, fill, healthText, kills, lives, new Object[] { slot0, slot1 });
@@ -80,12 +84,24 @@ namespace MautKaKuva.EditorTools
             return image;
         }
 
-        private RectTransform CreateKnob(Transform parent)
+        private void BuildJoystickVisual(Transform parent)
         {
-            RectTransform rect = UiFactory.CreateRect("JoystickKnob", parent);
-            UiFactory.Place(rect, UiAnchor.BottomLeft, JoystickPosition, new Vector2(130f, 130f));
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            UiFactory.AddImage(rect, new Color(1f, 1f, 1f, 0.8f), false);
+            visualSpace = UiFactory.CreateRect("JoystickVisual", parent);
+            UiFactory.Stretch(visualSpace);
+            visualGroup = visualSpace.gameObject.AddComponent<CanvasGroup>();
+            visualGroup.interactable = false;
+            visualGroup.blocksRaycasts = false;
+            ring = CreateCircle(visualSpace, "JoystickRing", UiSpriteFactory.Ring(), new Vector2(340f, 340f), new Color(1f, 1f, 1f, 0.85f));
+            RectTransform fill = CreateCircle(ring, "Fill", UiSpriteFactory.Circle(), new Vector2(330f, 330f), new Color(1f, 1f, 1f, 0.12f));
+            UiFactory.Stretch(fill);
+            knob = CreateCircle(visualSpace, "JoystickKnob", UiSpriteFactory.Circle(), new Vector2(120f, 120f), new Color(1f, 1f, 1f, 0.9f));
+        }
+
+        private RectTransform CreateCircle(Transform parent, string name, Sprite sprite, Vector2 size, Color color)
+        {
+            RectTransform rect = UiFactory.CreateRect(name, parent);
+            rect.sizeDelta = size;
+            UiFactory.AddSpriteImage(rect, sprite, color, false);
             return rect;
         }
 
@@ -136,14 +152,17 @@ namespace MautKaKuva.EditorTools
 
         private void BuildJoystick(Transform parent)
         {
-            RectTransform rect = UiFactory.CreateRect("JoystickBase", parent);
-            UiFactory.Place(rect, UiAnchor.BottomLeft, JoystickPosition, new Vector2(320f, 320f));
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            UiFactory.AddImage(rect, new Color(1f, 1f, 1f, 0.25f), true);
-            Joystick = rect.gameObject.AddComponent<JoystickView>();
+            RectTransform zone = UiFactory.CreateRect("JoystickZone", parent);
+            UiFactory.Place(zone, UiAnchor.BottomLeft, Vector2.zero, new Vector2(900f, 760f));
+            UiFactory.AddImage(zone, Color.clear, true);
+            Joystick = zone.gameObject.AddComponent<JoystickView>();
             UnityEditor.SerializedObject so = SerializedUtil.Open(Joystick);
-            SerializedUtil.SetReference(so, "baseRect", rect);
+            SerializedUtil.SetReference(so, "settings", AssetDatabase.LoadAssetAtPath<ControlSettingsData>(ProjectPaths.ControlSettings));
+            SerializedUtil.SetReference(so, "zone", zone);
+            SerializedUtil.SetReference(so, "visualSpace", visualSpace);
+            SerializedUtil.SetReference(so, "ring", ring);
             SerializedUtil.SetReference(so, "knob", knob);
+            SerializedUtil.SetReference(so, "visualGroup", visualGroup);
             SerializedUtil.Apply(so);
         }
 
@@ -152,11 +171,25 @@ namespace MautKaKuva.EditorTools
             RectTransform rect = UiFactory.CreateRect(name, parent);
             UiFactory.Place(rect, UiAnchor.BottomRight, position, SlotSize);
             rect.pivot = new Vector2(0.5f, 0.5f);
-            UiFactory.AddImage(rect, new Color(0.9f, 0.45f, 0.1f, 0.8f), true);
+            UiFactory.AddImage(rect, Color.clear, true);
+            CanvasGroup group = rect.gameObject.AddComponent<CanvasGroup>();
+            RectTransform faceRect = UiFactory.CreateRect("Face", rect);
+            UiFactory.Stretch(faceRect);
+            Image face = UiFactory.AddSpriteImage(faceRect, UiSpriteFactory.Circle(), new Color(0.9f, 0.45f, 0.1f, 0.8f), false);
             hold = rect.gameObject.AddComponent<HoldButtonView>();
-            Text label = UiFactory.AddText(rect, "Label", "-", 28, TextAnchor.MiddleCenter);
+            WireHoldButton(hold, face, group, faceRect);
+            Text label = UiFactory.AddText(faceRect, "Label", "-", 28, TextAnchor.MiddleCenter);
             UiFactory.Stretch(label.rectTransform);
             return label;
+        }
+
+        private void WireHoldButton(HoldButtonView hold, Image face, CanvasGroup group, RectTransform visual)
+        {
+            UnityEditor.SerializedObject so = SerializedUtil.Open(hold);
+            SerializedUtil.SetReference(so, "face", face);
+            SerializedUtil.SetReference(so, "group", group);
+            SerializedUtil.SetReference(so, "visual", visual);
+            SerializedUtil.Apply(so);
         }
     }
 }

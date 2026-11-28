@@ -52,6 +52,16 @@ namespace MautKaKuva.EditorTools
             return image;
         }
 
+        public static Image AddSpriteImage(RectTransform rect, Sprite sprite, Color color, bool raycast)
+        {
+            Image image = rect.gameObject.AddComponent<Image>();
+            image.sprite = sprite;
+            image.type = Image.Type.Simple;
+            image.color = color;
+            image.raycastTarget = raycast;
+            return image;
+        }
+
         public static Text AddText(Transform parent, string name, string content, int size, TextAnchor alignment)
         {
             RectTransform rect = CreateRect(name, parent);

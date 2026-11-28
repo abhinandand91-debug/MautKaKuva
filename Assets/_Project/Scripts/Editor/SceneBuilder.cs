@@ -15,6 +15,7 @@ namespace MautKaKuva.EditorTools
         public static void Build()
         {
             AssetUtil.EnsureFolder(ProjectPaths.Scenes);
+            ControlAssetsBuilder.Build();
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             CreateLight();
             Camera camera = CreateCamera();
@@ -81,12 +82,18 @@ namespace MautKaKuva.EditorTools
         private static ControlsHub CreateControls(HudBuilder hud)
         {
             GameObject go = new GameObject("Controls");
+            HapticsPlayer haptics = go.AddComponent<HapticsPlayer>();
             TouchControlSource touch = go.AddComponent<TouchControlSource>();
             KeyboardControlSource keyboard = go.AddComponent<KeyboardControlSource>();
             GamepadControlSource gamepad = go.AddComponent<GamepadControlSource>();
             ControlsHub hub = go.AddComponent<ControlsHub>();
+            TouchOverlayView overlay = go.AddComponent<TouchOverlayView>();
+            ReferenceWiring.WireHaptics(haptics, hud);
             ReferenceWiring.WireTouchSource(touch, hud.Joystick, hud.Slot0, hud.Slot1);
+            ReferenceWiring.WireKeyboardSource(keyboard);
+            ReferenceWiring.WireGamepadSource(gamepad);
             ReferenceWiring.WireControlsHub(hub, new ControlSource[] { touch, keyboard, gamepad });
+            ReferenceWiring.WireOverlay(overlay, hub, hud);
             return hub;
         }
 

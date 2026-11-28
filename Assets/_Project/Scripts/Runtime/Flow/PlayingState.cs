@@ -1,5 +1,6 @@
 using MautKaKuva.Controls;
 using MautKaKuva.Data;
+using MautKaKuva.Presentation;
 using MautKaKuva.Simulation;
 using UnityEngine;
 
@@ -10,6 +11,7 @@ namespace MautKaKuva.Flow
         private readonly GameSession session;
         private readonly GameStateMachine machine;
         private readonly GameStates states;
+        private MatchHaptics matchHaptics;
         private bool matchFinished;
 
         public PlayingState(GameSession session, GameStateMachine machine, GameStates states)
@@ -27,6 +29,8 @@ namespace MautKaKuva.Flow
             session.Match = session.MatchBuilder.Build(level, session.Loadout, playerInput, Random.Range(0, int.MaxValue));
             session.Match.Context.Events.MatchEnded += OnMatchEnded;
             session.Presenter.Begin(session.Match.Context);
+            matchHaptics = new MatchHaptics(session.Haptics);
+            matchHaptics.Begin(session.Match.Context);
             session.CameraRig.SetTarget(session.Presenter.PlayerView.transform);
             ShowHud(level);
         }
@@ -34,6 +38,7 @@ namespace MautKaKuva.Flow
         public void Exit()
         {
             session.Match.Context.Events.MatchEnded -= OnMatchEnded;
+            matchHaptics.End();
             session.Presenter.End();
         }
 

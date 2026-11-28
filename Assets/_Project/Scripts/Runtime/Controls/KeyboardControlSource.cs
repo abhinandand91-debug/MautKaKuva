@@ -1,39 +1,37 @@
+using MautKaKuva.Data;
 using UnityEngine;
 
 namespace MautKaKuva.Controls
 {
     public sealed class KeyboardControlSource : ControlSource
     {
-        public override Vector2 Move => new Vector2(Axis(KeyCode.D, KeyCode.RightArrow, KeyCode.A, KeyCode.LeftArrow), Axis(KeyCode.W, KeyCode.UpArrow, KeyCode.S, KeyCode.DownArrow));
+        [SerializeField] private ControlBindingsData bindings;
 
-        public override bool Slot0Held => IsDown(KeyCode.Space);
+        public override InputDeviceKind Device => InputDeviceKind.Keyboard;
 
-        public override bool Slot1Held => IsDown(KeyCode.LeftShift);
+        public override bool IsActive => Move != Vector2.zero || Slot0Held || Slot1Held;
 
-        private float Axis(KeyCode positiveA, KeyCode positiveB, KeyCode negativeA, KeyCode negativeB)
+        public override Vector2 Move => new Vector2(Axis(bindings.Right, bindings.Left), Axis(bindings.Up, bindings.Down));
+
+        public override bool Slot0Held => LegacyInput.AnyHeld(bindings.KeyboardSlot0);
+
+        public override bool Slot1Held => LegacyInput.AnyHeld(bindings.KeyboardSlot1);
+
+        private float Axis(KeyCode[] positive, KeyCode[] negative)
         {
             float value = 0f;
 
-            if (IsDown(positiveA) || IsDown(positiveB))
+            if (LegacyInput.AnyHeld(positive))
             {
                 value += 1f;
             }
 
-            if (IsDown(negativeA) || IsDown(negativeB))
+            if (LegacyInput.AnyHeld(negative))
             {
                 value -= 1f;
             }
 
             return value;
-        }
-
-        private bool IsDown(KeyCode key)
-        {
-#if ENABLE_LEGACY_INPUT_MANAGER
-            return Input.GetKey(key);
-#else
-            return false;
-#endif
         }
     }
 }

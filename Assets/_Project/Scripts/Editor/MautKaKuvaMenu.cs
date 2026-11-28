@@ -9,6 +9,7 @@ namespace MautKaKuva.EditorTools
         {
             CsvAssetImporter.ImportAll();
             DatabaseBuilder.Build();
+            ControlAssetsBuilder.Build();
             PrefabBuilder.BuildAll();
             SceneBuilder.Build();
             AndroidSetup.Apply();

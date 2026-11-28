@@ -15,6 +15,7 @@ namespace MautKaKuva.Flow
         public MatchPresenter Presenter { get; }
         public CameraRig CameraRig { get; }
         public IPlayerControls Controls { get; }
+        public IHaptics Haptics { get; }
         public HudView Hud { get; }
         public HudStaticView HudStatic { get; }
         public LoadoutPanelView LoadoutPanel { get; }
@@ -25,7 +26,7 @@ namespace MautKaKuva.Flow
         public MatchSimulation Match { get; set; }
 
         public GameSession(GameDatabase database, IProgressStore progress, MatchPresenter presenter, CameraRig cameraRig,
-            IPlayerControls controls, HudView hud, HudStaticView hudStatic, LoadoutPanelView loadoutPanel, ResultPanelView resultPanel)
+            IPlayerControls controls, IHaptics haptics, HudView hud, HudStaticView hudStatic, LoadoutPanelView loadoutPanel, ResultPanelView resultPanel)
         {
             Database = database;
             Progress = progress;
@@ -33,6 +34,7 @@ namespace MautKaKuva.Flow
             Presenter = presenter;
             CameraRig = cameraRig;
             Controls = controls;
+            Haptics = haptics;
             Hud = hud;
             HudStatic = hudStatic;
             LoadoutPanel = loadoutPanel;

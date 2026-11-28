@@ -32,7 +32,7 @@ and a host that owns the `MatchSimulation`. No gameplay code needs to move.
 
 ## Simulation systems (run in this order)
 
-Input, CarTimer, Weapon, Movement, Collision, Projectile, Pad, Freeze, PlayerLife, MatchRules, Cleanup.
+Input, CarTimer, Weapon, Flame, Movement, Collision, Projectile, Bomb, Pad, Freeze, PlayerLife, MatchRules, Cleanup.
 Each implements `ISimulationSystem` and does one job.
 
 ## Designer workflow
@@ -58,4 +58,23 @@ Each implements `ISimulationSystem` and does one job.
 * A frozen car on a pad dies after the hazard kill delay (1 s). The last car that pushed it gets the kill.
 * Level is won at the required player kills, or when every enemy is gone.
 * Levels 26-30: enemies stop fighting each other. Siya (ally) is not implemented yet.
-* Not in the prototype: Fire, Shield, Freeze weapon, Ground Bomb, Health 200, hazard kill animations, death camera.
+* Weapons in: Melee, Projectile, Boost, Fire, Shield, Freeze, Ground Bomb, Health Lock. Not in: hazard kill animations, death camera.
+
+## Controls
+
+Every device is a `ControlSource` (Touch, Keyboard, Gamepad). `ControlsHub` merges them,
+smooths the stick (`StickSmoother`) and tracks the **active device** (`ActiveDeviceChanged`).
+`TouchOverlayView` fades the touch hints when a keyboard or gamepad is being used.
+
+* `ControlSettingsData`: dead zone, saturation, response curve, smoothing, joystick radius, fades, haptics.
+* `ControlBindingsData`: keyboard keys, gamepad buttons and axis names. Remapping is data only.
+* `JoystickView`: floating stick. Appears under the thumb, ring follows the finger past the radius,
+  knob springs back, ring returns to its rest spot. Tracks one pointer id, so a second finger is ignored.
+* `StickShaper`: radial dead zone, saturation and response curve. Pure functions, unit tested.
+* Haptics: `IHaptics` (`HapticsPlayer`) over `IHapticDevice` (`AndroidHaptics`, `NullHaptics`).
+  `MatchHaptics` turns sim events into pulses.
+* Legacy gamepad axes `MKK_PadStickX/Y` are added to the Input Manager by `InputAxesSetup`.
+
+Adding PS5 / Xbox properly: install the Input System package, set Active Input Handling to Both,
+and add one `InputSystemGamepadSource : ControlSource` reading `Gamepad.current` (DualSense and Xbox
+share one layout there; rumble goes through a new `IHapticDevice`). Nothing else changes.

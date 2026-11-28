@@ -1,43 +1,31 @@
+using MautKaKuva.Data;
 using UnityEngine;
 
 namespace MautKaKuva.Controls
 {
     public sealed class GamepadControlSource : ControlSource
     {
-        [SerializeField] private float deadZone = 0.2f;
+        [SerializeField] private ControlSettingsData settings;
+        [SerializeField] private ControlBindingsData bindings;
 
-        public override Vector2 Move => ApplyDeadZone(ReadStick());
+        public override InputDeviceKind Device => InputDeviceKind.Gamepad;
 
-        public override bool Slot0Held => IsDown(KeyCode.JoystickButton0);
+        public override bool IsActive => Move != Vector2.zero || Slot0Held || Slot1Held;
 
-        public override bool Slot1Held => IsDown(KeyCode.JoystickButton1);
+        public override Vector2 Move => StickShaper.Shape(ReadStick(), settings);
+
+        public override bool Slot0Held => LegacyInput.AnyHeld(bindings.GamepadSlot0);
+
+        public override bool Slot1Held => LegacyInput.AnyHeld(bindings.GamepadSlot1);
 
         private Vector2 ReadStick()
         {
-#if ENABLE_LEGACY_INPUT_MANAGER
-            return new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
-#else
-            return Vector2.zero;
-#endif
-        }
-
-        private Vector2 ApplyDeadZone(Vector2 stick)
-        {
-            if (stick.magnitude < deadZone)
+            if (!LegacyInput.HasGamepad())
             {
                 return Vector2.zero;
             }
 
-            return Vector2.ClampMagnitude(stick, 1f);
-        }
-
-        private bool IsDown(KeyCode key)
-        {
-#if ENABLE_LEGACY_INPUT_MANAGER
-            return Input.GetKey(key);
-#else
-            return false;
-#endif
+            return new Vector2(LegacyInput.Axis(bindings.GamepadStickX), LegacyInput.Axis(bindings.GamepadStickY));
         }
     }
 }
