@@ -26,7 +26,8 @@ namespace MautKaKuva.Simulation
             player.PreviousPosition = player.Position;
             player.Heading = 0f;
             player.PreviousHeading = 0f;
-            player.Speed = 0f;
+            player.Stop();
+            player.ForceDropTow();
             player.Health = player.StartHealth;
             player.Invulnerable.Start(context.Config.RespawnInvulnerability);
             context.Events.RaisePlayerRespawned(player);

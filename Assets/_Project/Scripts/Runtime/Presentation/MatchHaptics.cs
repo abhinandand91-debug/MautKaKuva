@@ -24,6 +24,7 @@ namespace MautKaKuva.Presentation
             context.Events.DamageDealt += OnDamageDealt;
             context.Events.PlayerDied += OnPlayerDied;
             context.Events.CarDestroyed += OnCarDestroyed;
+            context.Events.TowStarted += OnTowStarted;
         }
 
         public void End()
@@ -31,6 +32,7 @@ namespace MautKaKuva.Presentation
             context.Events.DamageDealt -= OnDamageDealt;
             context.Events.PlayerDied -= OnPlayerDied;
             context.Events.CarDestroyed -= OnCarDestroyed;
+            context.Events.TowStarted -= OnTowStarted;
         }
 
         private void OnDamageDealt(CarState car, float amount, int attackerId)
@@ -52,6 +54,14 @@ namespace MautKaKuva.Presentation
         private void OnPlayerDied(CarState car, int livesLeft)
         {
             Pulse(HapticKind.Heavy, true);
+        }
+
+        private void OnTowStarted(CarState tower, CarState towed)
+        {
+            if (tower.Id == context.PlayerCarId)
+            {
+                Pulse(HapticKind.Medium, true);
+            }
         }
 
         private void OnCarDestroyed(CarState car, int killerId)

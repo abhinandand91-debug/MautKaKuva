@@ -10,6 +10,7 @@ namespace MautKaKuva.Simulation
         public CountdownTimer FreezeTimer;
         public CountdownTimer ContactCooldown;
         public CountdownTimer Invulnerable;
+        public CountdownTimer TowCooldown;
         public CarInput Input;
 
         public int Id { get; }
@@ -24,11 +25,17 @@ namespace MautKaKuva.Simulation
         public float Heading;
         public float PreviousHeading;
         public float Speed;
+        public Vector2 Velocity;
         public float Health;
         public bool IsAlive = true;
         public CarPhase Phase = CarPhase.Normal;
         public int LastPusherId = -1;
         public bool FreezeHealsOnEscape = true;
+        public float FreezeLength;
+        public int TowedById = -1;
+        public int TowingId = -1;
+        public float SpeedScale = 1f;
+        public float TowHealthMark;
 
         public CarState(int id, CarTeam team, CarTuningData tuning, float maxHealth, float startHealth)
         {
@@ -40,7 +47,20 @@ namespace MautKaKuva.Simulation
             Health = startHealth;
         }
 
+        public bool IsTowing => TowingId >= 0;
+        public bool IsTowed => TowedById >= 0;
         public bool CanMove => IsAlive && Phase == CarPhase.Normal;
+
+        public void ForceDropTow()
+        {
+            TowHealthMark = float.MaxValue;
+        }
+
+        public void Stop()
+        {
+            Speed = 0f;
+            Velocity = Vector2.zero;
+        }
 
         public void SavePrevious()
         {
@@ -77,10 +97,10 @@ namespace MautKaKuva.Simulation
 
             if (boost == null)
             {
-                return 1f;
+                return SpeedScale;
             }
 
-            return boost.Data.SpeedMultiplier;
+            return boost.Data.SpeedMultiplier * SpeedScale;
         }
 
         public float MeleeDamage()

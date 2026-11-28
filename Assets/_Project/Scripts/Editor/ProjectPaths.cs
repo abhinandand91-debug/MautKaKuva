@@ -17,6 +17,7 @@ namespace MautKaKuva.EditorTools
         public const string Config = Data + "/GameConfig.asset";
         public const string ControlSettings = Data + "/ControlSettings.asset";
         public const string ControlBindings = Data + "/ControlBindings.asset";
+        public const string CameraFeel = Data + "/CameraFeel.asset";
         public const string UiArt = Root + "/Art/Ui";
         public const string CircleSprite = UiArt + "/Circle.png";
         public const string RingSprite = UiArt + "/Ring.png";

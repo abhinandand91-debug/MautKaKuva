@@ -13,6 +13,10 @@ namespace MautKaKuva.Presentation
         [SerializeField] private GameObject boostVisual;
         [SerializeField] private GameObject flameVisual;
         [SerializeField] private GameObject shieldVisual;
+        [SerializeField] private float rollPerLateralSpeed = 2.2f;
+        [SerializeField] private float maxRoll = 9f;
+        [SerializeField] private float pitchFromThrottle = 2.5f;
+        [SerializeField] private float tiltSharpness = 12f;
         [SerializeField] private Color frozenColor = new Color(0.4f, 0.9f, 1f);
         [SerializeField] private Color doomedColor = new Color(1f, 0.25f, 0.2f);
 
@@ -20,6 +24,8 @@ namespace MautKaKuva.Presentation
         private CarState state;
         private Color teamColor;
         private Color shownColor;
+        private float roll;
+        private float pitch;
 
         private void Awake()
         {
@@ -42,11 +48,20 @@ namespace MautKaKuva.Presentation
         {
             Vector2 position = Vector2.Lerp(state.PreviousPosition, state.Position, alpha);
             float heading = Mathf.LerpAngle(state.PreviousHeading, state.Heading, alpha);
-            transform.SetPositionAndRotation(MathUtil.ToWorld(position), Quaternion.Euler(0f, heading, 0f));
+            UpdateTilt();
+            transform.SetPositionAndRotation(MathUtil.ToWorld(position), Quaternion.Euler(pitch, heading, roll));
             boostVisual.SetActive(state.IsBoosting());
             flameVisual.SetActive(state.IsFiring());
             shieldVisual.SetActive(state.IsShielded());
             ApplyColor(CurrentColor());
+        }
+
+        private void UpdateTilt()
+        {
+            float targetRoll = Mathf.Clamp(CarDynamics.LateralSpeed(state) * rollPerLateralSpeed, -maxRoll, maxRoll);
+            float targetPitch = state.CanMove ? -state.Input.Throttle * pitchFromThrottle : 0f;
+            roll = MathUtil.ExpApproach(roll, targetRoll, tiltSharpness, Time.deltaTime);
+            pitch = MathUtil.ExpApproach(pitch, targetPitch, tiltSharpness, Time.deltaTime);
         }
 
         private bool HasWeapon(CarState car, WeaponKind kind)

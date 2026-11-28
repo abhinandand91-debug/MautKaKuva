@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a0da5ce0b0d845158c6a0d724677554, type: 3}
+  m_Name: CameraFeel
+  m_EditorClassIdentifier: MautKaKuva.Runtime::MautKaKuva.Data.CameraFeelData
+  speedForMaxEffect: 14
+  speedSharpness: 3
+  fovKick: 9
+  pullBack: 0.18
+  lookAheadDistance: 4
+  lookAheadSharpness: 2.5
+  shakeOffset: 0.55
+  shakeRollDegrees: 2.5
+  shakeFrequency: 22
+  traumaDecayPerSecond: 1.6
+  traumaPerDamage: 0.012
+  maxHitTrauma: 0.6
+  dealHitTrauma: 0.12
+  killTrauma: 0.4
+  deathTrauma: 0.95
+  towAttachTrauma: 0.3
+  impactFovPunch: 5
+  punchSharpness: 9
+  killHitStopSeconds: 0.07
+  deathHitStopSeconds: 0.14
+  hitStopTimeScale: 0.05

@@ -12,6 +12,7 @@ namespace MautKaKuva.Flow
         private readonly GameStateMachine machine;
         private readonly GameStates states;
         private MatchHaptics matchHaptics;
+        private CameraImpulses cameraImpulses;
         private bool matchFinished;
 
         public PlayingState(GameSession session, GameStateMachine machine, GameStates states)
@@ -31,6 +32,8 @@ namespace MautKaKuva.Flow
             session.Presenter.Begin(session.Match.Context);
             matchHaptics = new MatchHaptics(session.Haptics);
             matchHaptics.Begin(session.Match.Context);
+            cameraImpulses = new CameraImpulses(session.CameraRig, session.CameraRig.Feel);
+            cameraImpulses.Begin(session.Match.Context);
             session.CameraRig.SetTarget(session.Presenter.PlayerView.transform);
             ShowHud(level);
         }
@@ -39,6 +42,7 @@ namespace MautKaKuva.Flow
         {
             session.Match.Context.Events.MatchEnded -= OnMatchEnded;
             matchHaptics.End();
+            cameraImpulses.End();
             session.Presenter.End();
         }
 

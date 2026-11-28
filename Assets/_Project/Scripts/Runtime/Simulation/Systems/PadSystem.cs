@@ -47,7 +47,7 @@ namespace MautKaKuva.Simulation
         private void StartKill(MatchContext context, PadState pad, CarState car)
         {
             car.Phase = CarPhase.Doomed;
-            car.Speed = 0f;
+            car.Stop();
             pad.VictimId = car.Id;
             pad.KillTimer.Start(KillDelay(context, pad));
             context.Events.RaisePadKillStarted(pad, car);

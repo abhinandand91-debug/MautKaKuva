@@ -34,6 +34,7 @@ namespace MautKaKuva.EditorTools
             SerializedObject so = SerializedUtil.Open(rig);
             SerializedUtil.SetReference(so, "controlledCamera", Find<Camera>());
             SerializedUtil.SetReferences(so, "profiles", database.CameraProfiles);
+            SerializedUtil.SetReference(so, "feel", AssetDatabase.LoadAssetAtPath<CameraFeelData>(ProjectPaths.CameraFeel));
             SerializedUtil.Apply(so);
             EditorUtility.SetDirty(rig);
         }
@@ -114,6 +115,7 @@ namespace MautKaKuva.EditorTools
             SerializedUtil.SetReference(so, "projectilePrefab", AssetDatabase.LoadAssetAtPath<ProjectileView>(PrefabBuilder.ProjectilePath));
             SerializedUtil.SetReference(so, "bombPrefab", AssetDatabase.LoadAssetAtPath<BombView>(PrefabBuilder.BombPath));
             SerializedUtil.SetReference(so, "padPrefab", AssetDatabase.LoadAssetAtPath<PadView>(PrefabBuilder.PadPath));
+            SerializedUtil.SetReference(so, "towLinePrefab", AssetDatabase.LoadAssetAtPath<TowLineView>(PrefabBuilder.TowLinePath));
             SerializedUtil.SetReference(so, "viewRoot", viewRoot);
             SerializedUtil.Apply(so);
         }

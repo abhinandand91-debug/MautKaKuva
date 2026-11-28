@@ -10,6 +10,7 @@ namespace MautKaKuva.EditorTools
         public const string ProjectilePath = ProjectPaths.Prefabs + "/ProjectileView.prefab";
         public const string BombPath = ProjectPaths.Prefabs + "/BombView.prefab";
         public const string PadPath = ProjectPaths.Prefabs + "/PadView.prefab";
+        public const string TowLinePath = ProjectPaths.Prefabs + "/TowLineView.prefab";
 
         public static void BuildAll()
         {
@@ -18,6 +19,7 @@ namespace MautKaKuva.EditorTools
             BuildProjectile();
             BuildBomb();
             BuildPad();
+            BuildTowLine();
             AssetDatabase.SaveAssets();
         }
 
@@ -99,6 +101,38 @@ namespace MautKaKuva.EditorTools
             GameObject indicator = PrimitiveFactory.Create(PrimitiveType.Cube, indicatorRoot.transform, "Indicator", new Vector3(0f, 0.03f, 0f), new Vector3(0.72f, 0.04f, 0.72f), light);
             WirePad(root, indicator, indicatorRoot);
             Save(root, PadPath);
+        }
+
+        private static void BuildTowLine()
+        {
+            GameObject root = new GameObject("TowLineView");
+            LineRenderer line = root.AddComponent<LineRenderer>();
+            line.sharedMaterial = LineMaterial();
+            line.useWorldSpace = true;
+            line.numCapVertices = 4;
+            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            line.receiveShadows = false;
+            TowLineView view = root.AddComponent<TowLineView>();
+            SerializedObject so = SerializedUtil.Open(view);
+            SerializedUtil.SetReference(so, "line", line);
+            SerializedUtil.Apply(so);
+            Save(root, TowLinePath);
+        }
+
+        private static Material LineMaterial()
+        {
+            string path = ProjectPaths.Materials + "/TowLine.mat";
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+
+            if (material != null)
+            {
+                return material;
+            }
+
+            AssetUtil.EnsureFolder(ProjectPaths.Materials);
+            material = new Material(Shader.Find("Sprites/Default"));
+            AssetDatabase.CreateAsset(material, path);
+            return material;
         }
 
         private static void WirePad(GameObject root, GameObject indicator, GameObject indicatorRoot)

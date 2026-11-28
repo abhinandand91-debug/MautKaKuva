@@ -43,7 +43,30 @@ namespace MautKaKuva.Simulation
             TryContactDamage(context, first, second, normal);
             TryContactDamage(context, second, first, -normal);
             TrackPusher(first, second);
+            ApplyImpulse(first, second, normal);
             Separate(context, first, second, normal, minDistance - distance);
+        }
+
+        private void ApplyImpulse(CarState first, CarState second, Vector2 normal)
+        {
+            if (first.Phase != CarPhase.Normal || second.Phase != CarPhase.Normal)
+            {
+                return;
+            }
+
+            float approach = Vector2.Dot(second.Velocity - first.Velocity, normal);
+
+            if (approach >= 0f)
+            {
+                return;
+            }
+
+            float inverseFirst = 1f / first.Tuning.Mass;
+            float inverseSecond = 1f / second.Tuning.Mass;
+            float restitution = (first.Tuning.CarRestitution + second.Tuning.CarRestitution) * 0.5f;
+            float impulse = -(1f + restitution) * approach / (inverseFirst + inverseSecond);
+            first.Velocity -= normal * impulse * inverseFirst;
+            second.Velocity += normal * impulse * inverseSecond;
         }
 
         private Vector2 SafeNormal(Vector2 delta, float distance)

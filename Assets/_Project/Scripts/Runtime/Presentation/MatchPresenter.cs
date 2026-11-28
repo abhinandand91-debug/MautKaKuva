@@ -11,6 +11,7 @@ namespace MautKaKuva.Presentation
         [SerializeField] private ProjectileView projectilePrefab;
         [SerializeField] private BombView bombPrefab;
         [SerializeField] private PadView padPrefab;
+        [SerializeField] private TowLineView towLinePrefab;
         [SerializeField] private Transform viewRoot;
         [SerializeField] private Color playerColor = new Color(0.2f, 0.5f, 1f);
         [SerializeField] private Color enemyColor = new Color(0.8f, 0.25f, 0.2f);
@@ -20,6 +21,8 @@ namespace MautKaKuva.Presentation
         private readonly Dictionary<int, ProjectileView> projectileViews = new Dictionary<int, ProjectileView>();
         private readonly Dictionary<int, BombView> bombViews = new Dictionary<int, BombView>();
         private readonly Dictionary<int, PadView> padViews = new Dictionary<int, PadView>();
+        private readonly Dictionary<int, TowLineView> towViews = new Dictionary<int, TowLineView>();
+        private TowGuide towGuide;
         private ViewPool<CarView> carPool;
         private ViewPool<ProjectileView> projectilePool;
         private ViewPool<BombView> bombPool;
@@ -37,6 +40,7 @@ namespace MautKaKuva.Presentation
         public void Begin(MatchContext matchContext)
         {
             context = matchContext;
+            towGuide = new TowGuide(Instantiate(towLinePrefab, viewRoot));
             CreateExistingViews();
             Subscribe();
         }
@@ -45,6 +49,7 @@ namespace MautKaKuva.Presentation
         {
             Unsubscribe();
             ReleaseAll();
+            Destroy(towGuide.View.gameObject);
             context = null;
             PlayerView = null;
         }
@@ -67,6 +72,13 @@ namespace MautKaKuva.Presentation
             {
                 view.Render(alpha);
             }
+
+            foreach (TowLineView view in towViews.Values)
+            {
+                view.Render(alpha);
+            }
+
+            towGuide.Render(context);
         }
 
         private float RenderAlpha()
@@ -96,6 +108,8 @@ namespace MautKaKuva.Presentation
             context.Events.BombSpawned += CreateBombView;
             context.Events.BombRemoved += RemoveBombView;
             context.Events.PadKillStarted += OnPadKillStarted;
+            context.Events.TowStarted += OnTowStarted;
+            context.Events.TowEnded += OnTowEnded;
         }
 
         private void Unsubscribe()
@@ -107,6 +121,8 @@ namespace MautKaKuva.Presentation
             context.Events.BombSpawned -= CreateBombView;
             context.Events.BombRemoved -= RemoveBombView;
             context.Events.PadKillStarted -= OnPadKillStarted;
+            context.Events.TowStarted -= OnTowStarted;
+            context.Events.TowEnded -= OnTowEnded;
         }
 
         private void CreatePadView(PadState pad)
@@ -203,8 +219,33 @@ namespace MautKaKuva.Presentation
             }
         }
 
+        private void OnTowStarted(CarState tower, CarState towed)
+        {
+            TowLineView view = Instantiate(towLinePrefab, viewRoot);
+            view.Bind(tower, towed);
+            towViews[towed.Id] = view;
+        }
+
+        private void OnTowEnded(CarState tower, CarState towed)
+        {
+            if (!towViews.TryGetValue(towed.Id, out TowLineView view))
+            {
+                return;
+            }
+
+            towViews.Remove(towed.Id);
+            Destroy(view.gameObject);
+        }
+
         private void ReleaseAll()
         {
+            foreach (TowLineView view in towViews.Values)
+            {
+                Destroy(view.gameObject);
+            }
+
+            towViews.Clear();
+
             foreach (CarView view in carViews.Values)
             {
                 carPool.Release(view);

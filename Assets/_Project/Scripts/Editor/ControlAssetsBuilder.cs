@@ -8,6 +8,7 @@ namespace MautKaKuva.EditorTools
         {
             AssetUtil.Save(AssetUtil.LoadOrCreate<ControlSettingsData>(ProjectPaths.ControlSettings));
             AssetUtil.Save(AssetUtil.LoadOrCreate<ControlBindingsData>(ProjectPaths.ControlBindings));
+            AssetUtil.Save(AssetUtil.LoadOrCreate<CameraFeelData>(ProjectPaths.CameraFeel));
             UiSpriteFactory.EnsureSprites();
             InputAxesSetup.Apply();
         }

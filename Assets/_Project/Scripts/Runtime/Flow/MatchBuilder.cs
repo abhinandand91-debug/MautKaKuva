@@ -34,6 +34,7 @@ namespace MautKaKuva.Flow
                 new FlameSystem(),
                 new MovementSystem(),
                 new CollisionSystem(),
+                new TowSystem(),
                 new ProjectileSystem(),
                 new BombSystem(),
                 new PadSystem(),

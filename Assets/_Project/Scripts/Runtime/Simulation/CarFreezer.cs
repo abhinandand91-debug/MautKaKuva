@@ -17,10 +17,11 @@ namespace MautKaKuva.Simulation
             }
 
             car.Phase = CarPhase.Frozen;
-            car.Speed = 0f;
+            car.Stop();
             car.LastPusherId = -1;
             car.FreezeHealsOnEscape = healsOnEscape;
             car.FreezeTimer.Start(seconds);
+            car.FreezeLength = seconds;
             context.Events.RaiseCarFrozen(car);
         }
     }

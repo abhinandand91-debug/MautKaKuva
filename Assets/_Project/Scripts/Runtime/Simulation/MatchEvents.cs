@@ -16,6 +16,8 @@ namespace MautKaKuva.Simulation
         public event Action<BombState> BombSpawned;
         public event Action<BombState> BombRemoved;
         public event Action<PadState, CarState> PadKillStarted;
+        public event Action<CarState, CarState> TowStarted;
+        public event Action<CarState, CarState> TowEnded;
         public event Action<MatchResult> MatchEnded;
 
         public void RaiseCarSpawned(CarState car)
@@ -76,6 +78,16 @@ namespace MautKaKuva.Simulation
         public void RaisePadKillStarted(PadState pad, CarState victim)
         {
             PadKillStarted?.Invoke(pad, victim);
+        }
+
+        public void RaiseTowStarted(CarState tower, CarState towed)
+        {
+            TowStarted?.Invoke(tower, towed);
+        }
+
+        public void RaiseTowEnded(CarState tower, CarState towed)
+        {
+            TowEnded?.Invoke(tower, towed);
         }
 
         public void RaiseMatchEnded(MatchResult result)
