@@ -38,7 +38,7 @@ namespace MautKaKuva.EditorTools
 
         public static int ConvertAll()
         {
-            int converted = 0;
+            int converted = RepairBroken();
 
             foreach (string guid in AssetDatabase.FindAssets("t:Material", new[] { "Assets" }))
             {
@@ -60,6 +60,57 @@ namespace MautKaKuva.EditorTools
 
             AssetDatabase.SaveAssets();
             return converted;
+        }
+
+        private static int RepairBroken()
+        {
+            int repaired = 0;
+
+            foreach (string guid in AssetDatabase.FindAssets("t:Material", new[] { "Assets" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+
+                if (material == null || material.shader == null || !material.shader.name.StartsWith("Hidden/InternalError") || path.StartsWith(VefectsFolder))
+                {
+                    continue;
+                }
+
+                RepairOne(material);
+                repaired++;
+            }
+
+            return repaired;
+        }
+
+        private static void RepairOne(Material material)
+        {
+            Color color = material.HasProperty("_BaseColor") ? material.GetColor("_BaseColor") : Color.white;
+            Texture map = material.HasProperty("_BaseColorMap") ? material.GetTexture("_BaseColorMap") : null;
+            Texture normal = material.HasProperty("_NormalMap") ? material.GetTexture("_NormalMap") : null;
+            float metallic = material.HasProperty("_Metallic") ? material.GetFloat("_Metallic") : 0f;
+            float smoothness = material.HasProperty("_Smoothness") ? material.GetFloat("_Smoothness") : 0.3f;
+            Color emissive = material.HasProperty("_EmissiveColor") ? material.GetColor("_EmissiveColor") : Color.black;
+            material.shader = Shader.Find(LitShader);
+            material.SetColor("_BaseColor", color);
+            material.SetTexture("_BaseMap", map);
+            material.SetTexture("_BumpMap", normal);
+            material.SetFloat("_Metallic", metallic);
+            material.SetFloat("_Smoothness", smoothness);
+            material.enableInstancing = true;
+
+            if (normal != null)
+            {
+                material.EnableKeyword("_NORMALMAP");
+            }
+
+            if (emissive.maxColorComponent > 0.01f)
+            {
+                material.EnableKeyword("_EMISSION");
+                material.SetColor("_EmissionColor", emissive);
+            }
+
+            EditorUtility.SetDirty(material);
         }
 
         public static void Convert(Material material)

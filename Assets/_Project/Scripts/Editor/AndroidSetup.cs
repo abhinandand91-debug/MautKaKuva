@@ -37,6 +37,10 @@ namespace MautKaKuva.EditorTools
             PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Android, ManagedStrippingLevel.Medium);
             PlayerSettings.stripUnusedMeshComponents = true;
             PlayerSettings.gpuSkinning = true;
+            PlayerSettings.Android.optimizedFramePacing = true;
+            PlayerSettings.gcIncremental = true;
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { UnityEngine.Rendering.GraphicsDeviceType.Vulkan, UnityEngine.Rendering.GraphicsDeviceType.OpenGLES3 });
         }
     }
 }
