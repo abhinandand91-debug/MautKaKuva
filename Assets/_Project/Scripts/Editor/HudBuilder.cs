@@ -9,12 +9,13 @@ namespace MautKaKuva.EditorTools
 {
     public sealed class HudBuilder
     {
-        private static readonly Vector2 Slot0Position = new Vector2(-430f, 230f);
-        private static readonly Vector2 Slot1Position = new Vector2(-180f, 230f);
-        private static readonly Vector2 SlotSize = new Vector2(220f, 220f);
+        private static readonly Vector2 Slot0Position = new Vector2(-340f, 150f);
+        private static readonly Vector2 Slot1Position = new Vector2(-150f, 150f);
+        private static readonly Vector2 SlotSize = new Vector2(170f, 170f);
 
         private readonly Transform staticParent;
         private readonly Transform dynamicParent;
+        private readonly System.Collections.Generic.List<Object> mirrorRects = new System.Collections.Generic.List<Object>();
         private RectTransform visualSpace;
         private RectTransform ring;
         private RectTransform knob;
@@ -26,11 +27,21 @@ namespace MautKaKuva.EditorTools
         public HudView Hud { get; private set; }
         public HudStaticView HudStatic { get; private set; }
         public Button CameraButton { get; private set; }
+        public LockButtonView LockButton { get; private set; }
+        public MinimapView Minimap { get; private set; }
+        public RectTransform DynamicRoot { get; private set; }
+        public RectTransform StaticRoot { get; private set; }
+        public Text[] SlotTexts { get; private set; }
+        public Text[] SlotLabels { get; private set; }
+        public Image[] Cooldowns { get; private set; }
 
-        public HudBuilder(Transform staticParent, Transform dynamicParent)
+        private readonly bool combat;
+
+        public HudBuilder(Transform staticParent, Transform dynamicParent, bool combat = true)
         {
             this.staticParent = staticParent;
             this.dynamicParent = dynamicParent;
+            this.combat = combat;
         }
 
         public void Build()
@@ -46,21 +57,72 @@ namespace MautKaKuva.EditorTools
             RectTransform root = UiFactory.CreateRect("Root", host);
             UiFactory.Stretch(root);
 
-            Image fill = CreateHealthFill(root);
-            Text healthText = CreateLabel(root, "HealthText", "200%", 30, UiAnchor.TopLeft, new Vector2(40f, -40f), new Vector2(540f, 44f), TextAnchor.MiddleCenter);
-            Text kills = CreateLabel(root, "KillsText", "KILLS 0 / 1", 34, UiAnchor.TopCenter, new Vector2(26f, -103f), new Vector2(320f, 50f), TextAnchor.MiddleCenter);
-            Text lives = CreateLabel(root, "LivesText", "LIVES 3", 34, UiAnchor.TopRight, new Vector2(-48f, -31f), new Vector2(220f, 50f), TextAnchor.MiddleRight);
-            Text slot0 = CreateLabel(root, "Slot0Text", string.Empty, 32, UiAnchor.BottomRight, Slot0Position + new Vector2(0f, 120f), new Vector2(220f, 44f), TextAnchor.MiddleCenter);
-            Text slot1 = CreateLabel(root, "Slot1Text", string.Empty, 32, UiAnchor.BottomRight, Slot1Position + new Vector2(0f, 120f), new Vector2(220f, 44f), TextAnchor.MiddleCenter);
+            DynamicRoot = root;
+            Minimap = MinimapBuilder.Build(root, combat ? new Vector2(30f, -140f) : new Vector2(30f, -30f));
+            Image fill = combat ? CreateHealthFill(root) : null;
+            Image[] cooldowns = BuildCooldowns(root);
+            Cooldowns = cooldowns;
+            Text healthText = combat ? CreateLabel(root, "HealthText", "200%", 30, UiAnchor.TopLeft, new Vector2(40f, -40f), new Vector2(540f, 44f), TextAnchor.MiddleCenter) : null;
+            Text kills = combat ? CreateLabel(root, "KillsText", "KILLS 0 / 1", 34, UiAnchor.TopCenter, new Vector2(26f, -103f), new Vector2(320f, 50f), TextAnchor.MiddleCenter) : null;
+            Text lives = combat ? CreateLabel(root, "LivesText", "LIVES 3", 34, UiAnchor.TopRight, new Vector2(-48f, -31f), new Vector2(220f, 50f), TextAnchor.MiddleRight) : null;
+            Text slot0 = CreateLabel(root, "Slot0Text", string.Empty, 24, UiAnchor.BottomRight, Slot0Position + new Vector2(0f, 95f), new Vector2(176f, 36f), TextAnchor.MiddleCenter);
+            Text slot1 = CreateLabel(root, "Slot1Text", string.Empty, 24, UiAnchor.BottomRight, Slot1Position + new Vector2(0f, 95f), new Vector2(176f, 36f), TextAnchor.MiddleCenter);
             slot0.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             slot1.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            mirrorRects.Add(slot0.rectTransform);
+            mirrorRects.Add(slot1.rectTransform);
             BuildJoystickVisual(root);
+            SlotTexts = new[] { slot0, slot1 };
+
+            if (!combat)
+            {
+                return;
+            }
 
             Hud = host.gameObject.AddComponent<HudView>();
-            WireHud(root.gameObject, fill, healthText, kills, lives, new Object[] { slot0, slot1 });
+            BuildHint(root);
+            WireHud(root.gameObject, fill, healthText, kills, lives, new Object[] { slot0, slot1 }, cooldowns);
         }
 
-        private void WireHud(GameObject root, Image fill, Text healthText, Text kills, Text lives, Object[] slotTexts)
+        private Image[] BuildCooldowns(Transform parent)
+        {
+            Vector2[] positions = { Slot0Position, Slot1Position };
+            Image[] images = new Image[positions.Length];
+
+            for (int i = 0; i < positions.Length; i++)
+            {
+                RectTransform rect = UiFactory.CreateRect("Slot" + i + "Cooldown", parent);
+                UiFactory.Place(rect, UiAnchor.BottomRight, positions[i], SlotSize);
+                rect.pivot = new Vector2(0.5f, 0.5f);
+                images[i] = UiFactory.AddSpriteImage(rect, UiSpriteFactory.Circle(), new Color(0f, 0f, 0f, 0.62f), false);
+                images[i].type = Image.Type.Filled;
+                images[i].fillMethod = Image.FillMethod.Radial360;
+                images[i].fillOrigin = (int)Image.Origin360.Top;
+                images[i].fillClockwise = true;
+                images[i].fillAmount = 0f;
+                mirrorRects.Add(rect);
+            }
+
+            return images;
+        }
+
+        private void BuildHint(Transform parent)
+        {
+            RectTransform rect = UiFactory.CreateRect("HintPill", parent);
+            UiFactory.Place(rect, UiAnchor.TopCenter, new Vector2(0f, -172f), new Vector2(700f, 56f));
+            rect.pivot = new Vector2(0.5f, 1f);
+            UiFactory.AddSlicedImage(rect, UiSpriteFactory.Load(ProjectPaths.PanelSprite), UiTheme.Steel, false);
+            CanvasGroup group = rect.gameObject.AddComponent<CanvasGroup>();
+            Text label = UiFactory.AddText(rect, "HintText", string.Empty, 26, TextAnchor.MiddleCenter);
+            UiFactory.Stretch(label.rectTransform);
+            HintView view = rect.gameObject.AddComponent<HintView>();
+            UnityEditor.SerializedObject so = SerializedUtil.Open(view);
+            SerializedUtil.SetReference(so, "group", group);
+            SerializedUtil.SetReference(so, "label", label);
+            SerializedUtil.Apply(so);
+        }
+
+        private void WireHud(GameObject root, Image fill, Text healthText, Text kills, Text lives, Object[] slotTexts, Image[] cooldowns)
         {
             UnityEditor.SerializedObject so = SerializedUtil.Open(Hud);
             SerializedUtil.SetReference(so, "root", root);
@@ -69,6 +131,7 @@ namespace MautKaKuva.EditorTools
             SerializedUtil.SetReference(so, "killsText", kills);
             SerializedUtil.SetReference(so, "livesText", lives);
             SerializedUtil.SetReferences(so, "slotTexts", slotTexts);
+            SerializedUtil.SetReferences(so, "slotCooldowns", cooldowns);
             SerializedUtil.Apply(so);
         }
 
@@ -118,18 +181,46 @@ namespace MautKaKuva.EditorTools
             RectTransform root = UiFactory.CreateRect("Root", host);
             UiFactory.Stretch(root);
 
-            BuildHealthFrame(root);
-            Text level = CreateLabel(root, "LevelLabel", "LEVEL 1", 38, UiAnchor.TopCenter, new Vector2(0f, -30f), new Vector2(560f, 52f), TextAnchor.MiddleCenter);
+            StaticRoot = root;
+            Text level = null;
+
+            if (combat)
+            {
+                BuildHealthFrame(root);
+                level = CreateLabel(root, "LevelLabel", "LEVEL 1", 38, UiAnchor.TopCenter, new Vector2(0f, -30f), new Vector2(560f, 52f), TextAnchor.MiddleCenter);
+            }
+
             BuildJoystick(root);
             Text label0 = BuildSlot(root, "Slot0", Slot0Position, out HoldButtonView hold0);
             Text label1 = BuildSlot(root, "Slot1", Slot1Position, out HoldButtonView hold1);
+            if (combat)
+            {
+                LockButton = BuildLockButton(root);
+            }
+
             Slot0 = hold0;
             Slot1 = hold1;
             CameraButton = UiFactory.AddButton(root, "CameraButton", "CAMERA", 28, UiTheme.SteelLight);
             UiFactory.Place((RectTransform)CameraButton.transform, UiAnchor.TopRight, new Vector2(-30f, -102f), new Vector2(220f, 64f));
 
-            HudStatic = host.gameObject.AddComponent<HudStaticView>();
-            WireStatic(root.gameObject, level, new Object[] { label0, label1 });
+            SlotLabels = new[] { label0, label1 };
+
+            if (combat)
+            {
+                HudStatic = host.gameObject.AddComponent<HudStaticView>();
+                WireStatic(root.gameObject, level, new Object[] { label0, label1 });
+            }
+
+            AddLayoutMirror(host.gameObject);
+        }
+
+        private void AddLayoutMirror(GameObject host)
+        {
+            HudLayoutMirror mirror = host.AddComponent<HudLayoutMirror>();
+            UnityEditor.SerializedObject so = SerializedUtil.Open(mirror);
+            SerializedUtil.SetReferences(so, "rects", mirrorRects.ToArray());
+            SerializedUtil.SetReference(so, "joystick", Joystick);
+            SerializedUtil.Apply(so);
         }
 
         private void WireStatic(GameObject root, Text level, Object[] slotLabels)
@@ -174,6 +265,7 @@ namespace MautKaKuva.EditorTools
             RectTransform zone = UiFactory.CreateRect("JoystickZone", parent);
             UiFactory.Place(zone, UiAnchor.BottomLeft, Vector2.zero, new Vector2(900f, 760f));
             UiFactory.AddImage(zone, Color.clear, true);
+            mirrorRects.Add(zone);
             Joystick = zone.gameObject.AddComponent<JoystickView>();
             UnityEditor.SerializedObject so = SerializedUtil.Open(Joystick);
             SerializedUtil.SetReference(so, "settings", AssetDatabase.LoadAssetAtPath<ControlSettingsData>(ProjectPaths.ControlSettings));
@@ -185,15 +277,39 @@ namespace MautKaKuva.EditorTools
             SerializedUtil.Apply(so);
         }
 
+        private LockButtonView BuildLockButton(Transform parent)
+        {
+            RectTransform rect = UiFactory.CreateRect("LockButton", parent);
+            UiFactory.Place(rect, UiAnchor.BottomRight, new Vector2(-245f, 375f), new Vector2(128f, 128f));
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            mirrorRects.Add(rect);
+            Image back = UiFactory.AddSpriteImage(rect, UiSpriteFactory.Circle(), new Color(0.05f, 0.06f, 0.08f, 0.6f), true);
+            Button button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = back;
+            RectTransform iconRect = UiFactory.CreateRect("Icon", rect);
+            UiFactory.Stretch(iconRect);
+            iconRect.offsetMin = new Vector2(14f, 14f);
+            iconRect.offsetMax = new Vector2(-14f, -14f);
+            Image icon = UiFactory.AddSpriteImage(iconRect, UiSpriteFactory.Load(ProjectPaths.CrosshairSprite), Color.white, false);
+            LockButtonView view = rect.gameObject.AddComponent<LockButtonView>();
+            UnityEditor.SerializedObject so = SerializedUtil.Open(view);
+            SerializedUtil.SetReference(so, "button", button);
+            SerializedUtil.SetReference(so, "icon", icon);
+            SerializedUtil.Apply(so);
+            return view;
+        }
+
         private Text BuildSlot(Transform parent, string name, Vector2 position, out HoldButtonView hold)
         {
             RectTransform shadow = UiFactory.CreateRect(name + "Shadow", parent);
             UiFactory.Place(shadow, UiAnchor.BottomRight, position + new Vector2(0f, -10f), SlotSize);
             shadow.pivot = new Vector2(0.5f, 0.5f);
             UiFactory.AddSpriteImage(shadow, UiSpriteFactory.Circle(), new Color(0f, 0f, 0f, 0.4f), false);
+            mirrorRects.Add(shadow);
             RectTransform rect = UiFactory.CreateRect(name, parent);
             UiFactory.Place(rect, UiAnchor.BottomRight, position, SlotSize);
             rect.pivot = new Vector2(0.5f, 0.5f);
+            mirrorRects.Add(rect);
             UiFactory.AddImage(rect, Color.clear, true);
             CanvasGroup group = rect.gameObject.AddComponent<CanvasGroup>();
             RectTransform faceRect = UiFactory.CreateRect("Face", rect);
@@ -206,6 +322,11 @@ namespace MautKaKuva.EditorTools
             WireHoldButton(hold, face, group, faceRect);
             Text label = UiFactory.AddText(faceRect, "Label", "-", 28, TextAnchor.MiddleCenter);
             UiFactory.Stretch(label.rectTransform);
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 12;
+            label.resizeTextMaxSize = 26;
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            label.verticalOverflow = VerticalWrapMode.Truncate;
             return label;
         }
 

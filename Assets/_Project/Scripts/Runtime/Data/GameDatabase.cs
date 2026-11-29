@@ -11,6 +11,9 @@ namespace MautKaKuva.Data
         [SerializeField] private LevelCatalog levels;
         [SerializeField] private WeaponCatalog weapons;
         [SerializeField] private CameraProfileData[] cameraProfiles;
+        [SerializeField] private AiProfileData aiEasy;
+        [SerializeField] private AiProfileData aiHard;
+        [SerializeField] private FootballData football;
 
         public GameConfig Config => config;
         public CarTuningData PlayerTuning => playerTuning;
@@ -18,5 +21,8 @@ namespace MautKaKuva.Data
         public LevelCatalog Levels => levels;
         public WeaponCatalog Weapons => weapons;
         public CameraProfileData[] CameraProfiles => cameraProfiles;
+        public AiProfileData AiEasy => aiEasy;
+        public AiProfileData AiHard => aiHard;
+        public FootballData Football => football;
     }
 }

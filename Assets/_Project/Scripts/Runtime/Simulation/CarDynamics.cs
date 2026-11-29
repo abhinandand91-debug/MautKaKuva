@@ -28,7 +28,7 @@ namespace MautKaKuva.Simulation
         public static float TargetSpeed(CarState car)
         {
             CarTuningData tuning = car.Tuning;
-            float throttle = car.Input.Throttle;
+            float throttle = car.EffectiveThrottle();
 
             if (throttle >= 0f)
             {
@@ -52,7 +52,7 @@ namespace MautKaKuva.Simulation
         private static float DriveRate(CarState car, float forwardSpeed)
         {
             CarTuningData tuning = car.Tuning;
-            float throttle = car.Input.Throttle;
+            float throttle = car.EffectiveThrottle();
 
             if (Mathf.Abs(throttle) < 0.05f)
             {
@@ -66,7 +66,7 @@ namespace MautKaKuva.Simulation
                 return tuning.Acceleration * tuning.BrakeFactor;
             }
 
-            return tuning.Acceleration;
+            return tuning.Acceleration * car.AccelerationFactor();
         }
 
         private static void ApplyGrip(CarState car, float deltaTime)

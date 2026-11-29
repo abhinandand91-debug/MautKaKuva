@@ -6,7 +6,16 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Project/Scenes/Boot.unity
+    guid: 64a217b7030fa42f3ac70f8696d3f0b7
+  - enabled: 1
+    path: Assets/_Project/Scenes/Menu.unity
+    guid: 9bdfab6a4dc314c39ab1222f2d3fb726
+  - enabled: 1
     path: Assets/_Project/Scenes/Gameplay.unity
     guid: 3ff7086dd1c1447c4abf4ed116e15bf8
+  - enabled: 1
+    path: Assets/_Project/Scenes/Football.unity
+    guid: cb655c5c7c6ef469a945aa359a83f22d
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

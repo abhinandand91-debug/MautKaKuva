@@ -16,10 +16,16 @@ namespace MautKaKuva.Flow
         [SerializeField] private ControlsHub controls;
         [SerializeField] private HapticsPlayer haptics;
         [SerializeField] private HudView hud;
+        [SerializeField] private HintView hintView;
         [SerializeField] private HudStaticView hudStatic;
         [SerializeField] private LoadoutPanelView loadoutPanel;
         [SerializeField] private ResultPanelView resultPanel;
         [SerializeField] private Button cameraButton;
+        [SerializeField] private SettingsPanelView settingsPanel;
+        [SerializeField] private HudLayoutMirror layoutMirror;
+        [SerializeField] private LockButtonView lockButton;
+        [SerializeField] private MinimapView minimap;
+        [SerializeField] private GaragePanelView garagePanel;
 
         private readonly GameStateMachine machine = new GameStateMachine();
         private GameStates states;
@@ -27,11 +33,28 @@ namespace MautKaKuva.Flow
         private void Start()
         {
             IProgressStore progress = new PlayerPrefsProgressStore();
-            GameSession session = new GameSession(database, progress, presenter, cameraRig, controls, haptics, hud, hudStatic, loadoutPanel, resultPanel);
+            ControlPreferences preferences = ControlPreferences.Load();
+            haptics.SetPreferences(preferences);
+            settingsPanel.Bind(preferences);
+            layoutMirror.Bind(preferences);
+            loadoutPanel.SettingsClicked += settingsPanel.Show;
+            loadoutPanel.MenuClicked += OpenMenu;
+            PlayerPrefsCarLookStore lookStore = new PlayerPrefsCarLookStore();
+            garagePanel.Bind(lookStore);
+            presenter.LookStore = lookStore;
+            loadoutPanel.GarageClicked += garagePanel.Show;
+            GameSession session = new GameSession(database, progress, presenter, cameraRig, controls, preferences, haptics, hud, hintView, hudStatic, loadoutPanel, resultPanel);
+            session.LockButton = lockButton;
+            session.Minimap = minimap;
             session.SelectedLevel = progress.HighestUnlockedLevel;
             states = new GameStates(session, machine);
             cameraButton.onClick.AddListener(cameraRig.CycleProfile);
             machine.Change(states.Loadout);
+        }
+
+        private void OpenMenu()
+        {
+            SceneLoader.Load(SceneNames.Menu);
         }
 
         private void Update()

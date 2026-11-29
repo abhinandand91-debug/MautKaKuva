@@ -11,6 +11,7 @@ namespace MautKaKuva.Simulation
         public CountdownTimer ContactCooldown;
         public CountdownTimer Invulnerable;
         public CountdownTimer TowCooldown;
+        public CountdownTimer DashCooldown;
         public CarInput Input;
 
         public int Id { get; }
@@ -35,6 +36,11 @@ namespace MautKaKuva.Simulation
         public int TowedById = -1;
         public int TowingId = -1;
         public float SpeedScale = 1f;
+        public float Boost;
+        public bool BoostActive;
+        public bool DashWasHeld;
+        public float BoostSpeedFactor = 1f;
+        public float BoostAccelFactor = 1f;
         public float TowHealthMark;
 
         public CarState(int id, CarTeam team, CarTuningData tuning, float maxHealth, float startHealth)
@@ -91,8 +97,23 @@ namespace MautKaKuva.Simulation
             return false;
         }
 
+        public float EffectiveThrottle()
+        {
+            return BoostActive ? Mathf.Max(Input.Throttle, 1f) : Input.Throttle;
+        }
+
+        public float AccelerationFactor()
+        {
+            return BoostActive ? BoostAccelFactor : 1f;
+        }
+
         public float SpeedMultiplier()
         {
+            if (BoostActive)
+            {
+                return BoostSpeedFactor * SpeedScale;
+            }
+
             EquippedWeapon boost = ActiveWeapon(WeaponKind.Boost);
 
             if (boost == null)

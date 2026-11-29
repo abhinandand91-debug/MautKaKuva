@@ -8,15 +8,21 @@ namespace MautKaKuva.Controls
         [SerializeField] private ControlSettingsData settings;
 
         private IHapticDevice device;
+        private IControlPreferences preferences;
 
         private void Awake()
         {
             device = CreateDevice();
         }
 
+        public void SetPreferences(IControlPreferences value)
+        {
+            preferences = value;
+        }
+
         public void Pulse(HapticKind kind)
         {
-            if (!settings.HapticsEnabled)
+            if (!settings.HapticsEnabled || (preferences != null && !preferences.HapticsEnabled))
             {
                 return;
             }

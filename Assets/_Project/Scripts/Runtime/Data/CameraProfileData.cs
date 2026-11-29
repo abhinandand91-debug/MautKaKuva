@@ -11,6 +11,8 @@ namespace MautKaKuva.Data
         [SerializeField] private float lookHeight = 1f;
         [SerializeField] private float fieldOfView = 55f;
         [SerializeField] private float followSharpness = 8f;
+        [SerializeField] private bool ballCam;
+        [SerializeField] private bool firstPerson;
 
         public string DisplayName => displayName;
         public bool RotatesWithCar => rotatesWithCar;
@@ -18,5 +20,7 @@ namespace MautKaKuva.Data
         public float LookHeight => lookHeight;
         public float FieldOfView => fieldOfView;
         public float FollowSharpness => followSharpness;
+        public bool BallCam => ballCam;
+        public bool FirstPerson => firstPerson;
     }
 }

@@ -12,10 +12,15 @@ namespace MautKaKuva.Presentation
         [SerializeField] private BombView bombPrefab;
         [SerializeField] private PadView padPrefab;
         [SerializeField] private TowLineView towLinePrefab;
+        [SerializeField] private DamageNumberView damageNumberPrefab;
         [SerializeField] private Transform viewRoot;
         [SerializeField] private Color playerColor = new Color(0.2f, 0.5f, 1f);
         [SerializeField] private Color enemyColor = new Color(0.8f, 0.25f, 0.2f);
         [SerializeField] private Color bossColor = new Color(0.6f, 0.2f, 0.8f);
+
+        private static readonly Color DamageTakenColor = new Color(1f, 0.3f, 0.25f);
+        private static readonly Color DamageDealtColor = new Color(1f, 0.92f, 0.3f);
+        private static readonly Color DamageOtherColor = new Color(0.85f, 0.85f, 0.85f);
 
         private readonly Dictionary<int, CarView> carViews = new Dictionary<int, CarView>();
         private readonly Dictionary<int, ProjectileView> projectileViews = new Dictionary<int, ProjectileView>();
@@ -26,15 +31,21 @@ namespace MautKaKuva.Presentation
         private ViewPool<CarView> carPool;
         private ViewPool<ProjectileView> projectilePool;
         private ViewPool<BombView> bombPool;
+        private ViewPool<DamageNumberView> numberPool;
         private MatchContext context;
 
         public CarView PlayerView { get; private set; }
+
+        public MautKaKuva.Controls.TargetLock TargetLock { get; set; }
+
+        public MautKaKuva.Persistence.ICarLookStore LookStore { get; set; }
 
         private void Awake()
         {
             carPool = new ViewPool<CarView>(carPrefab, viewRoot, 8);
             projectilePool = new ViewPool<ProjectileView>(projectilePrefab, viewRoot, 32);
             bombPool = new ViewPool<BombView>(bombPrefab, viewRoot, 4);
+            numberPool = new ViewPool<DamageNumberView>(damageNumberPrefab, viewRoot, 12);
         }
 
         public void Begin(MatchContext matchContext)
@@ -66,6 +77,7 @@ namespace MautKaKuva.Presentation
             foreach (CarView view in carViews.Values)
             {
                 view.Render(alpha);
+                view.SetLocked(TargetLock != null && TargetLock.TargetId == view.State.Id);
             }
 
             foreach (ProjectileView view in projectileViews.Values)
@@ -142,12 +154,17 @@ namespace MautKaKuva.Presentation
             }
 
             CarView view = carPool.Get();
-            view.Bind(car, ColorFor(car));
+            view.ShowHealthBar = context.Football == null;
+            bool isPlayer = car.Id == context.PlayerCarId;
+            MautKaKuva.Persistence.CarLook look = LookStore != null ? LookStore.Load() : new MautKaKuva.Persistence.CarLook(0, 0);
+            Color color = isPlayer && context.Football == null ? look.Color : ColorFor(car);
+            view.Bind(car, color);
             carViews[car.Id] = view;
 
-            if (car.Id == context.PlayerCarId)
+            if (isPlayer)
             {
                 PlayerView = view;
+                view.SetSticker(look.StickerIndex);
             }
         }
 
@@ -226,7 +243,29 @@ namespace MautKaKuva.Presentation
             if (carViews.TryGetValue(car.Id, out CarView view))
             {
                 view.PlayHit();
+                ShowDamageNumber(view, car, amount, attackerId);
             }
+        }
+
+        private void ShowDamageNumber(CarView view, CarState car, float amount, int attackerId)
+        {
+            if (amount < 0.5f)
+            {
+                return;
+            }
+
+            bool onPlayer = car.Id == context.PlayerCarId;
+            bool byPlayer = attackerId == context.PlayerCarId;
+            Color color = onPlayer ? DamageTakenColor : (byPlayer ? DamageDealtColor : DamageOtherColor);
+            float size = Mathf.Lerp(0.5f, 1f, Mathf.Clamp01(amount / 40f));
+            Vector3 start = view.transform.position + Vector3.up * 2.2f + Vector3.right * (Random.value < 0.5f ? -1f : 1f) * Random.Range(1.1f, 1.7f);
+            DamageNumberView number = numberPool.Get();
+            number.Play(start, Mathf.RoundToInt(amount).ToString(), color, size, ReleaseNumber);
+        }
+
+        private void ReleaseNumber(DamageNumberView number)
+        {
+            numberPool.Release(number);
         }
 
         private void OnTowStarted(CarState tower, CarState towed)

@@ -4,6 +4,7 @@ namespace MautKaKuva.Simulation
     {
         Running,
         Won,
-        Lost
+        Lost,
+        Draw
     }
 }

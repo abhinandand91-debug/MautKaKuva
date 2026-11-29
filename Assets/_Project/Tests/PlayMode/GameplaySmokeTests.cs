@@ -68,9 +68,84 @@ namespace MautKaKuva.Tests
             Object.Destroy(texture);
         }
 
+        private static void ForgetHints()
+        {
+            PlayerPrefs.DeleteKey("mkk.hint.frozen");
+            PlayerPrefs.DeleteKey("mkk.hint.tow");
+            PlayerPrefs.DeleteKey("mkk.hint.escaped");
+        }
+
+        private static IEnumerator ShowFeelEffects()
+        {
+            MatchPresenter presenter = Object.FindFirstObjectByType<MatchPresenter>();
+            System.Reflection.FieldInfo field = typeof(MatchPresenter).GetField("context", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            MautKaKuva.Simulation.MatchContext context = (MautKaKuva.Simulation.MatchContext)field.GetValue(presenter);
+            MautKaKuva.Simulation.CarState player = context.Player;
+            context.Damage.Apply(player, 22f, -1);
+            yield return new WaitForSeconds(0.25f);
+            Shot("5_feel");
+        }
+
+        private static IEnumerator ShowFrozenEnemy()
+        {
+            CarView enemy = FindEnemyView();
+
+            if (enemy == null)
+            {
+                yield break;
+            }
+
+            enemy.State.Health = 1f;
+            yield return new WaitForSeconds(0.6f);
+            Vector3 focus = enemy.transform.position;
+            Camera.main.transform.position = focus + new Vector3(0f, 9f, -7f);
+            Camera.main.transform.LookAt(focus);
+            Shot("4_frozen");
+        }
+
+        private static CarView FindEnemyView()
+        {
+            foreach (CarView view in Object.FindObjectsByType<CarView>(FindObjectsSortMode.None))
+            {
+                if (view.State != null && view.State.Team == MautKaKuva.Simulation.CarTeam.Enemy)
+                {
+                    return view;
+                }
+            }
+
+            return null;
+        }
+
+        [UnityTest]
+        public IEnumerator BootThenMenuShowsScreens()
+        {
+            SceneManager.LoadScene("Boot");
+            yield return new WaitForSeconds(1.4f);
+            Shot("6_boot");
+            yield return new WaitForSeconds(4.5f);
+            Shot("7_menu");
+            Assert.IsNotNull(FindButton("SettingsButton"));
+        }
+
+        [UnityTest]
+        public IEnumerator FootballSceneSetupAndKickoff()
+        {
+            SceneManager.LoadScene("Football");
+            yield return null;
+            yield return null;
+            Shot("8_football_setup");
+            FindButton("StartButton").onClick.Invoke();
+            yield return new WaitForSeconds(1.2f);
+            Shot("9_football_countdown");
+            yield return new WaitForSeconds(5f);
+            Shot("10_football_play");
+            Assert.IsNotNull(Object.FindFirstObjectByType<MatchPresenter>().PlayerView);
+        }
+
         [UnityTest]
         public IEnumerator LoadoutThenPlayShowsCars()
         {
+            ForgetHints();
             SceneManager.LoadScene("Gameplay");
             yield return null;
             yield return null;
@@ -96,6 +171,9 @@ namespace MautKaKuva.Tests
             FindButton("CameraButton").onClick.Invoke();
             yield return new WaitForSeconds(0.8f);
             Shot("3_topdown");
+
+            yield return ShowFeelEffects();
+            yield return ShowFrozenEnemy();
 
             MatchPresenter presenter = Object.FindFirstObjectByType<MatchPresenter>();
             Assert.IsNotNull(presenter.PlayerView);

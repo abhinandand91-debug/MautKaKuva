@@ -20,7 +20,9 @@ namespace MautKaKuva.Flow
         {
             session.Hud.SetVisible(false);
             won = session.Match.Context.Result == MatchResult.Won;
-            session.ResultPanel.Show(won, session.Match.Context.Score.Kills);
+            MatchContext context = session.Match.Context;
+            ResultStats stats = new ResultStats(won, context.Score.Kills, session.MatchSeconds, context.PlayerLives, context.Config.LivesPerLevel);
+            session.ResultPanel.Show(stats);
             session.ResultPanel.ContinueClicked += OnContinue;
         }
 

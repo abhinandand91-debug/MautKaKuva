@@ -7,6 +7,9 @@ namespace MautKaKuva.Flow
 {
     public sealed class MatchBuilder
     {
+        private const int MaxAttackers = 2;
+        private const float BossAggressionBonus = 0.1f;
+
         private readonly GameDatabase database;
 
         public MatchBuilder(GameDatabase database)
@@ -20,7 +23,7 @@ namespace MautKaKuva.Flow
             InputSystem inputSystem = new InputSystem();
             AddPads(context);
             AddPlayer(context, inputSystem, loadout, playerInput);
-            AddEnemies(context, inputSystem, seed);
+            AddEnemies(context, inputSystem, seed, new AiCoordinator(MaxAttackers));
             return new MatchSimulation(context, CreateSystems(inputSystem));
         }
 
@@ -82,7 +85,21 @@ namespace MautKaKuva.Flow
             inputSystem.Register(player.Id, playerInput);
         }
 
-        private void AddEnemies(MatchContext context, InputSystem inputSystem, int seed)
+        private AiTuning TuningFor(LevelData level)
+        {
+            AiTuning easy = database.AiEasy != null ? AiTuning.FromProfile(database.AiEasy) : AiTuning.Easy();
+            AiTuning hard = database.AiHard != null ? AiTuning.FromProfile(database.AiHard) : AiTuning.Hard();
+            AiTuning tuning = AiTuning.Lerp(easy, hard, level.Difficulty);
+
+            if (level.IsBoss)
+            {
+                tuning.Aggression = Mathf.Clamp01(tuning.Aggression + BossAggressionBonus);
+            }
+
+            return tuning;
+        }
+
+        private void AddEnemies(MatchContext context, InputSystem inputSystem, int seed, AiCoordinator coordinator)
         {
             LevelData level = context.Level;
 
@@ -91,7 +108,7 @@ namespace MautKaKuva.Flow
                 CarState enemy = CreateEnemy(context, i);
                 RegisterCar(context, enemy);
                 System.Random random = new System.Random(seed + enemy.Id);
-                inputSystem.Register(enemy.Id, new EnemyAiInputSource(random, level.Difficulty));
+                inputSystem.Register(enemy.Id, new EnemyAiInputSource(random, TuningFor(level), coordinator));
             }
         }
 

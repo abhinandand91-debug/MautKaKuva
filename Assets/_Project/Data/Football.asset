@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 966da6736f30d4fef96ba3885e0becd2, type: 3}
+  m_Name: Football
+  m_EditorClassIdentifier: MautKaKuva.Runtime::MautKaKuva.Data.FootballData
+  teamSize: 2
+  matchSeconds: 180
+  countdownSeconds: 3
+  goalPauseSeconds: 3
+  ballRadius: 1.6
+  ballMass: 0.8
+  ballDrag: 0.35
+  wallRestitution: 0.78
+  carRestitution: 0.85
+  carRecoil: 0.2
+  boostKickBonus: 1.25
+  goalHalfWidth: 6.5
+  goalDepth: 7
+  boostMax: 100
+  startBoost: 35
+  boostUsePerSecond: 34
+  boostSpeedFactor: 1.45
+  boostAccelFactor: 1.6
+  dashCost: 25
+  dashSpeed: 9
+  dashCooldown: 1.2
+  smallPadAmount: 30
+  bigPadAmount: 100
+  smallPadRespawn: 4
+  bigPadRespawn: 8
+  padRadius: 1.9
+  carTuning: {fileID: 11400000, guid: 88aa1ebc84022450d94a456801bf8bcf, type: 2}

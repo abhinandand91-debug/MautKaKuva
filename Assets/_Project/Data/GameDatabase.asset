@@ -21,3 +21,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c9771e95348de4b6dad739b564f48f23, type: 2}
   - {fileID: 11400000, guid: e44d318f9aabf4e37b3ea06e4bb06905, type: 2}
   - {fileID: 11400000, guid: 56f9117aa66e244babb6bb9dfd9ec2e7, type: 2}
+  - {fileID: 11400000, guid: b1ca9225e3eb04ce09f10728694ff902, type: 2}
+  - {fileID: 11400000, guid: a299a6f7f1bdd40beb752384e5a5f717, type: 2}
+  aiEasy: {fileID: 11400000, guid: 3077034c16f354072b7afbd60ea836ce, type: 2}
+  aiHard: {fileID: 11400000, guid: 9adf28db333ed484ca7a0dda7175811f, type: 2}
+  football: {fileID: 11400000, guid: caa6dce5f5e404d56b373e6f8da0283c, type: 2}

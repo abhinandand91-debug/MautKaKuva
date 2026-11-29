@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b213adc87d5e24fdcb0db340b442c27c, type: 3}
+  m_Name: AiHard
+  m_EditorClassIdentifier: MautKaKuva.Runtime::MautKaKuva.Data.AiProfileData
+  reactionSeconds: 0.15
+  aimErrorDegrees: 3
+  aggression: 0.9
+  courage: 0.12
+  attackSeconds: 3
+  restSeconds: 1.2
+  preferredRange: 8
+  steerRate: 7
+  wobble: 0.15
+  towWillingness: 0.9

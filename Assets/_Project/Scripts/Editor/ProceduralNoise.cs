@@ -33,6 +33,11 @@ namespace MautKaKuva.EditorTools
             return Mathf.Lerp(top, bottom, fy);
         }
 
+        public static float Hash01(int x, int y, int period)
+        {
+            return Hash(x, y, period);
+        }
+
         private static float Smooth(float t)
         {
             return t * t * (3f - 2f * t);

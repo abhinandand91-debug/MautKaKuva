@@ -31,7 +31,12 @@ namespace MautKaKuva.EditorTools
             ShapeBaker.Bake(ProjectPaths.CardSprite, 128, p => UiShapes.Panel(p, 64f, 14f, 3f, 0.95f, 0.8f, false), 18f);
             ShapeBaker.Bake(ProjectPaths.BarFrameSprite, 128, p => UiShapes.Panel(p, 64f, 22f, 4f, 0.2f, 0.1f, false), 28f);
             ShapeBaker.Bake(ProjectPaths.SolidSprite, 8, p => Color.white, 0f);
+            ShapeBaker.Bake(ProjectPaths.HazardStripeSprite, 48, UiShapes.HazardStripe, 0f, true);
+            ShapeBaker.Bake(ProjectPaths.DeathEmblemSprite, 256, p => UiShapes.Outlined(UiShapes.DeathEmblem(p, 0f), UiShapes.DeathEmblem(p, 4f)), 0f);
+            ShapeBaker.Bake(ProjectPaths.BallEmblemSprite, 256, UiShapes.BallEmblem, 0f);
             ShapeBaker.Bake(ProjectPaths.HeartSprite, 128, p => UiShapes.Outlined(UiShapes.Heart(p, 0.9f), UiShapes.Heart(p, 1.05f)), 0f);
+            StickerArt.Bake();
+            ShapeBaker.Bake(ProjectPaths.StarSprite, 128, p => UiShapes.Outlined(UiShapes.Star(p, 0f), UiShapes.Star(p, 4f)), 0f);
             ShapeBaker.Bake(ProjectPaths.CrosshairSprite, 128, p => UiShapes.Outlined(UiShapes.Crosshair(p, 0f), UiShapes.Crosshair(p, 3.5f)), 0f);
         }
 

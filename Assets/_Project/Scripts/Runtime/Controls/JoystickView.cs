@@ -27,6 +27,7 @@ namespace MautKaKuva.Controls
         private float knobScale = IdleKnobScale;
         private bool hintVisible = true;
         private bool placed;
+        private bool mirrored;
         private Vector2 appliedRing;
         private Vector2 appliedKnob;
         private float appliedScale;
@@ -48,6 +49,21 @@ namespace MautKaKuva.Controls
             PlaceOnFirstFrame();
             AnimateVisuals(Time.unscaledDeltaTime);
             ApplyVisuals();
+        }
+
+        public void SetMirrored(bool value)
+        {
+            if (mirrored == value)
+            {
+                return;
+            }
+
+            mirrored = value;
+
+            if (placed && !IsEngaged)
+            {
+                ringCenter = RestPosition();
+            }
         }
 
         public void SetHintVisible(bool visible)
@@ -208,7 +224,14 @@ namespace MautKaKuva.Controls
 
         private Vector2 RestPosition()
         {
-            return visualSpace.rect.min + restOffset;
+            Rect rect = visualSpace.rect;
+
+            if (mirrored)
+            {
+                return new Vector2(rect.xMax - restOffset.x, rect.yMin + restOffset.y);
+            }
+
+            return rect.min + restOffset;
         }
 
         private Vector2 ToVisual(PointerEventData eventData)

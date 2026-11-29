@@ -31,7 +31,7 @@ namespace MautKaKuva.EditorTools
             RegisterInBuildSettings();
         }
 
-        private static void CreateLight()
+        public static void CreateLight()
         {
             GameObject go = new GameObject("Directional Light");
             Light light = go.AddComponent<Light>();
@@ -55,7 +55,7 @@ namespace MautKaKuva.EditorTools
             RenderSettings.fogEndDistance = 170f;
         }
 
-        private static Camera CreateCamera()
+        public static Camera CreateCamera()
         {
             GameObject go = new GameObject("Main Camera");
             go.tag = "MainCamera";
@@ -77,9 +77,11 @@ namespace MautKaKuva.EditorTools
             WeaponItemView itemPrefab = PanelBuilder.BuildWeaponItemPrefab();
             loadout = PanelBuilder.BuildLoadout(staticCanvas.transform, itemPrefab);
             result = PanelBuilder.BuildResult(staticCanvas.transform);
+            PanelBuilder.BuildGarage(staticCanvas.transform);
+            PanelBuilder.BuildSettings(staticCanvas.transform);
         }
 
-        private static void CreateEventSystem()
+        public static void CreateEventSystem()
         {
             new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
         }
@@ -92,7 +94,7 @@ namespace MautKaKuva.EditorTools
             return rig;
         }
 
-        private static ControlsHub CreateControls(HudBuilder hud)
+        public static ControlsHub CreateControls(HudBuilder hud)
         {
             GameObject go = new GameObject("Controls");
             HapticsPlayer haptics = go.AddComponent<HapticsPlayer>();
@@ -129,7 +131,7 @@ namespace MautKaKuva.EditorTools
 
         private static void RegisterInBuildSettings()
         {
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ProjectPaths.GameplayScene, true) };
+            SceneRegistry.Apply();
         }
     }
 }

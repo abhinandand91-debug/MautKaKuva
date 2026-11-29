@@ -14,6 +14,9 @@ namespace MautKaKuva.UI
         [SerializeField] private Text killsText;
         [SerializeField] private Text livesText;
         [SerializeField] private Text[] slotTexts;
+        [SerializeField] private Image[] slotCooldowns;
+        [SerializeField] private Color cooldownColor = new Color(0f, 0f, 0f, 0.62f);
+        [SerializeField] private Color activeColor = new Color(0.35f, 0.9f, 1f, 0.5f);
         [SerializeField] private Color healthyColor = new Color(0.25f, 0.85f, 0.35f);
         [SerializeField] private Color warningColor = new Color(1f, 0.75f, 0.15f);
         [SerializeField] private Color dangerColor = new Color(0.95f, 0.22f, 0.18f);
@@ -22,10 +25,12 @@ namespace MautKaKuva.UI
         private int shownKills = -1;
         private int shownLives = -1;
         private int[] shownSlots;
+        private int[] shownCooldowns;
 
         private void Awake()
         {
             shownSlots = new int[slotTexts.Length];
+            shownCooldowns = new int[slotCooldowns.Length];
         }
 
         public void SetVisible(bool visible)
@@ -47,6 +52,7 @@ namespace MautKaKuva.UI
             ShowKills(context);
             ShowLives(context.PlayerLives);
             ShowSlots(player);
+            ShowCooldowns(player);
         }
 
         private void ResetCache()
@@ -58,6 +64,11 @@ namespace MautKaKuva.UI
             for (int i = 0; i < shownSlots.Length; i++)
             {
                 shownSlots[i] = int.MinValue;
+            }
+
+            for (int i = 0; i < shownCooldowns.Length; i++)
+            {
+                shownCooldowns[i] = -1;
             }
         }
 
@@ -109,6 +120,47 @@ namespace MautKaKuva.UI
 
             shownLives = lives;
             livesText.text = "LIVES " + lives;
+        }
+
+        private void ShowCooldowns(CarState player)
+        {
+            for (int i = 0; i < slotCooldowns.Length; i++)
+            {
+                ShowCooldown(player, i);
+            }
+        }
+
+        private void ShowCooldown(CarState player, int index)
+        {
+            if (index >= player.Weapons.Count)
+            {
+                SetCooldown(index, 0f, false);
+                return;
+            }
+
+            EquippedWeapon weapon = player.Weapons[index];
+
+            if (SlotCooldown.IsActive(weapon))
+            {
+                SetCooldown(index, SlotCooldown.ActiveFraction(weapon), true);
+                return;
+            }
+
+            SetCooldown(index, SlotCooldown.Unavailable(weapon), false);
+        }
+
+        private void SetCooldown(int index, float fraction, bool active)
+        {
+            int key = Mathf.RoundToInt(fraction * 64f) + (active ? 1000 : 0);
+
+            if (key == shownCooldowns[index])
+            {
+                return;
+            }
+
+            shownCooldowns[index] = key;
+            slotCooldowns[index].fillAmount = fraction;
+            slotCooldowns[index].color = active ? activeColor : cooldownColor;
         }
 
         private void ShowSlots(CarState player)

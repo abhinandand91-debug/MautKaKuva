@@ -2,6 +2,7 @@ using MautKaKuva.Controls;
 using MautKaKuva.Data;
 using MautKaKuva.Presentation;
 using MautKaKuva.Simulation;
+using MautKaKuva.UI;
 using UnityEngine;
 
 namespace MautKaKuva.Flow
@@ -13,6 +14,8 @@ namespace MautKaKuva.Flow
         private readonly GameStates states;
         private MatchHaptics matchHaptics;
         private CameraImpulses cameraImpulses;
+        private HintDirector hintDirector;
+        private TargetLock targetLock;
         private bool matchFinished;
 
         public PlayingState(GameSession session, GameStateMachine machine, GameStates states)
@@ -25,8 +28,12 @@ namespace MautKaKuva.Flow
         public void Enter()
         {
             matchFinished = false;
+            session.MatchSeconds = 0f;
             LevelData level = session.Database.Levels.GetLevel(session.SelectedLevel);
-            ICarInputSource playerInput = new PlayerInputSource(session.Controls);
+            targetLock = new TargetLock();
+            session.Presenter.TargetLock = targetLock;
+            session.LockButton.Clicked += OnLockClicked;
+            ICarInputSource playerInput = new PlayerInputSource(session.Controls, session.Preferences, session.CameraRig, true, targetLock);
             session.Match = session.MatchBuilder.Build(level, session.Loadout, playerInput, Random.Range(0, int.MaxValue));
             session.Match.Context.Events.MatchEnded += OnMatchEnded;
             session.Presenter.Begin(session.Match.Context);
@@ -34,6 +41,8 @@ namespace MautKaKuva.Flow
             matchHaptics.Begin(session.Match.Context);
             cameraImpulses = new CameraImpulses(session.CameraRig, session.CameraRig.Feel);
             cameraImpulses.Begin(session.Match.Context);
+            hintDirector = new HintDirector(session.HintView, session.HintMemory);
+            hintDirector.Begin(session.Match.Context);
             session.CameraRig.SetTarget(session.Presenter.PlayerView.transform);
             ShowHud(level);
         }
@@ -41,14 +50,22 @@ namespace MautKaKuva.Flow
         public void Exit()
         {
             session.Match.Context.Events.MatchEnded -= OnMatchEnded;
+            session.LockButton.Clicked -= OnLockClicked;
+            session.Presenter.TargetLock = null;
+            session.LockButton.SetLocked(false);
             matchHaptics.End();
             cameraImpulses.End();
+            hintDirector.End();
             session.Presenter.End();
         }
 
         public void Tick()
         {
-            session.Hud.Refresh(session.Match.Context);
+            MatchContext context = session.Match.Context;
+            session.Hud.Refresh(context);
+            targetLock.Validate(context.Player, context);
+            session.LockButton.SetLocked(targetLock.Active);
+            session.Minimap.Render(context, session.CameraRig.Yaw);
 
             if (matchFinished)
             {
@@ -58,6 +75,7 @@ namespace MautKaKuva.Flow
 
         public void FixedTick()
         {
+            session.MatchSeconds += Time.fixedDeltaTime;
             session.Match.Tick(Time.fixedDeltaTime);
         }
 
@@ -66,6 +84,11 @@ namespace MautKaKuva.Flow
             session.HudStatic.Setup(level, session.Loadout);
             session.HudStatic.SetVisible(true);
             session.Hud.SetVisible(true);
+        }
+
+        private void OnLockClicked()
+        {
+            targetLock.Cycle(session.Match.Context.Player, session.Match.Context);
         }
 
         private void OnMatchEnded(MatchResult result)

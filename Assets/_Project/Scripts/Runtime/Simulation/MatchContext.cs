@@ -19,6 +19,7 @@ namespace MautKaKuva.Simulation
         public List<BombState> Bombs { get; } = new List<BombState>();
         public List<PadState> Pads { get; } = new List<PadState>();
 
+        public FootballState Football { get; set; }
         public MatchResult Result { get; set; } = MatchResult.Running;
         public int PlayerCarId { get; set; } = -1;
         public int PlayerLives { get; set; }

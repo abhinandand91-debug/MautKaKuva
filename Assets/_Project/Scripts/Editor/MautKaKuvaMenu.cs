@@ -11,6 +11,9 @@ namespace MautKaKuva.EditorTools
             DatabaseBuilder.Build();
             ControlAssetsBuilder.Build();
             PrefabBuilder.BuildAll();
+            BootSceneBuilder.Build();
+            MenuSceneBuilder.Build();
+            FootballSceneBuilder.Build();
             SceneBuilder.Build();
             AndroidSetup.Apply();
             AssetDatabase.SaveAssets();
@@ -33,6 +36,20 @@ namespace MautKaKuva.EditorTools
         public static void RebuildPrefabs()
         {
             PrefabBuilder.BuildAll();
+        }
+
+        [MenuItem("MautKaKuva/Rebuild Boot And Menu Scenes")]
+        public static void RebuildMenuScenes()
+        {
+            BootSceneBuilder.Build();
+            MenuSceneBuilder.Build();
+            SceneRegistry.Apply();
+        }
+
+        [MenuItem("MautKaKuva/Rebuild Football Scene")]
+        public static void RebuildFootballScene()
+        {
+            FootballSceneBuilder.Build();
         }
 
         [MenuItem("MautKaKuva/Rebuild Gameplay Scene")]

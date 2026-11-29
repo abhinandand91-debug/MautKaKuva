@@ -12,7 +12,7 @@ namespace MautKaKuva.EditorTools
             CarTuningData player = CreateTuning(ProjectPaths.PlayerTuning, 12f, 20f, 150f);
             CarTuningData enemy = CreateTuning(ProjectPaths.EnemyTuning, 11f, 18f, 140f);
             CameraProfileData[] cameras = CreateCameras();
-            return CreateDatabase(config, player, enemy, cameras);
+            return CreateDatabase(config, player, enemy, cameras, CreateAiProfiles(), CreateFootball());
         }
 
         private static CarTuningData CreateTuning(string path, float speed, float acceleration, float turnRate)
@@ -38,11 +38,25 @@ namespace MautKaKuva.EditorTools
             {
                 CreateCamera("top_down", "Top Down", false, new Vector3(0f, 36f, 0f), 0f, 45f),
                 CreateCamera("chase_high", "Chase High", true, new Vector3(0f, 15f, -13f), 0f, 55f),
-                CreateCamera("chase_low", "Chase Low", true, new Vector3(0f, 6.5f, -11f), 1.2f, 60f)
+                CreateCamera("chase_low", "Chase Low", true, new Vector3(0f, 6.5f, -11f), 1.2f, 60f),
+                CreateCamera("chase_close", "Chase Close", true, new Vector3(0f, 3.6f, -7.5f), 1f, 64f),
+                CreateCamera("hood_cam", "Hood Cam", true, new Vector3(0f, 2.0f, -0.6f), 10f, 80f, false, true)
             };
         }
 
-        private static CameraProfileData CreateCamera(string id, string label, bool rotates, Vector3 offset, float lookHeight, float fov)
+        public static CameraProfileData[] CreateFootballCameras()
+        {
+            return new[]
+            {
+                CreateCamera("ball_cam", "Ball Cam", false, new Vector3(0f, 10f, -16f), 0f, 62f, true),
+                CreateCamera("chase_high", "Chase High", true, new Vector3(0f, 15f, -13f), 0f, 55f),
+                CreateCamera("top_down", "Top Down", false, new Vector3(0f, 36f, 0f), 0f, 45f),
+                CreateCamera("chase_close", "Chase Close", true, new Vector3(0f, 3.6f, -7.5f), 1f, 64f),
+                CreateCamera("hood_cam", "Hood Cam", true, new Vector3(0f, 2.0f, -0.6f), 10f, 80f, false, true)
+            };
+        }
+
+        private static CameraProfileData CreateCamera(string id, string label, bool rotates, Vector3 offset, float lookHeight, float fov, bool ballCam = false, bool firstPerson = false)
         {
             string path = ProjectPaths.Cameras + "/" + id + ".asset";
             bool isNew = AssetDatabase.LoadAssetAtPath<CameraProfileData>(path) == null;
@@ -56,14 +70,72 @@ namespace MautKaKuva.EditorTools
                 SerializedUtil.SetVector3(so, "offset", offset);
                 SerializedUtil.SetFloat(so, "lookHeight", lookHeight);
                 SerializedUtil.SetFloat(so, "fieldOfView", fov);
-                SerializedUtil.SetFloat(so, "followSharpness", 8f);
+                SerializedUtil.SetFloat(so, "followSharpness", firstPerson ? 60f : (ballCam ? 5f : 8f));
+                SerializedUtil.SetBool(so, "ballCam", ballCam);
+                SerializedUtil.SetBool(so, "firstPerson", firstPerson);
                 SerializedUtil.Apply(so);
             }
 
             return profile;
         }
 
-        private static GameDatabase CreateDatabase(GameConfig config, CarTuningData player, CarTuningData enemy, CameraProfileData[] cameras)
+        private static FootballData CreateFootball()
+        {
+            bool isNew = AssetDatabase.LoadAssetAtPath<CarTuningData>(ProjectPaths.FootballCarTuning) == null;
+            CarTuningData tuning = AssetUtil.LoadOrCreate<CarTuningData>(ProjectPaths.FootballCarTuning);
+
+            if (isNew)
+            {
+                SerializedObject tuningSo = SerializedUtil.Open(tuning);
+                SerializedUtil.SetFloat(tuningSo, "maxSpeed", 15f);
+                SerializedUtil.SetFloat(tuningSo, "acceleration", 26f);
+                SerializedUtil.SetFloat(tuningSo, "turnRate", 170f);
+                SerializedUtil.SetFloat(tuningSo, "mass", 1.2f);
+                SerializedUtil.SetFloat(tuningSo, "grip", 8f);
+                SerializedUtil.Apply(tuningSo);
+                AssetUtil.Save(tuning);
+            }
+
+            FootballData football = AssetUtil.LoadOrCreate<FootballData>(ProjectPaths.Football);
+            SerializedObject so = SerializedUtil.Open(football);
+            SerializedUtil.SetReference(so, "carTuning", tuning);
+            SerializedUtil.Apply(so);
+            AssetUtil.Save(football);
+            return football;
+        }
+
+        private static AiProfileData[] CreateAiProfiles()
+        {
+            AiProfileData easy = AssetUtil.LoadOrCreate<AiProfileData>(ProjectPaths.AiEasy);
+            bool hardIsNew = AssetDatabase.LoadAssetAtPath<AiProfileData>(ProjectPaths.AiHard) == null;
+            AiProfileData hard = AssetUtil.LoadOrCreate<AiProfileData>(ProjectPaths.AiHard);
+
+            if (hardIsNew)
+            {
+                ApplyHardAi(hard);
+            }
+
+            return new[] { easy, hard };
+        }
+
+        private static void ApplyHardAi(AiProfileData hard)
+        {
+            SerializedObject so = SerializedUtil.Open(hard);
+            SerializedUtil.SetFloat(so, "reactionSeconds", 0.15f);
+            SerializedUtil.SetFloat(so, "aimErrorDegrees", 3f);
+            SerializedUtil.SetFloat(so, "aggression", 0.9f);
+            SerializedUtil.SetFloat(so, "courage", 0.12f);
+            SerializedUtil.SetFloat(so, "attackSeconds", 3f);
+            SerializedUtil.SetFloat(so, "restSeconds", 1.2f);
+            SerializedUtil.SetFloat(so, "preferredRange", 8f);
+            SerializedUtil.SetFloat(so, "steerRate", 7f);
+            SerializedUtil.SetFloat(so, "wobble", 0.15f);
+            SerializedUtil.SetFloat(so, "towWillingness", 0.9f);
+            SerializedUtil.Apply(so);
+            AssetUtil.Save(hard);
+        }
+
+        private static GameDatabase CreateDatabase(GameConfig config, CarTuningData player, CarTuningData enemy, CameraProfileData[] cameras, AiProfileData[] ai, FootballData football)
         {
             GameDatabase database = AssetUtil.LoadOrCreate<GameDatabase>(ProjectPaths.Database);
             SerializedObject so = SerializedUtil.Open(database);
@@ -73,6 +145,9 @@ namespace MautKaKuva.EditorTools
             SerializedUtil.SetReference(so, "levels", AssetDatabase.LoadAssetAtPath<LevelCatalog>(ProjectPaths.LevelCatalog));
             SerializedUtil.SetReference(so, "weapons", AssetDatabase.LoadAssetAtPath<WeaponCatalog>(ProjectPaths.WeaponCatalog));
             SerializedUtil.SetReferences(so, "cameraProfiles", cameras);
+            SerializedUtil.SetReference(so, "aiEasy", ai[0]);
+            SerializedUtil.SetReference(so, "aiHard", ai[1]);
+            SerializedUtil.SetReference(so, "football", football);
             SerializedUtil.Apply(so);
             AssetUtil.Save(database);
             return database;

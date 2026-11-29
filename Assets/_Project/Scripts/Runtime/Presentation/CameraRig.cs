@@ -1,20 +1,27 @@
+using MautKaKuva.Controls;
 using MautKaKuva.Data;
 using MautKaKuva.Utils;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace MautKaKuva.Presentation
 {
-    public sealed class CameraRig : MonoBehaviour
+    public sealed class CameraRig : MonoBehaviour, ICameraYaw
     {
         [SerializeField] private Camera controlledCamera;
         [SerializeField] private CameraProfileData[] profiles;
         [SerializeField] private CameraFeelData feel;
         [SerializeField] private int startProfileIndex = 2;
+        [SerializeField] private Text profileLabel;
+
+        private const float PlayerScreenBias = 2.2f;
+        private const float FirstPersonTurnSharpness = 14f;
 
         private readonly CameraShake shake = new CameraShake();
         private readonly HitStop hitStop = new HitStop();
 
         private Transform target;
+        private Transform focus;
         private int profileIndex;
         private Vector3 smoothedPosition;
         private Vector3 lastTargetPosition;
@@ -27,9 +34,18 @@ namespace MautKaKuva.Presentation
 
         public CameraFeelData Feel => feel;
 
+        public float Yaw => controlledCamera.transform.eulerAngles.y;
+
         private void Awake()
         {
+            if (feel == null)
+            {
+                Debug.LogWarning("CameraRig has no CameraFeelData assigned. Using defaults. Run MautKaKuva > Build Everything.", this);
+                feel = ScriptableObject.CreateInstance<CameraFeelData>();
+            }
+
             profileIndex = Mathf.Clamp(startProfileIndex, 0, profiles.Length - 1);
+            ShowProfileName();
         }
 
         private void OnDisable()
@@ -43,10 +59,25 @@ namespace MautKaKuva.Presentation
             SnapToTarget();
         }
 
+        public void SetFocus(Transform newFocus)
+        {
+            focus = newFocus;
+        }
+
         public void CycleProfile()
         {
             profileIndex = (profileIndex + 1) % profiles.Length;
+            ShowProfileName();
             SnapToTarget();
+        }
+
+        private void ShowProfileName()
+        {
+            if (profileLabel != null)
+            {
+                string profileName = Profile.DisplayName;
+                profileLabel.text = string.IsNullOrEmpty(profileName) ? "CAMERA" : profileName.ToUpperInvariant();
+            }
         }
 
         public void Impact(float trauma, float fovPunchAmount)
@@ -128,7 +159,7 @@ namespace MautKaKuva.Presentation
         private void ApplyPose()
         {
             Transform cam = controlledCamera.transform;
-            Quaternion look = LookRotation(smoothedPosition);
+            Quaternion look = Profile.FirstPerson ? FirstPersonRotation(cam) : LookRotation(smoothedPosition);
             Vector2 offset = shake.Offset(Time.unscaledTime, feel.ShakeFrequency, feel.ShakeOffset);
             float roll = shake.Roll(Time.unscaledTime, feel.ShakeFrequency, feel.ShakeRollDegrees);
             cam.rotation = look * Quaternion.Euler(0f, 0f, roll);
@@ -136,9 +167,41 @@ namespace MautKaKuva.Presentation
             controlledCamera.fieldOfView = Profile.FieldOfView + feel.FovKick * speed01 + fovPunch;
         }
 
+        private Quaternion FirstPersonRotation(Transform cam)
+        {
+            Quaternion wanted = target.rotation * Quaternion.Euler(Profile.LookHeight, 0f, 0f);
+            return Quaternion.Slerp(cam.rotation, wanted, Blend(FirstPersonTurnSharpness, Time.unscaledDeltaTime));
+        }
+
+        private bool UsesBallCam => Profile.BallCam && focus != null;
+
+        private Vector3 BallCamDirection()
+        {
+            Vector3 toBall = focus.position - target.position;
+            toBall.y = 0f;
+
+            if (toBall.sqrMagnitude < 0.25f)
+            {
+                return Vector3.forward;
+            }
+
+            return toBall.normalized;
+        }
+
         private Vector3 DesiredPosition()
         {
             Vector3 offset = Profile.Offset * (1f + feel.PullBack * speed01);
+
+            if (UsesBallCam)
+            {
+                Vector3 back = -BallCamDirection() * Mathf.Abs(offset.z);
+                return target.position + back + Vector3.up * offset.y;
+            }
+
+            if (Profile.FirstPerson)
+            {
+                return target.TransformPoint(Profile.Offset);
+            }
 
             if (Profile.RotatesWithCar)
             {
@@ -151,7 +214,22 @@ namespace MautKaKuva.Presentation
         private Quaternion LookRotation(Vector3 from)
         {
             Vector3 lookPoint = target.position + Vector3.up * Profile.LookHeight + lookAhead;
+
+            if (UsesBallCam)
+            {
+                lookPoint = Vector3.Lerp(target.position, focus.position, 0.6f) + Vector3.up * Profile.LookHeight;
+                return Quaternion.LookRotation(lookPoint - from, Vector3.up);
+            }
+
             Vector3 up = Profile.RotatesWithCar ? Vector3.up : Vector3.forward;
+            Vector3 flat = target.position - from;
+            flat.y = 0f;
+
+            if (!UsesBallCam && flat.sqrMagnitude > 0.01f)
+            {
+                lookPoint += flat.normalized * PlayerScreenBias;
+            }
+
             return Quaternion.LookRotation(lookPoint - from, up);
         }
 

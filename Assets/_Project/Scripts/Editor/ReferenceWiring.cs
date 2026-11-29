@@ -20,12 +20,59 @@ namespace MautKaKuva.EditorTools
             SerializedUtil.SetReference(so, "controls", Find<ControlsHub>());
             SerializedUtil.SetReference(so, "haptics", Find<HapticsPlayer>());
             SerializedUtil.SetReference(so, "hud", Find<HudView>());
+            SerializedUtil.SetReference(so, "hintView", Find<HintView>());
             SerializedUtil.SetReference(so, "hudStatic", Find<HudStaticView>());
             SerializedUtil.SetReference(so, "loadoutPanel", Find<LoadoutPanelView>());
             SerializedUtil.SetReference(so, "resultPanel", Find<ResultPanelView>());
             SerializedUtil.SetReference(so, "cameraButton", FindCameraButton());
+            SerializedUtil.SetReference(so, "settingsPanel", Find<SettingsPanelView>());
+            SerializedUtil.SetReference(so, "layoutMirror", Find<HudLayoutMirror>());
+            SerializedUtil.SetReference(so, "minimap", Find<MinimapView>());
+            SerializedUtil.SetReference(so, "garagePanel", Find<GaragePanelView>());
+            SerializedUtil.SetReference(so, "lockButton", Find<LockButtonView>());
             SerializedUtil.Apply(so);
             EditorUtility.SetDirty(bootstrap);
+        }
+
+        public static void WireFootballBootstrap(FootballBootstrap bootstrap)
+        {
+            SerializedObject so = SerializedUtil.Open(bootstrap);
+            SerializedUtil.SetReference(so, "database", AssetDatabase.LoadAssetAtPath<GameDatabase>(ProjectPaths.Database));
+            SerializedUtil.SetReference(so, "presenter", Find<MatchPresenter>());
+            SerializedUtil.SetReference(so, "ballPresenter", Find<FootballPresenter>());
+            SerializedUtil.SetReference(so, "cameraRig", Find<CameraRig>());
+            SerializedUtil.SetReference(so, "controls", Find<ControlsHub>());
+            SerializedUtil.SetReference(so, "haptics", Find<HapticsPlayer>());
+            SerializedUtil.SetReference(so, "hud", Find<FootballHudView>());
+            SerializedUtil.SetReference(so, "setupPanel", Find<FootballSetupPanelView>());
+            SerializedUtil.SetReference(so, "resultPanel", Find<FootballResultPanelView>());
+            SerializedUtil.SetReference(so, "settingsPanel", Find<SettingsPanelView>());
+            SerializedUtil.SetReference(so, "layoutMirror", Find<HudLayoutMirror>());
+            SerializedUtil.SetReference(so, "minimap", Find<MinimapView>());
+            SerializedUtil.SetReference(so, "cameraButton", FindCameraButton());
+            SerializedUtil.Apply(so);
+            EditorUtility.SetDirty(bootstrap);
+        }
+
+        public static void WireFootballCameraRig(CameraRig rig, CameraProfileData[] profiles)
+        {
+            SerializedObject so = SerializedUtil.Open(rig);
+            SerializedUtil.SetReference(so, "controlledCamera", Find<Camera>());
+            SerializedUtil.SetReferences(so, "profiles", profiles);
+            SerializedUtil.SetReference(so, "feel", AssetDatabase.LoadAssetAtPath<CameraFeelData>(ProjectPaths.CameraFeel));
+            SerializedUtil.SetReference(so, "profileLabel", FindCameraLabel());
+            SerializedUtil.SetInt(so, "startProfileIndex", 0);
+            SerializedUtil.Apply(so);
+            EditorUtility.SetDirty(rig);
+        }
+
+        public static void WireFootballPresenter(FootballPresenter presenter, Transform viewRoot)
+        {
+            SerializedObject so = SerializedUtil.Open(presenter);
+            SerializedUtil.SetReference(so, "ballPrefab", AssetDatabase.LoadAssetAtPath<BallView>(PrefabBuilder.BallPath));
+            SerializedUtil.SetReference(so, "padPrefab", AssetDatabase.LoadAssetAtPath<BoostPadView>(PrefabBuilder.BoostPadPath));
+            SerializedUtil.SetReference(so, "viewRoot", viewRoot);
+            SerializedUtil.Apply(so);
         }
 
         public static void WireCameraRig(CameraRig rig)
@@ -35,6 +82,7 @@ namespace MautKaKuva.EditorTools
             SerializedUtil.SetReference(so, "controlledCamera", Find<Camera>());
             SerializedUtil.SetReferences(so, "profiles", database.CameraProfiles);
             SerializedUtil.SetReference(so, "feel", AssetDatabase.LoadAssetAtPath<CameraFeelData>(ProjectPaths.CameraFeel));
+            SerializedUtil.SetReference(so, "profileLabel", FindCameraLabel());
             SerializedUtil.Apply(so);
             EditorUtility.SetDirty(rig);
         }
@@ -116,6 +164,7 @@ namespace MautKaKuva.EditorTools
             SerializedUtil.SetReference(so, "bombPrefab", AssetDatabase.LoadAssetAtPath<BombView>(PrefabBuilder.BombPath));
             SerializedUtil.SetReference(so, "padPrefab", AssetDatabase.LoadAssetAtPath<PadView>(PrefabBuilder.PadPath));
             SerializedUtil.SetReference(so, "towLinePrefab", AssetDatabase.LoadAssetAtPath<TowLineView>(PrefabBuilder.TowLinePath));
+            SerializedUtil.SetReference(so, "damageNumberPrefab", AssetDatabase.LoadAssetAtPath<DamageNumberView>(PrefabBuilder.DamageNumberPath));
             SerializedUtil.SetReference(so, "viewRoot", viewRoot);
             SerializedUtil.Apply(so);
         }
@@ -123,6 +172,12 @@ namespace MautKaKuva.EditorTools
         private static T Find<T>() where T : Object
         {
             return Object.FindFirstObjectByType<T>(FindObjectsInactive.Include);
+        }
+
+        private static Text FindCameraLabel()
+        {
+            Button button = FindCameraButton();
+            return button == null ? null : button.GetComponentInChildren<Text>(true);
         }
 
         private static Button FindCameraButton()

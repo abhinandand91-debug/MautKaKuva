@@ -13,6 +13,9 @@ namespace MautKaKuva.EditorTools
         public const string Materials = Root + "/Art/Materials";
         public const string Scenes = Root + "/Scenes";
         public const string GameplayScene = Scenes + "/Gameplay.unity";
+        public const string BootScene = Scenes + "/Boot.unity";
+        public const string MenuScene = Scenes + "/Menu.unity";
+        public const string FootballScene = Scenes + "/Football.unity";
         public const string Database = Data + "/GameDatabase.asset";
         public const string Config = Data + "/GameConfig.asset";
         public const string ControlSettings = Data + "/ControlSettings.asset";
@@ -26,8 +29,12 @@ namespace MautKaKuva.EditorTools
         public const string CardSprite = UiArt + "/Card.png";
         public const string BarFrameSprite = UiArt + "/BarFrame.png";
         public const string SolidSprite = UiArt + "/Solid.png";
+        public const string HazardStripeSprite = UiArt + "/HazardStripe.png";
+        public const string DeathEmblemSprite = UiArt + "/DeathEmblem.png";
+        public const string BallEmblemSprite = UiArt + "/BallEmblem.png";
         public const string HeartSprite = UiArt + "/Heart.png";
         public const string CrosshairSprite = UiArt + "/Crosshair.png";
+        public const string StarSprite = UiArt + "/Star.png";
         public const string TextureArt = Root + "/Art/Textures";
         public const string FloorTexture = TextureArt + "/Floor.png";
         public const string GroundTexture = TextureArt + "/Ground.png";
@@ -36,6 +43,12 @@ namespace MautKaKuva.EditorTools
         public const string PadGrateTexture = TextureArt + "/PadGrate.png";
         public const string ShadowTexture = TextureArt + "/Shadow.png";
         public const string PuffTexture = TextureArt + "/Puff.png";
+        public const string AiEasy = Data + "/AiEasy.asset";
+        public const string AiHard = Data + "/AiHard.asset";
+        public const string Football = Data + "/Football.asset";
+        public const string FootballCarTuning = Data + "/FootballCarTuning.asset";
+        public const string FootballFloorTexture = TextureArt + "/FootballFloor.png";
+        public const string BallTexture = TextureArt + "/Ball.png";
         public const string PlayerTuning = Data + "/PlayerCarTuning.asset";
         public const string EnemyTuning = Data + "/EnemyCarTuning.asset";
         public const string LevelCatalog = Data + "/LevelCatalog.asset";

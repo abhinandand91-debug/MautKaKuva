@@ -26,6 +26,8 @@ namespace MautKaKuva.EditorTools
             TextureBaker.Bake(ProjectPaths.WallTexture, 512, Wall, false);
             TextureBaker.Bake(ProjectPaths.PadPlateTexture, 512, PadPlate, false);
             TextureBaker.Bake(ProjectPaths.PadGrateTexture, 256, PadGrate, false);
+            TextureBaker.Bake(ProjectPaths.FootballFloorTexture, 1024, FootballFloor, false);
+            TextureBaker.Bake(ProjectPaths.BallTexture, 256, BallPanels, false);
             TextureBaker.Bake(ProjectPaths.ShadowTexture, 128, Shadow, true);
             TextureBaker.Bake(ProjectPaths.PuffTexture, 128, Puff, true);
         }
@@ -80,6 +82,81 @@ namespace MautKaKuva.EditorTools
         {
             float t = Mathf.Clamp01((radius - 0.95f) / 0.05f);
             return Color.Lerp(color, color * 0.6f, t);
+        }
+
+        private static Color FootballFloor(Vector2 uv)
+        {
+            Vector2 d = uv - new Vector2(0.5f, 0.5f);
+            float radius = d.magnitude * 2f;
+            Color color = Sand(uv.x, uv.y, 6f);
+            color = TeamTint(color, d.y);
+            color = Mark(color, Mathf.Abs(d.y) * 2f < 0.012f && radius < 0.97f);
+            color = Mark(color, Mathf.Abs(radius - 0.34f) < 0.006f);
+            color = Mark(color, radius < 0.02f);
+            color = Mark(color, GoalArea(d));
+            color = DashedRing(color, d, radius);
+            return WallShade(color, radius);
+        }
+
+        private static Color TeamTint(Color color, float y)
+        {
+            float amount = Mathf.Clamp01((Mathf.Abs(y) * 2f - 0.3f) / 0.7f) * 0.35f;
+            Color team = y < 0f ? new Color(0.35f, 0.55f, 1f) : new Color(1f, 0.55f, 0.15f);
+            return Color.Lerp(color, color * team * 1.25f, amount);
+        }
+
+        private static Color Mark(Color color, bool on)
+        {
+            return on ? Color.Lerp(color, Paint, 0.85f) : color;
+        }
+
+        private static bool GoalArea(Vector2 d)
+        {
+            float toGoal = Mathf.Min(Mathf.Abs(d.y * 2f - 1f), Mathf.Abs(d.y * 2f + 1f));
+            float dist = new Vector2(d.x * 2f, toGoal).magnitude;
+            return Mathf.Abs(dist - 0.34f) < 0.006f && Mathf.Abs(d.y) * 2f > 0.62f;
+        }
+
+        private static Color BallPanels(Vector2 uv)
+        {
+            const int Columns = 8;
+            const int Rows = 4;
+            Vector2 p = new Vector2(uv.x * Columns, uv.y * Rows);
+            int cx = Mathf.FloorToInt(p.x);
+            int cy = Mathf.FloorToInt(p.y);
+            float nearest = 9f;
+            float second = 9f;
+            int nearestCell = 0;
+
+            for (int oy = -1; oy <= 1; oy++)
+            {
+                for (int ox = -1; ox <= 1; ox++)
+                {
+                    int gx = cx + ox;
+                    int gy = cy + oy;
+                    Vector2 point = new Vector2(gx + 0.2f + 0.6f * ProceduralNoise.Hash01(gx, gy, 4096), gy + 0.2f + 0.6f * ProceduralNoise.Hash01(gx + 91, gy + 17, 4096));
+                    float distance = (p - point).magnitude;
+
+                    if (distance < nearest)
+                    {
+                        second = nearest;
+                        nearest = distance;
+                        nearestCell = ((gx % Columns + Columns) % Columns) * 31 + gy;
+                    }
+                    else if (distance < second)
+                    {
+                        second = distance;
+                    }
+                }
+            }
+
+            if (second - nearest < 0.1f)
+            {
+                return new Color(0.08f, 0.08f, 0.1f);
+            }
+
+            bool dark = ProceduralNoise.Hash01(nearestCell, 5, 4096) < 0.35f;
+            return dark ? new Color(0.14f, 0.14f, 0.17f) : new Color(0.96f, 0.96f, 0.94f);
         }
 
         private static Color Ground(Vector2 uv)

@@ -18,6 +18,11 @@ namespace MautKaKuva.Simulation
         public event Action<PadState, CarState> PadKillStarted;
         public event Action<CarState, CarState> TowStarted;
         public event Action<CarState, CarState> TowEnded;
+        public event Action<CarTeam, int> GoalScored;
+        public event Action KickoffStarted;
+        public event Action KickoffCountdownStarted;
+        public event Action<CarState, float> BallHit;
+        public event Action<BoostPadState, CarState> BoostPadTaken;
         public event Action<MatchResult> MatchEnded;
 
         public void RaiseCarSpawned(CarState car)
@@ -88,6 +93,31 @@ namespace MautKaKuva.Simulation
         public void RaiseTowEnded(CarState tower, CarState towed)
         {
             TowEnded?.Invoke(tower, towed);
+        }
+
+        public void RaiseGoalScored(CarTeam team, int scorerId)
+        {
+            GoalScored?.Invoke(team, scorerId);
+        }
+
+        public void RaiseKickoffStarted()
+        {
+            KickoffStarted?.Invoke();
+        }
+
+        public void RaiseKickoffCountdownStarted()
+        {
+            KickoffCountdownStarted?.Invoke();
+        }
+
+        public void RaiseBallHit(CarState car, float speed)
+        {
+            BallHit?.Invoke(car, speed);
+        }
+
+        public void RaiseBoostPadTaken(BoostPadState pad, CarState car)
+        {
+            BoostPadTaken?.Invoke(pad, car);
         }
 
         public void RaiseMatchEnded(MatchResult result)

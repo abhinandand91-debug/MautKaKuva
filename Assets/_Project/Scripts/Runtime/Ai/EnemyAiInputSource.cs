@@ -1,152 +1,212 @@
-using MautKaKuva.Data;
 using MautKaKuva.Simulation;
-using MautKaKuva.Utils;
 using UnityEngine;
 
 namespace MautKaKuva.Ai
 {
     public sealed class EnemyAiInputSource : ICarInputSource
     {
-        private const float SteerFullAngle = 40f;
-        private const float AimAngle = 8f;
-        private const float BoostAimAngle = 25f;
-        private const float FireAimAngle = 20f;
-        private const float BoostMinDistance = 10f;
-        private const float BoostMaxDistance = 22f;
-        private const float BehindAngle = 110f;
-        private const float BehindThrottle = 0.15f;
+        private const float ThrottleRate = 5f;
+        private const float WobbleSpeed = 0.7f;
+        private const float StuckThrottle = 0.3f;
 
-        private readonly System.Random random;
-        private readonly float difficulty;
-        private CountdownTimer retarget;
-        private int targetId = -1;
+        private readonly AiBrainContext context = new AiBrainContext();
+        private readonly IAiState[] states;
+        private AiStateId current = AiStateId.Wander;
+        private StuckDetector stuck;
+        private float reactTimer;
+        private float steer;
+        private float throttle;
+        private float wobblePhase;
+        private float elapsed;
+        private bool started;
 
         public EnemyAiInputSource(System.Random random, float difficulty)
+            : this(random, AiTuning.FromDifficulty(difficulty), new AiCoordinator(2))
         {
-            this.random = random;
-            this.difficulty = difficulty;
         }
 
-        public CarInput Read(CarState car, MatchContext context, float deltaTime)
+        public EnemyAiInputSource(System.Random random, AiTuning tuning, AiCoordinator coordinator)
         {
-            CarInput input = new CarInput();
+            context.Random = random;
+            context.Tuning = tuning;
+            context.Coordinator = coordinator;
+            states = CreateStates();
+            wobblePhase = (float)random.NextDouble() * 6.28f;
+        }
 
+        public AiStateId CurrentState => current;
+
+        public int TargetId => context.TargetId;
+
+        public CarInput Read(CarState car, MatchContext match, float deltaTime)
+        {
             if (!car.CanMove)
             {
-                return input;
+                ReleaseWhileDisabled();
+                return new CarInput();
             }
 
-            UpdateTarget(car, context, deltaTime);
-            CarState target = context.FindCar(targetId);
-
-            if (target == null || !target.IsAlive)
-            {
-                return input;
-            }
-
-            Vector2 toTarget = target.Position - car.Position;
-            float angle = AngleUtil.AngleTo(car.Heading, toTarget);
-            input.Steer = SteerFor(angle);
-            input.Throttle = ThrottleFor(angle);
-            FillSlots(ref input, car, toTarget, angle);
-            return input;
+            Prepare(car, match, deltaTime);
+            AiDrive drive = RunState(deltaTime);
+            return ToInput(drive, deltaTime);
         }
 
-        private void UpdateTarget(CarState car, MatchContext context, float deltaTime)
+        private IAiState[] CreateStates()
         {
-            retarget.Tick(deltaTime);
+            return new IAiState[]
+            {
+                new WanderState(),
+                new ApproachState(),
+                new AttackState(),
+                new DisengageState(),
+                new RetreatState(),
+                new RecoverState(),
+                new TowState()
+            };
+        }
 
-            if (retarget.IsRunning && targetId >= 0)
+        private void ReleaseWhileDisabled()
+        {
+            if (context.Car != null)
+            {
+                context.Coordinator.Release(context.Car.Id);
+            }
+
+            steer = 0f;
+            throttle = 0f;
+        }
+
+        private void Prepare(CarState car, MatchContext match, float deltaTime)
+        {
+            context.Car = car;
+            context.Match = match;
+
+            if (!started)
+            {
+                started = true;
+                states[(int)current].Enter(context);
+            }
+
+            elapsed += deltaTime;
+            context.StateTime += deltaTime;
+            context.RetreatImmunity -= deltaTime;
+            RefreshPerception(deltaTime);
+            context.Target = ValidTarget();
+        }
+
+        private void RefreshPerception(float deltaTime)
+        {
+            reactTimer -= deltaTime;
+
+            if (reactTimer > 0f)
             {
                 return;
             }
 
-            targetId = PickTarget(car, context);
-            retarget.Start(Mathf.Lerp(1.2f, 0.4f, difficulty));
+            reactTimer = context.Tuning.ReactionSeconds * context.Range(0.7f, 1.3f);
+            CarState target = AiPerception.PickTarget(context.Car, context.Match, context.TargetId);
+            context.TargetId = target != null ? target.Id : -1;
+            SamplePerceivedTarget(target);
+            EvaluateTow();
         }
 
-        private int PickTarget(CarState car, MatchContext context)
+        private void SamplePerceivedTarget(CarState target)
         {
-            int bestId = -1;
-            float bestDistance = float.MaxValue;
-
-            for (int i = 0; i < context.Cars.Count; i++)
+            if (target == null)
             {
-                CarState other = context.Cars[i];
-
-                if (!IsValidTarget(car, other, context))
-                {
-                    continue;
-                }
-
-                float distance = (other.Position - car.Position).sqrMagnitude;
-
-                if (distance < bestDistance)
-                {
-                    bestDistance = distance;
-                    bestId = other.Id;
-                }
+                return;
             }
 
-            return bestId;
+            context.PerceivedTargetPosition = target.Position;
+            context.PerceivedTargetVelocity = target.Velocity;
+            context.AimOffsetDegrees = context.Range(-1f, 1f) * context.Tuning.AimErrorDegrees;
         }
 
-        private bool IsValidTarget(CarState car, CarState other, MatchContext context)
+        private void EvaluateTow()
         {
-            if (other.Id == car.Id || !other.IsAlive || other.Phase != CarPhase.Normal)
+            CarState frozen = AiPerception.FindTowable(context.Car, context.Match);
+
+            if (frozen == null)
             {
-                return false;
+                context.TowCandidateId = -1;
+                return;
             }
 
-            return context.AreHostile(car.Team, other.Team);
+            if (context.TowDecisionFor != frozen.Id)
+            {
+                context.TowDecisionFor = frozen.Id;
+                context.TowAccepted = context.Random.NextDouble() < context.Tuning.TowWillingness;
+            }
+
+            context.TowCandidateId = context.TowAccepted ? frozen.Id : -1;
         }
 
-        private float SteerFor(float angle)
+        private CarState ValidTarget()
         {
-            float steer = Mathf.Clamp(angle / SteerFullAngle, -1f, 1f);
-            float noise = ((float)random.NextDouble() - 0.5f) * (1f - difficulty) * 0.6f;
-            return Mathf.Clamp(steer + noise, -1f, 1f);
+            CarState target = context.Match.FindCar(context.TargetId);
+
+            if (target == null || !target.IsAlive || target.Phase != CarPhase.Normal)
+            {
+                return null;
+            }
+
+            return target;
         }
 
-        private float ThrottleFor(float angle)
+        private AiDrive RunState(float deltaTime)
         {
-            if (Mathf.Abs(angle) > BehindAngle)
+            AiStateId forced = ForcedState(deltaTime);
+
+            if (forced != current)
             {
-                return BehindThrottle;
+                Change(forced);
             }
 
-            return Mathf.Lerp(0.55f, 1f, difficulty);
+            AiDrive drive = new AiDrive();
+            AiStateId next = states[(int)current].Tick(context, deltaTime, ref drive);
+
+            if (next != current)
+            {
+                Change(next);
+            }
+
+            AiWeaponUse.Fill(context, ref drive);
+            return drive;
         }
 
-        private void FillSlots(ref CarInput input, CarState car, Vector2 toTarget, float angle)
+        private AiStateId ForcedState(float deltaTime)
         {
-            float distance = toTarget.magnitude;
+            bool trying = current != AiStateId.Recover && Mathf.Abs(throttle) > StuckThrottle;
 
-            for (int slot = 0; slot < car.Weapons.Count; slot++)
+            if (stuck.Step(context.Car.Position, deltaTime, trying) && current != AiStateId.Tow)
             {
-                WeaponData data = car.Weapons[slot].Data;
-                input.SetSlot(slot, WantsToUse(data, distance, angle));
+                return AiStateId.Recover;
             }
+
+            bool canTow = context.TowCandidateId >= 0 && current != AiStateId.Retreat && current != AiStateId.Recover;
+            return canTow ? AiStateId.Tow : current;
         }
 
-        private bool WantsToUse(WeaponData data, float distance, float angle)
+        private void Change(AiStateId next)
         {
-            if (data.Kind == WeaponKind.Projectile)
-            {
-                return Mathf.Abs(angle) < AimAngle && distance < data.Range * 0.9f;
-            }
+            states[(int)current].Exit(context);
+            current = next;
+            context.StateTime = 0f;
+            states[(int)current].Enter(context);
+            stuck.Reset(context.Car.Position);
+        }
 
-            if (data.Kind == WeaponKind.Fire)
-            {
-                return Mathf.Abs(angle) < FireAimAngle && distance < data.Range;
-            }
-
-            if (data.Kind == WeaponKind.Boost)
-            {
-                return Mathf.Abs(angle) < BoostAimAngle && distance > BoostMinDistance && distance < BoostMaxDistance;
-            }
-
-            return false;
+        private CarInput ToInput(AiDrive drive, float deltaTime)
+        {
+            float wobble = Mathf.Sin(elapsed * WobbleSpeed + wobblePhase) * context.Tuning.Wobble * 0.25f;
+            steer = Mathf.MoveTowards(steer, Mathf.Clamp(drive.Steer + wobble, -1f, 1f), context.Tuning.SteerRate * deltaTime);
+            throttle = Mathf.MoveTowards(throttle, drive.Throttle, ThrottleRate * deltaTime);
+            CarInput input = new CarInput();
+            input.Steer = steer;
+            input.Throttle = throttle;
+            input.Slot0 = drive.Slot0;
+            input.Slot1 = drive.Slot1;
+            return input;
         }
     }
 }

@@ -1,0 +1,120 @@
+using MautKaKuva.Simulation;
+using UnityEngine;
+
+namespace MautKaKuva.Ai
+{
+    public static class AiPerception
+    {
+        private const float StickyBonus = 6f;
+        private const float PlayerBonus = 3f;
+        private const float TowSearchRange = 22f;
+
+        public static CarState PickTarget(CarState car, MatchContext context, int currentId)
+        {
+            CarState best = null;
+            float bestScore = float.MaxValue;
+
+            for (int i = 0; i < context.Cars.Count; i++)
+            {
+                CarState other = context.Cars[i];
+
+                if (!IsValidTarget(car, other, context))
+                {
+                    continue;
+                }
+
+                float score = Score(car, other, context, currentId);
+
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    best = other;
+                }
+            }
+
+            return best;
+        }
+
+        public static CarState FindTowable(CarState car, MatchContext context)
+        {
+            CarState best = null;
+            float bestDistance = TowSearchRange;
+
+            for (int i = 0; i < context.Cars.Count; i++)
+            {
+                CarState other = context.Cars[i];
+
+                if (!IsTowable(car, other, context))
+                {
+                    continue;
+                }
+
+                float distance = (other.Position - car.Position).magnitude;
+
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    best = other;
+                }
+            }
+
+            return best;
+        }
+
+        public static PadState NearestPad(MatchContext context, Vector2 from)
+        {
+            PadState best = null;
+            float bestDistance = float.MaxValue;
+
+            for (int i = 0; i < context.Pads.Count; i++)
+            {
+                float distance = (context.Pads[i].Position - from).sqrMagnitude;
+
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    best = context.Pads[i];
+                }
+            }
+
+            return best;
+        }
+
+        private static bool IsValidTarget(CarState car, CarState other, MatchContext context)
+        {
+            if (other.Id == car.Id || !other.IsAlive || other.Phase != CarPhase.Normal)
+            {
+                return false;
+            }
+
+            return context.AreHostile(car.Team, other.Team);
+        }
+
+        private static bool IsTowable(CarState car, CarState other, MatchContext context)
+        {
+            if (other.Id == car.Id || !other.IsAlive || other.Phase != CarPhase.Frozen || other.IsTowed)
+            {
+                return false;
+            }
+
+            return context.AreHostile(car.Team, other.Team);
+        }
+
+        private static float Score(CarState car, CarState other, MatchContext context, int currentId)
+        {
+            float score = (other.Position - car.Position).magnitude;
+
+            if (other.Id == currentId)
+            {
+                score -= StickyBonus;
+            }
+
+            if (other.Id == context.PlayerCarId)
+            {
+                score -= PlayerBonus;
+            }
+
+            return score;
+        }
+    }
+}

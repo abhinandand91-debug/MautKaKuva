@@ -2,12 +2,15 @@ using MautKaKuva.Simulation;
 using MautKaKuva.Data;
 using MautKaKuva.Utils;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace MautKaKuva.Presentation
 {
     public sealed class CarView : MonoBehaviour
     {
         [SerializeField] private Renderer[] tintRenderers;
+        [SerializeField] private int[] tintMaterialIndices;
+        [SerializeField] private WheelAnimator wheels;
         [SerializeField] private GameObject bladeVisual;
         [SerializeField] private GameObject gunVisual;
         [SerializeField] private GameObject boostVisual;
@@ -15,6 +18,18 @@ namespace MautKaKuva.Presentation
         [SerializeField] private GameObject shieldVisual;
         [SerializeField] private ParticleSystem dust;
         [SerializeField] private ParticleSystem sparks;
+        [SerializeField] private GameObject freezeRoot;
+        [SerializeField] private Image freezeFill;
+        [SerializeField] private LockMarker lockMarker;
+        [SerializeField] private SpriteRenderer stickerRenderer;
+        [SerializeField] private Sprite[] stickerSprites;
+        [SerializeField] private GameObject healthRoot;
+        [SerializeField] private Image healthFill;
+        [SerializeField] private Text freezeLabel;
+        [SerializeField] private Color freezeCalmColor = new Color(0.35f, 0.9f, 1f);
+        [SerializeField] private Color freezeUrgentColor = new Color(1f, 0.25f, 0.18f);
+        [SerializeField] private TrailRenderer[] skidTrails;
+        [SerializeField] private float skidSlip = 2.2f;
         [SerializeField] private float maxDustRate = 55f;
         [SerializeField] private float dustMinSpeed = 2f;
         [SerializeField] private int sparkCount = 14;
@@ -26,6 +41,9 @@ namespace MautKaKuva.Presentation
         [SerializeField] private Color doomedColor = new Color(1f, 0.25f, 0.2f);
 
         private ParticleSystem.EmissionModule dustEmission;
+        private Camera viewCamera;
+        private int shownSeconds = -1;
+        private int shownHealthKey = -1;
         private MaterialPropertyBlock block;
         private CarState state;
         private Color teamColor;
@@ -46,11 +64,45 @@ namespace MautKaKuva.Presentation
 
         public CarState State => state;
 
+        private const float StickerWorldSize = 1.05f;
+
+        public bool ShowHealthBar { get; set; } = true;
+
+        public void SetSticker(int index)
+        {
+            if (stickerRenderer == null)
+            {
+                return;
+            }
+
+            bool show = index > 0 && index <= stickerSprites.Length;
+            stickerRenderer.gameObject.SetActive(show);
+
+            if (show)
+            {
+                Sprite sprite = stickerSprites[index - 1];
+                stickerRenderer.sprite = sprite;
+                stickerRenderer.transform.localScale = Vector3.one * (StickerWorldSize / sprite.bounds.size.x);
+            }
+        }
+
+        public void SetLocked(bool locked)
+        {
+            if (lockMarker != null)
+            {
+                lockMarker.SetVisible(locked);
+            }
+        }
+
         public void Bind(CarState car, Color color)
         {
             state = car;
             teamColor = color;
             shownColor = Color.clear;
+            ClearSkids();
+            shownHealthKey = -1;
+            SetLocked(false);
+            SetSticker(0);
             bladeVisual.SetActive(HasWeapon(car, WeaponKind.Melee));
             gunVisual.SetActive(HasWeapon(car, WeaponKind.Projectile));
             Render(1f);
@@ -61,12 +113,125 @@ namespace MautKaKuva.Presentation
             Vector2 position = Vector2.Lerp(state.PreviousPosition, state.Position, alpha);
             float heading = Mathf.LerpAngle(state.PreviousHeading, state.Heading, alpha);
             UpdateTilt();
+            UpdateWheels();
             UpdateDust();
+            UpdateFreezeTimer();
+            UpdateHealthBar();
+            UpdateSkids();
             transform.SetPositionAndRotation(MathUtil.ToWorld(position), Quaternion.Euler(pitch, heading, roll));
             boostVisual.SetActive(state.IsBoosting());
             flameVisual.SetActive(state.IsFiring());
             shieldVisual.SetActive(state.IsShielded());
             ApplyColor(CurrentColor());
+        }
+
+        private void UpdateWheels()
+        {
+            if (wheels == null)
+            {
+                return;
+            }
+
+            float steer = state.CanMove ? state.Input.Steer : 0f;
+            wheels.Animate(state.Speed, steer, Time.deltaTime);
+        }
+
+        private void ClearSkids()
+        {
+            for (int i = 0; i < skidTrails.Length; i++)
+            {
+                skidTrails[i].Clear();
+            }
+        }
+
+        private void UpdateSkids()
+        {
+            bool sliding = Mathf.Abs(CarDynamics.LateralSpeed(state)) > skidSlip;
+            bool braking = state.Speed > 4f && state.Input.Throttle < -0.5f;
+            bool emit = state.CanMove && (sliding || braking);
+
+            for (int i = 0; i < skidTrails.Length; i++)
+            {
+                skidTrails[i].emitting = emit;
+            }
+        }
+
+        private void UpdateFreezeTimer()
+        {
+            bool frozen = state.IsAlive && state.Phase == CarPhase.Frozen;
+
+            if (freezeRoot.activeSelf != frozen)
+            {
+                freezeRoot.SetActive(frozen);
+                shownSeconds = -1;
+            }
+
+            if (!frozen)
+            {
+                return;
+            }
+
+            FaceCamera(freezeRoot.transform);
+            ShowFreezeProgress();
+        }
+
+        private void FaceCamera(Transform target)
+        {
+            if (viewCamera == null)
+            {
+                viewCamera = Camera.main;
+            }
+
+            target.rotation = viewCamera.transform.rotation;
+        }
+
+        private void UpdateHealthBar()
+        {
+            bool damaged = state.Health < state.MaxHealth - 0.5f;
+            bool show = ShowHealthBar && damaged && state.Team == CarTeam.Enemy && state.IsAlive && state.Phase == CarPhase.Normal;
+
+            if (healthRoot.activeSelf != show)
+            {
+                healthRoot.SetActive(show);
+                shownHealthKey = -1;
+            }
+
+            if (!show)
+            {
+                return;
+            }
+
+            FaceCamera(healthRoot.transform);
+            ShowHealthFill();
+        }
+
+        private void ShowHealthFill()
+        {
+            float fraction = MathUtil.Fraction(state.Health, state.MaxHealth);
+            int key = Mathf.RoundToInt(fraction * 64f);
+
+            if (key == shownHealthKey)
+            {
+                return;
+            }
+
+            shownHealthKey = key;
+            healthFill.fillAmount = fraction;
+            healthFill.color = Color.Lerp(new Color(0.95f, 0.2f, 0.15f), new Color(0.95f, 0.75f, 0.2f), fraction);
+        }
+
+        private void ShowFreezeProgress()
+        {
+            float fraction = MathUtil.Fraction(state.FreezeTimer.Remaining, state.FreezeLength);
+            freezeFill.fillAmount = fraction;
+            freezeFill.color = Color.Lerp(freezeUrgentColor, freezeCalmColor, fraction);
+            int seconds = Mathf.CeilToInt(state.FreezeTimer.Remaining);
+
+            if (seconds != shownSeconds)
+            {
+                shownSeconds = seconds;
+                freezeLabel.text = seconds.ToString();
+            }
         }
 
         private void UpdateDust()
@@ -128,7 +293,8 @@ namespace MautKaKuva.Presentation
 
             for (int i = 0; i < tintRenderers.Length; i++)
             {
-                TintUtil.Apply(tintRenderers[i], block, color);
+                int index = i < tintMaterialIndices.Length ? tintMaterialIndices[i] : -1;
+                TintUtil.Apply(tintRenderers[i], block, color, index);
             }
         }
     }

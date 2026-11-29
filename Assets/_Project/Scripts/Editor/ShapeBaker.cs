@@ -9,13 +9,13 @@ namespace MautKaKuva.EditorTools
     {
         private const int Samples = 3;
 
-        public static void Bake(string path, int size, Func<Vector2, Color> shader, float border)
+        public static void Bake(string path, int size, Func<Vector2, Color> shader, float border, bool repeat = false)
         {
             Texture2D texture = Render(size, shader);
             File.WriteAllBytes(path, texture.EncodeToPNG());
             UnityEngine.Object.DestroyImmediate(texture);
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
-            Configure(path, border);
+            Configure(path, border, repeat);
         }
 
         private static Texture2D Render(int size, Func<Vector2, Color> shader)
@@ -60,12 +60,13 @@ namespace MautKaKuva.EditorTools
             return new Color(sum.r / alpha, sum.g / alpha, sum.b / alpha, alpha / (Samples * Samples));
         }
 
-        private static void Configure(string path, float border)
+        private static void Configure(string path, float border, bool repeat)
         {
             TextureImporter importer = (TextureImporter)AssetImporter.GetAtPath(path);
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
             importer.spriteBorder = new Vector4(border, border, border, border);
+            importer.wrapMode = repeat ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
             importer.alphaIsTransparency = true;
             importer.mipmapEnabled = false;
             importer.textureCompression = TextureImporterCompression.Uncompressed;

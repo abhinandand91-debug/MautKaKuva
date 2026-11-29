@@ -15,6 +15,9 @@ namespace MautKaKuva.UI
         [SerializeField] private Button startButton;
         [SerializeField] private Button previousButton;
         [SerializeField] private Button nextButton;
+        [SerializeField] private Button settingsButton;
+        [SerializeField] private Button menuButton;
+        [SerializeField] private Button garageButton;
         [SerializeField] private Transform listRoot;
         [SerializeField] private WeaponItemView itemPrefab;
 
@@ -23,6 +26,9 @@ namespace MautKaKuva.UI
         public event Action StartClicked;
         public event Action PreviousClicked;
         public event Action NextClicked;
+        public event Action SettingsClicked;
+        public event Action MenuClicked;
+        public event Action GarageClicked;
         public event Action<WeaponData> WeaponClicked;
 
         private void Awake()
@@ -30,6 +36,24 @@ namespace MautKaKuva.UI
             startButton.onClick.AddListener(OnStart);
             previousButton.onClick.AddListener(OnPrevious);
             nextButton.onClick.AddListener(OnNext);
+            settingsButton.onClick.AddListener(OnSettings);
+            menuButton.onClick.AddListener(OnMenu);
+            garageButton.onClick.AddListener(OnGarage);
+        }
+
+        private void OnGarage()
+        {
+            GarageClicked?.Invoke();
+        }
+
+        private void OnMenu()
+        {
+            MenuClicked?.Invoke();
+        }
+
+        private void OnSettings()
+        {
+            SettingsClicked?.Invoke();
         }
 
         public void SetVisible(bool visible)

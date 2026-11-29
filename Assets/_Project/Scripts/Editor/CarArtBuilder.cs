@@ -32,6 +32,46 @@ namespace MautKaKuva.EditorTools
             quad.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
         }
 
+        public static TrailRenderer[] AddSkids(Transform root, bool slim = false)
+        {
+            float x = slim ? 0.62f : 1.05f;
+            float z = slim ? -1.0f : -1.1f;
+            Material material = MaterialFactory.GetOrCreateWithShader("SkidMark", "Sprites/Default", ProjectPaths.SolidSprite, Color.white);
+            return new[]
+            {
+                CreateSkid(root, "SkidLeft", new Vector3(-x, 0.06f, z), material),
+                CreateSkid(root, "SkidRight", new Vector3(x, 0.06f, z), material)
+            };
+        }
+
+        private static TrailRenderer CreateSkid(Transform root, string name, Vector3 position, Material material)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = position;
+            go.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+            TrailRenderer trail = go.AddComponent<TrailRenderer>();
+            trail.sharedMaterial = material;
+            trail.alignment = LineAlignment.TransformZ;
+            trail.time = 3f;
+            trail.minVertexDistance = 0.2f;
+            trail.widthMultiplier = 0.45f;
+            trail.emitting = false;
+            trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            trail.colorGradient = SkidGradient();
+            return trail;
+        }
+
+        private static Gradient SkidGradient()
+        {
+            Gradient gradient = new Gradient();
+            Color tone = new Color(0.22f, 0.15f, 0.09f);
+            gradient.SetKeys(
+                new[] { new GradientColorKey(tone, 0f), new GradientColorKey(tone, 1f) },
+                new[] { new GradientAlphaKey(0.55f, 0f), new GradientAlphaKey(0f, 1f) });
+            return gradient;
+        }
+
         public static ParticleSystem AddDust(Transform root)
         {
             Material material = MaterialFactory.GetOrCreateWithShader("DustPuff", "Sprites/Default", ProjectPaths.PuffTexture, Color.white);
