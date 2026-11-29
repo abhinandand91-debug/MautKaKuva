@@ -218,13 +218,14 @@ namespace MautKaKuva.EditorTools
             RectTransform host = UiFactory.CreateRect("GaragePanel", parent);
             UiFactory.Stretch(host);
             RectTransform root = CreateDimmedRoot(host);
-            RectTransform panel = CreatePanel(root, new Vector2(1400f, 760f));
+            RectTransform panel = CreatePanel(root, new Vector2(1400f, 1000f));
             AddCentered(panel, "TitleText", "GARAGE", 64, UiAnchor.TopCenter, new Vector2(0f, -36f), new Vector2(800f, 84f));
             Image body = BuildGaragePreview(panel, out Image sticker);
             Sprite[] stickers = LoadStickerSprites();
             Button[] colorButtons = BuildColorGrid(panel, out GameObject[] colorMarks);
             Button[] stickerButtons = BuildStickerRow(panel, stickers, out GameObject[] stickerMarks);
-            Button close = AddButton(panel, "GarageDoneButton", "DONE", UiAnchor.BottomCenter, new Vector2(0f, 40f), new Vector2(340f, 90f));
+            Button[] trailButtons = BuildTrailRows(panel, out GameObject[] trailMarks);
+            Button close = AddButton(panel, "GarageDoneButton", "DONE", UiAnchor.BottomCenter, new Vector2(0f, 36f), new Vector2(340f, 90f));
 
             GaragePanelView view = host.gameObject.AddComponent<GaragePanelView>();
             SerializedObject so = SerializedUtil.Open(view);
@@ -237,6 +238,8 @@ namespace MautKaKuva.EditorTools
             SerializedUtil.SetReference(so, "closeButton", close);
             SerializedUtil.SetReferences(so, "colorMarks", colorMarks);
             SerializedUtil.SetReferences(so, "stickerMarks", stickerMarks);
+            SerializedUtil.SetReferences(so, "trailButtons", trailButtons);
+            SerializedUtil.SetReferences(so, "trailMarks", trailMarks);
             SerializedUtil.Apply(so);
             return view;
         }
@@ -257,15 +260,15 @@ namespace MautKaKuva.EditorTools
         private static Image BuildGaragePreview(Transform panel, out Image sticker)
         {
             RectTransform backdrop = UiFactory.CreateRect("PreviewBackdrop", panel);
-            UiFactory.Place(backdrop, UiAnchor.Center, new Vector2(-420f, 40f), new Vector2(420f, 420f));
+            UiFactory.Place(backdrop, UiAnchor.Center, new Vector2(-420f, 120f), new Vector2(420f, 420f));
             backdrop.pivot = new Vector2(0.5f, 0.5f);
             UiFactory.AddSpriteImage(backdrop, UiSpriteFactory.Circle(), new Color(0.1f, 0.11f, 0.14f, 1f), false);
             RectTransform bodyRect = UiFactory.CreateRect("PreviewBody", panel);
-            UiFactory.Place(bodyRect, UiAnchor.Center, new Vector2(-420f, 40f), new Vector2(320f, 320f));
+            UiFactory.Place(bodyRect, UiAnchor.Center, new Vector2(-420f, 120f), new Vector2(320f, 320f));
             bodyRect.pivot = new Vector2(0.5f, 0.5f);
             Image body = UiFactory.AddSpriteImage(bodyRect, UiSpriteFactory.Circle(), Color.white, false);
             RectTransform stickerRect = UiFactory.CreateRect("PreviewSticker", panel);
-            UiFactory.Place(stickerRect, UiAnchor.Center, new Vector2(-420f, 40f), new Vector2(200f, 200f));
+            UiFactory.Place(stickerRect, UiAnchor.Center, new Vector2(-420f, 120f), new Vector2(200f, 200f));
             stickerRect.pivot = new Vector2(0.5f, 0.5f);
             sticker = UiFactory.AddSpriteImage(stickerRect, null, Color.white, false);
             return body;
@@ -276,11 +279,11 @@ namespace MautKaKuva.EditorTools
             Color[] colors = MautKaKuva.Persistence.CarPalette.Colors;
             Button[] buttons = new Button[colors.Length];
             marks = new GameObject[colors.Length];
-            AddCentered(panel, "ColorCaption", "PAINT", 34, UiAnchor.Center, new Vector2(255f, 215f), new Vector2(400f, 44f));
+            AddCentered(panel, "ColorCaption", "PAINT", 34, UiAnchor.Center, new Vector2(255f, 330f), new Vector2(400f, 44f));
 
             for (int i = 0; i < colors.Length; i++)
             {
-                Vector2 position = new Vector2(60f + (i % 4) * 130f, 125f - (i / 4) * 130f);
+                Vector2 position = new Vector2(60f + (i % 4) * 130f, 240f - (i / 4) * 120f);
                 buttons[i] = BuildSwatch(panel, "Color" + i, position, colors[i], out marks[i]);
             }
 
@@ -292,11 +295,11 @@ namespace MautKaKuva.EditorTools
             int count = MautKaKuva.Persistence.CarPalette.StickerCount;
             Button[] buttons = new Button[count];
             marks = new GameObject[count];
-            AddCentered(panel, "StickerCaption", "STICKER", 34, UiAnchor.Center, new Vector2(255f, -100f), new Vector2(400f, 44f));
+            AddCentered(panel, "StickerCaption", "STICKER", 34, UiAnchor.Center, new Vector2(255f, 30f), new Vector2(400f, 44f));
 
             for (int i = 0; i < count; i++)
             {
-                Vector2 position = new Vector2(-10f + i * 120f, -190f);
+                Vector2 position = new Vector2(-10f + i * 120f, -50f);
                 buttons[i] = BuildSwatch(panel, "Sticker" + i, position, new Color(0.3f, 0.33f, 0.38f), out marks[i]);
 
                 if (i > 0)
@@ -312,6 +315,28 @@ namespace MautKaKuva.EditorTools
                     Text none = UiFactory.AddText(buttons[i].transform, "None", "NONE", 22, TextAnchor.MiddleCenter);
                     UiFactory.Stretch(none.rectTransform);
                 }
+            }
+
+            return buttons;
+        }
+
+        private static Button[] BuildTrailRows(Transform panel, out GameObject[] marks)
+        {
+            int count = MautKaKuva.Persistence.CarPalette.TrailCount;
+            Button[] buttons = new Button[count];
+            marks = new GameObject[count];
+            Data.TrailCatalog catalog = AssetDatabase.LoadAssetAtPath<Data.TrailCatalog>(ProjectPaths.Data + "/TrailCatalog.asset");
+            AddCentered(panel, "TrailCaption", "TRAIL", 34, UiAnchor.Center, new Vector2(255f, -145f), new Vector2(400f, 44f));
+
+            for (int i = 0; i < count; i++)
+            {
+                int row = i / 6;
+                int column = i % 6;
+                Vector2 position = new Vector2(-30f + column * 128f, -215f - row * 105f);
+                Color color = i == 0 || catalog == null ? new Color(0.3f, 0.33f, 0.38f) : catalog.Colors[i - 1] * 0.8f;
+                buttons[i] = BuildSwatch(panel, "Trail" + i, position, color, out marks[i]);
+                Text label = UiFactory.AddText(buttons[i].transform, "Label", i == 0 ? "NONE" : catalog.Names[i - 1], 18, TextAnchor.MiddleCenter);
+                UiFactory.Stretch(label.rectTransform);
             }
 
             return buttons;
@@ -470,11 +495,11 @@ namespace MautKaKuva.EditorTools
             RectTransform host = UiFactory.CreateRect("SettingsPanel", parent);
             UiFactory.Stretch(host);
             RectTransform root = CreateDimmedRoot(host);
-            RectTransform panel = CreatePanel(root, new Vector2(900f, 820f));
+            RectTransform panel = CreatePanel(root, new Vector2(900f, 960f));
             AddCentered(panel, "TitleText", "SETTINGS", 60, UiAnchor.TopCenter, new Vector2(0f, -40f), new Vector2(700f, 80f));
-            Text[] labels = new Text[5];
-            Button[] buttons = new Button[5];
-            string[] names = { "Steering", "Assist", "Aim", "LeftHanded", "Haptics" };
+            Text[] labels = new Text[6];
+            Button[] buttons = new Button[6];
+            string[] names = { "Steering", "Assist", "Aim", "LeftHanded", "Haptics", "Graphics" };
 
             for (int i = 0; i < names.Length; i++)
             {
@@ -497,12 +522,14 @@ namespace MautKaKuva.EditorTools
             SerializedUtil.SetReference(so, "aimButton", buttons[2]);
             SerializedUtil.SetReference(so, "leftHandedButton", buttons[3]);
             SerializedUtil.SetReference(so, "hapticsButton", buttons[4]);
+            SerializedUtil.SetReference(so, "graphicsButton", buttons[5]);
             SerializedUtil.SetReference(so, "closeButton", close);
             SerializedUtil.SetReference(so, "steeringLabel", labels[0]);
             SerializedUtil.SetReference(so, "assistLabel", labels[1]);
             SerializedUtil.SetReference(so, "aimLabel", labels[2]);
             SerializedUtil.SetReference(so, "leftHandedLabel", labels[3]);
             SerializedUtil.SetReference(so, "hapticsLabel", labels[4]);
+            SerializedUtil.SetReference(so, "graphicsLabel", labels[5]);
             SerializedUtil.Apply(so);
         }
 

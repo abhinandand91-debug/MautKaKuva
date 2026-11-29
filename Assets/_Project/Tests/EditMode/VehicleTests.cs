@@ -144,6 +144,36 @@ namespace MautKaKuva.Tests
         }
 
         [Test]
+        public void OnlyTheFrontWheelsSteerOnEveryVehicle()
+        {
+            foreach (VehicleData vehicle in Catalog().Vehicles)
+            {
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/CarView_" + vehicle.VehicleId + ".prefab");
+                Assert.IsNotNull(prefab, vehicle.VehicleId);
+                MautKaKuva.Presentation.WheelAnimator animator = prefab.GetComponentInChildren<MautKaKuva.Presentation.WheelAnimator>();
+                SerializedObject so = new SerializedObject(animator);
+                SerializedProperty spinners = so.FindProperty("spinners");
+                SerializedProperty steerers = so.FindProperty("steerers");
+                float total = 0f;
+
+                for (int i = 0; i < spinners.arraySize; i++)
+                {
+                    total += prefab.transform.InverseTransformPoint(((Transform)spinners.GetArrayElementAtIndex(i).objectReferenceValue).position).z;
+                }
+
+                float center = total / spinners.arraySize;
+                Assert.Greater(steerers.arraySize, 0, vehicle.VehicleId);
+                Assert.Less(steerers.arraySize, spinners.arraySize, vehicle.VehicleId + " must not steer every wheel");
+
+                for (int i = 0; i < steerers.arraySize; i++)
+                {
+                    Transform mount = (Transform)steerers.GetArrayElementAtIndex(i).objectReferenceValue;
+                    Assert.Greater(prefab.transform.InverseTransformPoint(mount.position).z, center, vehicle.VehicleId + " steers a rear wheel");
+                }
+            }
+        }
+
+        [Test]
         public void CatalogHasFiveNamedArchetypes()
         {
             VehicleData[] vehicles = Catalog().Vehicles;

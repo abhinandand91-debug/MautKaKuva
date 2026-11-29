@@ -23,6 +23,14 @@ namespace MautKaKuva.Ai
         public int TowDecisionFor = -1;
         public bool TowAccepted;
         public bool HasTowed;
+        public int GuardAllyId = -1;
+        public int GuardDecisionFor = -1;
+        public bool GuardAccepted;
+        public int InterceptTowerId = -1;
+        public int InterceptDecisionFor = -1;
+        public bool InterceptAccepted;
+        public float GuardCooldown;
+        public float InterceptCooldown;
 
         public bool HasTarget => Target != null;
 

@@ -8,6 +8,8 @@ namespace MautKaKuva.Ai
         Disengage,
         Retreat,
         Recover,
-        Tow
+        Tow,
+        Guard,
+        Intercept
     }
 }

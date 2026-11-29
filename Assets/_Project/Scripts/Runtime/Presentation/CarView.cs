@@ -22,6 +22,7 @@ namespace MautKaKuva.Presentation
         [SerializeField] private Image freezeFill;
         [SerializeField] private LockMarker lockMarker;
         [SerializeField] private Transform captureRing;
+        [SerializeField] private Transform trailAnchor;
         [SerializeField] private SpriteRenderer stickerRenderer;
         [SerializeField] private Sprite[] stickerSprites;
         [SerializeField] private GameObject healthRoot;
@@ -66,10 +67,69 @@ namespace MautKaKuva.Presentation
         public CarState State => state;
 
         private const float StickerWorldSize = 1.05f;
+        private const float TrailMinSpeed = 2.5f;
+        private GameObject trailPrefab;
+        private GameObject trailInstance;
+        private TrailRenderer[] trails;
         private const float RingSpriteWorldSize = 2.56f;
         private float captureRadius;
 
         public bool ShowHealthBar { get; set; } = true;
+
+        public void SetTrail(GameObject prefab)
+        {
+            if (trailAnchor == null || prefab == trailPrefab)
+            {
+                return;
+            }
+
+            if (trailInstance != null)
+            {
+                Destroy(trailInstance);
+                trailInstance = null;
+                trails = new TrailRenderer[0];
+            }
+
+            trailPrefab = prefab;
+
+            if (prefab == null)
+            {
+                return;
+            }
+
+            trailInstance = Instantiate(prefab, trailAnchor);
+            trailInstance.transform.localPosition = Vector3.zero;
+            trailInstance.transform.localRotation = Quaternion.identity;
+            trails = trailInstance.GetComponentsInChildren<TrailRenderer>();
+        }
+
+        private void UpdateTrail()
+        {
+            if (trails == null || trails.Length == 0)
+            {
+                return;
+            }
+
+            bool moving = state.CanMove && state.Velocity.sqrMagnitude > TrailMinSpeed * TrailMinSpeed;
+
+            for (int i = 0; i < trails.Length; i++)
+            {
+                trails[i].emitting = moving;
+            }
+        }
+
+        private void ClearTrails()
+        {
+            if (trails == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < trails.Length; i++)
+            {
+                trails[i].Clear();
+            }
+        }
 
         public void SetCaptureRadius(float radius)
         {
@@ -132,6 +192,7 @@ namespace MautKaKuva.Presentation
             shownHealthKey = -1;
             SetLocked(false);
             SetSticker(0);
+            SetTrail(null);
             UpdateCaptureRing();
             bladeVisual.SetActive(HasWeapon(car, WeaponKind.Melee));
             gunVisual.SetActive(HasWeapon(car, WeaponKind.Projectile));
@@ -148,6 +209,7 @@ namespace MautKaKuva.Presentation
             UpdateFreezeTimer();
             UpdateHealthBar();
             UpdateCaptureRing();
+            UpdateTrail();
             UpdateSkids();
             transform.SetPositionAndRotation(MathUtil.ToWorld(position), Quaternion.Euler(pitch, heading, roll));
             boostVisual.SetActive(state.IsBoosting());

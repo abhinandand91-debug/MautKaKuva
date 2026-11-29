@@ -27,6 +27,7 @@ namespace MautKaKuva.Flow
         private void Start()
         {
             Time.timeScale = 1f;
+            MautKaKuva.Quality.GraphicsQuality.Apply();
             ControlPreferences preferences = ControlPreferences.Load();
             haptics.SetPreferences(preferences);
             resultPanel.Hide();
@@ -36,6 +37,8 @@ namespace MautKaKuva.Flow
             MautKaKuva.Vehicles.PlayerPrefsVehicleInventory inventory = new MautKaKuva.Vehicles.PlayerPrefsVehicleInventory();
             session.Inventory = inventory;
             presenter.VehicleCatalog = database.Vehicles;
+            presenter.TrailCatalog = database.Trails;
+            presenter.LookStore = new MautKaKuva.Persistence.PlayerPrefsCarLookStore();
             session.LockButton = lockButton;
             session.Minimap = minimap;
             states = new TeamBattleStates(session, machine);

@@ -49,6 +49,8 @@ namespace MautKaKuva.Presentation
 
         public MautKaKuva.Data.VehicleCatalog VehicleCatalog { get; set; }
 
+        public MautKaKuva.Data.TrailCatalog TrailCatalog { get; set; }
+
         private void Awake()
         {
             carPool = new ViewPool<CarView>(carPrefab, viewRoot, 8);
@@ -193,6 +195,7 @@ namespace MautKaKuva.Presentation
             {
                 PlayerView = view;
                 view.SetSticker(look.StickerIndex);
+                view.SetTrail(TrailCatalog != null ? TrailCatalog.Get(look.TrailIndex) : null);
             }
         }
 

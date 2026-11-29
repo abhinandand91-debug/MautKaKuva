@@ -28,3 +28,4 @@ MonoBehaviour:
   football: {fileID: 11400000, guid: caa6dce5f5e404d56b373e6f8da0283c, type: 2}
   teamBattle: {fileID: 11400000, guid: 688a73c02332445348ad35f7aa2e2c60, type: 2}
   vehicles: {fileID: 11400000, guid: 519053617d689472c9217fd879a6374c, type: 2}
+  trails: {fileID: 11400000, guid: c5b70e85162c44693b2b401fdd95a79e, type: 2}

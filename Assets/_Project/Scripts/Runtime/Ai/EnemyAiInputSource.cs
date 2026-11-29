@@ -8,6 +8,8 @@ namespace MautKaKuva.Ai
         private const float ThrottleRate = 5f;
         private const float WobbleSpeed = 0.7f;
         private const float StuckThrottle = 0.3f;
+        private const int MaxGuards = 2;
+        private const int MaxInterceptors = 3;
 
         private readonly AiBrainContext context = new AiBrainContext();
         private readonly IAiState[] states;
@@ -61,7 +63,9 @@ namespace MautKaKuva.Ai
                 new DisengageState(),
                 new RetreatState(),
                 new RecoverState(),
-                new TowState()
+                new TowState(),
+                new GuardState(),
+                new InterceptState()
             };
         }
 
@@ -90,6 +94,8 @@ namespace MautKaKuva.Ai
             elapsed += deltaTime;
             context.StateTime += deltaTime;
             context.RetreatImmunity -= deltaTime;
+            context.GuardCooldown -= deltaTime;
+            context.InterceptCooldown -= deltaTime;
             RefreshPerception(deltaTime);
             context.Target = ValidTarget();
         }
@@ -108,6 +114,7 @@ namespace MautKaKuva.Ai
             context.TargetId = target != null ? target.Id : -1;
             SamplePerceivedTarget(target);
             EvaluateTow();
+            EvaluateDuty();
         }
 
         private void SamplePerceivedTarget(CarState target)
@@ -139,6 +146,43 @@ namespace MautKaKuva.Ai
             }
 
             context.TowCandidateId = context.TowAccepted ? frozen.Id : -1;
+        }
+
+        private void EvaluateDuty()
+        {
+            if (context.Match.TeamBattle == null)
+            {
+                context.GuardAllyId = -1;
+                context.InterceptTowerId = -1;
+                return;
+            }
+
+            CarState tower = context.InterceptCooldown <= 0f ? AiPerception.FindTowerOfHookedAlly(context.Car, context.Match, MaxInterceptors) : null;
+            context.InterceptTowerId = tower != null && DecideIntercept(tower.Id) ? tower.Id : -1;
+            CarState ally = context.GuardCooldown <= 0f ? AiPerception.FindFrozenAllyToGuard(context.Car, context.Match, MaxGuards) : null;
+            context.GuardAllyId = ally != null && DecideGuard(ally.Id) ? ally.Id : -1;
+        }
+
+        private bool DecideIntercept(int towerId)
+        {
+            if (context.InterceptDecisionFor != towerId)
+            {
+                context.InterceptDecisionFor = towerId;
+                context.InterceptAccepted = context.Random.NextDouble() < context.Tuning.Teamwork;
+            }
+
+            return context.InterceptAccepted;
+        }
+
+        private bool DecideGuard(int allyId)
+        {
+            if (context.GuardDecisionFor != allyId)
+            {
+                context.GuardDecisionFor = allyId;
+                context.GuardAccepted = context.Random.NextDouble() < context.Tuning.Teamwork;
+            }
+
+            return context.GuardAccepted;
         }
 
         private CarState ValidTarget()
@@ -183,8 +227,27 @@ namespace MautKaKuva.Ai
                 return AiStateId.Recover;
             }
 
+            return SquadState();
+        }
+
+        private AiStateId SquadState()
+        {
+            bool free = current != AiStateId.Retreat && current != AiStateId.Recover && !context.Car.IsTowing;
+
+            if (free && context.InterceptTowerId >= 0 && !context.IsHealthLow())
+            {
+                return AiStateId.Intercept;
+            }
+
             bool canTow = context.TowCandidateId >= 0 && current != AiStateId.Retreat && current != AiStateId.Recover;
-            return canTow ? AiStateId.Tow : current;
+
+            if (canTow)
+            {
+                return AiStateId.Tow;
+            }
+
+            bool guarding = free && context.GuardAllyId >= 0 && !context.IsHealthLow();
+            return guarding ? AiStateId.Guard : current;
         }
 
         private void Change(AiStateId next)

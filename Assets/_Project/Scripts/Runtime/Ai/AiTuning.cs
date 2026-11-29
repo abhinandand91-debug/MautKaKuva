@@ -15,6 +15,7 @@ namespace MautKaKuva.Ai
         public float SteerRate;
         public float Wobble;
         public float TowWillingness;
+        public float Teamwork;
 
         public static AiTuning Easy()
         {
@@ -29,7 +30,8 @@ namespace MautKaKuva.Ai
                 PreferredRange = 11f,
                 SteerRate = 3.5f,
                 Wobble = 0.5f,
-                TowWillingness = 0.5f
+                TowWillingness = 0.5f,
+                Teamwork = 0.5f
             };
         }
 
@@ -46,7 +48,8 @@ namespace MautKaKuva.Ai
                 PreferredRange = 8f,
                 SteerRate = 7f,
                 Wobble = 0.15f,
-                TowWillingness = 0.9f
+                TowWillingness = 0.9f,
+                Teamwork = 0.95f
             };
         }
 
@@ -63,7 +66,8 @@ namespace MautKaKuva.Ai
                 PreferredRange = profile.PreferredRange,
                 SteerRate = profile.SteerRate,
                 Wobble = profile.Wobble,
-                TowWillingness = profile.TowWillingness
+                TowWillingness = profile.TowWillingness,
+                Teamwork = 0.7f
             };
         }
 
@@ -80,7 +84,8 @@ namespace MautKaKuva.Ai
                 PreferredRange = Mathf.Lerp(from.PreferredRange, to.PreferredRange, t),
                 SteerRate = Mathf.Lerp(from.SteerRate, to.SteerRate, t),
                 Wobble = Mathf.Lerp(from.Wobble, to.Wobble, t),
-                TowWillingness = Mathf.Lerp(from.TowWillingness, to.TowWillingness, t)
+                TowWillingness = Mathf.Lerp(from.TowWillingness, to.TowWillingness, t),
+                Teamwork = Mathf.Lerp(from.Teamwork, to.Teamwork, t)
             };
         }
 

@@ -20,6 +20,7 @@ namespace MautKaKuva.Flow
         private void Start()
         {
             Time.timeScale = 1f;
+            MautKaKuva.Quality.GraphicsQuality.Apply();
             settingsPanel.Bind(ControlPreferences.Load());
             settingsButton.onClick.AddListener(settingsPanel.Show);
             MautKaKuva.Vehicles.PlayerPrefsVehicleInventory inventory = new MautKaKuva.Vehicles.PlayerPrefsVehicleInventory();

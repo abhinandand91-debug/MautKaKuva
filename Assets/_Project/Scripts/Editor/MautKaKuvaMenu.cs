@@ -7,6 +7,8 @@ namespace MautKaKuva.EditorTools
         [MenuItem("MautKaKuva/Build Everything")]
         public static void BuildEverything()
         {
+            UrpSetup.Apply();
+            UrpMaterials.ConvertAll();
             CsvAssetImporter.ImportAll();
             DatabaseBuilder.Build();
             ControlAssetsBuilder.Build();
@@ -18,6 +20,30 @@ namespace MautKaKuva.EditorTools
             SceneBuilder.Build();
             AndroidSetup.Apply();
             AssetDatabase.SaveAssets();
+        }
+
+        [MenuItem("MautKaKuva/Wheel Check")]
+        public static void WheelCheckRun()
+        {
+            EditorTools.WheelCheck.Run();
+        }
+
+        [MenuItem("MautKaKuva/Death Car Gallery")]
+        public static void DeathCarGallery()
+        {
+            EditorTools.DeathCarGallery.Run();
+        }
+
+        [MenuItem("MautKaKuva/Report Death Cars")]
+        public static void ReportDeathCars()
+        {
+            DeathCarReport.Run();
+        }
+
+        [MenuItem("MautKaKuva/Audit Material Shaders")]
+        public static void AuditMaterials()
+        {
+            UrpMaterials.Audit();
         }
 
         [MenuItem("MautKaKuva/Data/Import CSV")]

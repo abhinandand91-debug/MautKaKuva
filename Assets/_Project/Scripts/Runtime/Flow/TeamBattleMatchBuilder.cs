@@ -35,14 +35,14 @@ namespace MautKaKuva.Flow
             tuning = carTuning;
         }
 
-        public MatchSimulation Build(ICarInputSource playerInput, int seed, float difficulty, ResolvedVehicle playerVehicle = null)
+        public MatchSimulation Build(ICarInputSource playerInput, int seed, float difficulty, ResolvedVehicle playerVehicle = null, float teamwork = -1f)
         {
             GameConfig config = baseConfig.CloneWithArena(data.ArenaRadius);
             MatchContext context = new MatchContext(config, ScriptableObject.CreateInstance<LevelData>());
             context.TeamBattle = new TeamBattleState(data);
             InputSystem input = new InputSystem();
             AddZones(context);
-            AddSquads(context, input, playerInput, seed, difficulty, playerVehicle);
+            AddSquads(context, input, playerInput, seed, difficulty, playerVehicle, teamwork);
             new TeamBattleScoring(context);
             return new MatchSimulation(context, CreateSystems(input));
         }
@@ -77,11 +77,17 @@ namespace MautKaKuva.Flow
             }
         }
 
-        private void AddSquads(MatchContext context, InputSystem input, ICarInputSource human, int seed, float difficulty, ResolvedVehicle playerVehicle)
+        private void AddSquads(MatchContext context, InputSystem input, ICarInputSource human, int seed, float difficulty, ResolvedVehicle playerVehicle, float teamwork)
         {
             VehicleData[] roster = BuildRoster(seed);
             System.Random orderRandom = new System.Random(seed * 7919 + 13);
             AiTuning aiTuning = AiTuning.FromDifficulty(difficulty);
+
+            if (teamwork >= 0f)
+            {
+                aiTuning.Teamwork = teamwork;
+            }
+
             AiCoordinator blueCoordinator = new AiCoordinator(MaxAttackersPerTarget);
             AiCoordinator redCoordinator = new AiCoordinator(MaxAttackersPerTarget);
             float ring = context.Config.ArenaRadius * SpawnRingFraction;

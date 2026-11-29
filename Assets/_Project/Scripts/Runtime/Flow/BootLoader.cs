@@ -23,6 +23,7 @@ namespace MautKaKuva.Flow
 
         private IEnumerator Start()
         {
+            MautKaKuva.Quality.GraphicsQuality.Apply();
             AsyncOperation operation = SceneManager.LoadSceneAsync(nextScene);
             operation.allowSceneActivation = false;
             yield return RunBar(operation);

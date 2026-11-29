@@ -29,6 +29,7 @@ namespace MautKaKuva.Flow
         private void Start()
         {
             Time.timeScale = 1f;
+            MautKaKuva.Quality.GraphicsQuality.Apply();
             ControlPreferences controlPreferences = ControlPreferences.Load();
             FootballPreferences preferences = FootballPreferences.Load();
             haptics.SetPreferences(controlPreferences);
@@ -38,6 +39,7 @@ namespace MautKaKuva.Flow
             FootballSession session = new FootballSession(database, presenter, ballPresenter, cameraRig, controls, controlPreferences, preferences, haptics, hud, setupPanel, resultPanel, settingsPanel);
             session.Minimap = minimap;
             presenter.LookStore = new PlayerPrefsCarLookStore();
+            presenter.TrailCatalog = database.Trails;
             states = new FootballStates(session, machine);
             cameraButton.onClick.AddListener(cameraRig.CycleProfile);
             machine.Change(states.Setup);

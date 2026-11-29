@@ -33,6 +33,21 @@ namespace MautKaKuva.EditorTools
             AssetDatabase.SaveAssets();
         }
 
+        private static int TurretVariant(VehicleKind kind)
+        {
+            switch (kind)
+            {
+                case VehicleKind.SuperCar:
+                    return 11;
+                case VehicleKind.MonsterTruck:
+                    return 4;
+                case VehicleKind.HeavySuv:
+                    return 1;
+                default:
+                    return 10;
+            }
+        }
+
         private static void BuildVehicles()
         {
             GameDatabase database = AssetDatabase.LoadAssetAtPath<GameDatabase>(ProjectPaths.Database);
@@ -54,7 +69,7 @@ namespace MautKaKuva.EditorTools
         private static void BuildPreview(VehicleData vehicle)
         {
             GameObject root = new GameObject("Preview_" + vehicle.VehicleId);
-            VehicleModelBuilder.Build(root.transform, vehicle.Kind, vehicle.Tuning, vehicle.Accent);
+            VehicleModelBuilder.Build(root.transform, vehicle.Kind, vehicle.Tuning, vehicle.Accent, vehicle.ModelPrefab);
             Save(root, PreviewPath(vehicle));
         }
 
@@ -90,7 +105,7 @@ namespace MautKaKuva.EditorTools
             Material dark = MaterialFactory.GetOrCreate("DarkMetal", new Color(0.12f, 0.12f, 0.13f));
             Material boostMaterial = MaterialFactory.GetOrCreate("BoostFlame", new Color(1f, 0.55f, 0.1f));
             GameObject root = new GameObject("CarView");
-            VehicleModelParts custom = vehicle != null ? VehicleModelBuilder.Build(root.transform, vehicle.Kind, vehicle.Tuning, Color.white) : null;
+            VehicleModelParts custom = vehicle != null ? VehicleModelBuilder.Build(root.transform, vehicle.Kind, vehicle.Tuning, Color.white, vehicle.ModelPrefab) : null;
             CarModelParts model = custom == null ? CarModelBuilder.Build(root.transform) : null;
             GameObject hull = null;
             GameObject cabin = null;
@@ -104,11 +119,24 @@ namespace MautKaKuva.EditorTools
 
             SpriteRenderer sticker = AddSticker(root.transform);
             Transform captureRing = AddCaptureRing(root.transform);
+            Transform trailAnchor = AddTrailAnchor(root.transform, custom != null ? custom.FrontZ : 1.9f);
             float frontZ = custom != null ? custom.FrontZ : 2.0f;
             float gunHeight = custom != null ? custom.GunHeight : (model == null ? 1.3f : 1.1f);
-            GameObject blade = BuildBlade(root.transform, frontZ);
-            GameObject gun = PrimitiveFactory.Create(PrimitiveType.Cylinder, root.transform, "Gun", new Vector3(0f, gunHeight, 0.8f), new Vector3(0.2f, 0.6f, 0.2f), dark);
-            gun.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            GameObject blade;
+            GameObject gun;
+
+            if (custom != null && custom.UsesPackAddOns)
+            {
+                blade = DeathCarAddOns.Blade(root.transform, vehicle.Kind == VehicleKind.MonsterTruck || vehicle.Kind == VehicleKind.HeavySuv, frontZ, vehicle.Tuning.Radius * 0.9f);
+                gun = DeathCarAddOns.Turret(root.transform, gunHeight - 0.15f, TurretVariant(vehicle.Kind));
+            }
+            else
+            {
+                blade = BuildBlade(root.transform, frontZ);
+                gun = PrimitiveFactory.Create(PrimitiveType.Cylinder, root.transform, "Gun", new Vector3(0f, gunHeight, 0.8f), new Vector3(0.2f, 0.6f, 0.2f), dark);
+                gun.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            }
+
             GameObject boost = PrimitiveFactory.Create(PrimitiveType.Sphere, root.transform, "BoostFlame", new Vector3(0f, 0.6f, -(frontZ - 0.1f)), new Vector3(0.7f, 0.7f, 0.9f), boostMaterial);
             Material fireMaterial = MaterialFactory.GetOrCreate("FlameFire", new Color(1f, 0.4f, 0.05f));
             Material bubbleMaterial = MaterialFactory.GetOrCreateTransparent("ShieldBubble", new Color(0.3f, 0.7f, 1f, 0.3f));
@@ -123,7 +151,7 @@ namespace MautKaKuva.EditorTools
             TrailRenderer[] skids = CarArtBuilder.AddSkids(root.transform, model != null || custom != null);
             HealthBarParts health = HealthBarBuilder.Add(root.transform, Mathf.Max(2.5f, top + 0.7f));
             LockMarker lockMarker = LockMarkerBuilder.Add(root.transform);
-            WireCar(root, hull, cabin, tinted, new[] { blade, gun, boost, flame, shield }, dust, sparks, timer, skids, health, model, lockMarker, sticker, captureRing, custom);
+            WireCar(root, hull, cabin, tinted, new[] { blade, gun, boost, flame, shield }, dust, sparks, timer, skids, health, model, lockMarker, sticker, captureRing, custom, trailAnchor);
             Save(root, path);
         }
 
@@ -138,6 +166,14 @@ namespace MautKaKuva.EditorTools
             }
 
             return sprites;
+        }
+
+        private static Transform AddTrailAnchor(Transform car, float frontZ)
+        {
+            GameObject go = new GameObject("TrailAnchor");
+            go.transform.SetParent(car, false);
+            go.transform.localPosition = new Vector3(0f, 0.55f, -frontZ * 0.9f);
+            return go.transform;
         }
 
         private static Transform AddCaptureRing(Transform car)
@@ -213,7 +249,7 @@ namespace MautKaKuva.EditorTools
             }
         }
 
-        private static void WireCar(GameObject root, GameObject hull, GameObject cabin, List<Renderer> extraTints, GameObject[] visuals, ParticleSystem dust, ParticleSystem sparks, FreezeTimerParts timer, TrailRenderer[] skids, HealthBarParts health, CarModelParts model, LockMarker lockMarker, SpriteRenderer sticker, Transform captureRing, VehicleModelParts custom)
+        private static void WireCar(GameObject root, GameObject hull, GameObject cabin, List<Renderer> extraTints, GameObject[] visuals, ParticleSystem dust, ParticleSystem sparks, FreezeTimerParts timer, TrailRenderer[] skids, HealthBarParts health, CarModelParts model, LockMarker lockMarker, SpriteRenderer sticker, Transform captureRing, VehicleModelParts custom, Transform trailAnchor)
         {
             CarView view = root.AddComponent<CarView>();
             SerializedObject so = SerializedUtil.Open(view);
@@ -245,6 +281,7 @@ namespace MautKaKuva.EditorTools
             SerializedUtil.SetReference(so, "lockMarker", lockMarker);
             SerializedUtil.SetReference(so, "stickerRenderer", sticker);
             SerializedUtil.SetReference(so, "captureRing", captureRing);
+            SerializedUtil.SetReference(so, "trailAnchor", trailAnchor);
             SerializedUtil.SetReferences(so, "stickerSprites", LoadStickers());
             SerializedUtil.SetReference(so, "healthRoot", health.Root);
             SerializedUtil.SetReference(so, "healthFill", health.Fill);

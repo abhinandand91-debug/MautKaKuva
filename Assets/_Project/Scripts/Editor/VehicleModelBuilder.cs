@@ -11,6 +11,7 @@ namespace MautKaKuva.EditorTools
         public WheelAnimator Wheels;
         public float FrontZ;
         public float GunHeight;
+        public bool UsesPackAddOns;
     }
 
     public static class VehicleModelBuilder
@@ -34,10 +35,15 @@ namespace MautKaKuva.EditorTools
             public float Radius;
         }
 
-        public static VehicleModelParts Build(Transform root, VehicleKind kind, CarTuningData tuning, Color bodyTint)
+        public static VehicleModelParts Build(Transform root, VehicleKind kind, CarTuningData tuning, Color bodyTint, GameObject modelAsset = null)
         {
             float halfWidth = tuning.Radius * 0.9f;
             float halfLength = (tuning.SegmentHalfLength + tuning.Radius) * 0.95f;
+            if (modelAsset != null)
+            {
+                return DeathCarModelBuilder.Build(root, modelAsset, halfLength * 2f, bodyTint, kind == VehicleKind.MonsterTruck);
+            }
+
             Kit kit = CreateKit(bodyTint);
             VehicleModelParts parts = new VehicleModelParts { FrontZ = halfLength };
             Wheels wheels = new Wheels();

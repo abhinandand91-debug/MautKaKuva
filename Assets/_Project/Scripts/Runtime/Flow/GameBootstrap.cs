@@ -32,6 +32,7 @@ namespace MautKaKuva.Flow
 
         private void Start()
         {
+            MautKaKuva.Quality.GraphicsQuality.Apply();
             IProgressStore progress = new PlayerPrefsProgressStore();
             ControlPreferences preferences = ControlPreferences.Load();
             haptics.SetPreferences(preferences);
@@ -47,6 +48,7 @@ namespace MautKaKuva.Flow
             MautKaKuva.Vehicles.PlayerPrefsVehicleInventory inventory = new MautKaKuva.Vehicles.PlayerPrefsVehicleInventory();
             session.Inventory = inventory;
             presenter.VehicleCatalog = database.Vehicles;
+            presenter.TrailCatalog = database.Trails;
             session.LockButton = lockButton;
             session.Minimap = minimap;
             session.SelectedLevel = progress.HighestUnlockedLevel;

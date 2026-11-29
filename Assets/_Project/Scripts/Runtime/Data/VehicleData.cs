@@ -17,6 +17,7 @@ namespace MautKaKuva.Data
         [SerializeField] private Color accent = new Color(0.2f, 0.5f, 1f);
         [SerializeField] private CarView viewPrefab;
         [SerializeField] private GameObject previewPrefab;
+        [SerializeField] private GameObject modelPrefab;
 
         public string VehicleId => vehicleId;
         public string DisplayName => displayName;
@@ -29,5 +30,6 @@ namespace MautKaKuva.Data
         public Color Accent => accent;
         public CarView ViewPrefab => viewPrefab;
         public GameObject PreviewPrefab => previewPrefab;
+        public GameObject ModelPrefab => modelPrefab;
     }
 }

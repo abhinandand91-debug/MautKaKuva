@@ -24,3 +24,4 @@ MonoBehaviour:
   accent: {r: 1, g: 0.82, b: 0.15, a: 1}
   viewPrefab: {fileID: 6666920141983832377, guid: 36ed30daddffb4b5484ebb70bcdbeedb, type: 3}
   previewPrefab: {fileID: 1819026847929093984, guid: cb29b6e6a445b47389ea6307bed8abe4, type: 3}
+  modelPrefab: {fileID: 0}

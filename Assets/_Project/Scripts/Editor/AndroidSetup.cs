@@ -32,6 +32,11 @@ namespace MautKaKuva.EditorTools
             PlayerSettings.bundleVersion = "0.1.0";
             PlayerSettings.Android.bundleVersionCode = 1;
             EditorUserBuildSettings.buildAppBundle = false;
+            EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC;
+            PlayerSettings.Android.optimizedFramePacing = true;
+            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Android, ManagedStrippingLevel.Medium);
+            PlayerSettings.stripUnusedMeshComponents = true;
+            PlayerSettings.gpuSkinning = true;
         }
     }
 }

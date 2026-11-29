@@ -38,6 +38,11 @@ namespace MautKaKuva.EditorTools
             light.type = LightType.Directional;
             light.intensity = 1f;
             light.color = new Color(1f, 0.92f, 0.78f);
+            light.shadows = LightShadows.Soft;
+            light.shadowStrength = 0.6f;
+            light.shadowBias = 0.05f;
+            light.shadowNormalBias = 0.4f;
+            PostProcessingBuilder.AddGlobalVolume();
             go.transform.rotation = Quaternion.Euler(52f, -32f, 0f);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.52f, 0.47f, 0.42f);
@@ -61,6 +66,9 @@ namespace MautKaKuva.EditorTools
             go.tag = "MainCamera";
             Camera camera = go.AddComponent<Camera>();
             go.AddComponent<AudioListener>();
+            UnityEngine.Rendering.Universal.UniversalAdditionalCameraData cameraData = go.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+            cameraData.renderPostProcessing = true;
+            cameraData.antialiasing = UnityEngine.Rendering.Universal.AntialiasingMode.None;
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = HazeColor;
             go.transform.position = new Vector3(0f, 48f, -28f);

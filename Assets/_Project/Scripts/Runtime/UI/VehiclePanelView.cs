@@ -53,6 +53,7 @@ namespace MautKaKuva.UI
         {
             catalog = vehicleCatalog;
             inventory = vehicleInventory;
+            root.SetActive(false);
         }
 
         public void Show()

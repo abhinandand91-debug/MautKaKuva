@@ -169,7 +169,7 @@ namespace MautKaKuva.EditorTools
         private static Material Glossy(string name, Color color, float glossiness)
         {
             Material material = MaterialFactory.GetOrCreate(name, color);
-            material.SetFloat("_Glossiness", glossiness);
+            material.SetFloat("_Smoothness", glossiness);
             return material;
         }
 
