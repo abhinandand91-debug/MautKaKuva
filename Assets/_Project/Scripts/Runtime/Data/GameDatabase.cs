@@ -14,6 +14,8 @@ namespace MautKaKuva.Data
         [SerializeField] private AiProfileData aiEasy;
         [SerializeField] private AiProfileData aiHard;
         [SerializeField] private FootballData football;
+        [SerializeField] private TeamBattleData teamBattle;
+        [SerializeField] private VehicleCatalog vehicles;
 
         public GameConfig Config => config;
         public CarTuningData PlayerTuning => playerTuning;
@@ -24,5 +26,7 @@ namespace MautKaKuva.Data
         public AiProfileData AiEasy => aiEasy;
         public AiProfileData AiHard => aiHard;
         public FootballData Football => football;
+        public TeamBattleData TeamBattle => teamBattle;
+        public VehicleCatalog Vehicles => vehicles;
     }
 }

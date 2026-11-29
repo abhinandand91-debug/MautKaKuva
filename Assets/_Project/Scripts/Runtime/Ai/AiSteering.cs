@@ -56,7 +56,7 @@ namespace MautKaKuva.Ai
 
         private static Vector2 AvoidWall(MatchContext context, CarState car, Vector2 direction)
         {
-            float limit = context.Config.ArenaRadius - context.Config.CarRadius;
+            float limit = context.Config.ArenaRadius - car.Radius - car.HalfSegment;
             float radius = car.Position.magnitude;
             float start = limit - WallMargin;
 

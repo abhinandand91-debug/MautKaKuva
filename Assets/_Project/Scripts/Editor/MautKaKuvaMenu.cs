@@ -14,6 +14,7 @@ namespace MautKaKuva.EditorTools
             BootSceneBuilder.Build();
             MenuSceneBuilder.Build();
             FootballSceneBuilder.Build();
+            TeamBattleSceneBuilder.Build();
             SceneBuilder.Build();
             AndroidSetup.Apply();
             AssetDatabase.SaveAssets();
@@ -44,6 +45,12 @@ namespace MautKaKuva.EditorTools
             BootSceneBuilder.Build();
             MenuSceneBuilder.Build();
             SceneRegistry.Apply();
+        }
+
+        [MenuItem("MautKaKuva/Rebuild Team Battle Scene")]
+        public static void RebuildTeamBattleScene()
+        {
+            TeamBattleSceneBuilder.Build();
         }
 
         [MenuItem("MautKaKuva/Rebuild Football Scene")]

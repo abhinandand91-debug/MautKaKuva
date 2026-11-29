@@ -12,7 +12,7 @@ namespace MautKaKuva.EditorTools
             CarTuningData player = CreateTuning(ProjectPaths.PlayerTuning, 12f, 20f, 150f);
             CarTuningData enemy = CreateTuning(ProjectPaths.EnemyTuning, 11f, 18f, 140f);
             CameraProfileData[] cameras = CreateCameras();
-            return CreateDatabase(config, player, enemy, cameras, CreateAiProfiles(), CreateFootball());
+            return CreateDatabase(config, player, enemy, cameras, CreateAiProfiles(), CreateFootball(), CreateTeamBattle(), VehicleDatabaseBuilder.Build());
         }
 
         private static CarTuningData CreateTuning(string path, float speed, float acceleration, float turnRate)
@@ -79,6 +79,16 @@ namespace MautKaKuva.EditorTools
             return profile;
         }
 
+        private static TeamBattleData CreateTeamBattle()
+        {
+            TeamBattleData data = AssetUtil.LoadOrCreate<TeamBattleData>(ProjectPaths.TeamBattle);
+            SerializedObject so = SerializedUtil.Open(data);
+            SerializedUtil.SetReference(so, "weapon", AssetDatabase.LoadAssetAtPath<WeaponData>(ProjectPaths.TeamBattleWeapon));
+            SerializedUtil.Apply(so);
+            AssetUtil.Save(data);
+            return data;
+        }
+
         private static FootballData CreateFootball()
         {
             bool isNew = AssetDatabase.LoadAssetAtPath<CarTuningData>(ProjectPaths.FootballCarTuning) == null;
@@ -135,7 +145,7 @@ namespace MautKaKuva.EditorTools
             AssetUtil.Save(hard);
         }
 
-        private static GameDatabase CreateDatabase(GameConfig config, CarTuningData player, CarTuningData enemy, CameraProfileData[] cameras, AiProfileData[] ai, FootballData football)
+        private static GameDatabase CreateDatabase(GameConfig config, CarTuningData player, CarTuningData enemy, CameraProfileData[] cameras, AiProfileData[] ai, FootballData football, TeamBattleData teamBattle, VehicleCatalog vehicles)
         {
             GameDatabase database = AssetUtil.LoadOrCreate<GameDatabase>(ProjectPaths.Database);
             SerializedObject so = SerializedUtil.Open(database);
@@ -148,6 +158,8 @@ namespace MautKaKuva.EditorTools
             SerializedUtil.SetReference(so, "aiEasy", ai[0]);
             SerializedUtil.SetReference(so, "aiHard", ai[1]);
             SerializedUtil.SetReference(so, "football", football);
+            SerializedUtil.SetReference(so, "teamBattle", teamBattle);
+            SerializedUtil.SetReference(so, "vehicles", vehicles);
             SerializedUtil.Apply(so);
             AssetUtil.Save(database);
             return database;

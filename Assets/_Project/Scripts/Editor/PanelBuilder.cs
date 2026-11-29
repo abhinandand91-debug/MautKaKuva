@@ -78,6 +78,141 @@ namespace MautKaKuva.EditorTools
             SerializedUtil.Apply(so);
         }
 
+        public static VehiclePanelView BuildVehicles(Transform parent)
+        {
+            RectTransform host = UiFactory.CreateRect("VehiclePanel", parent);
+            UiFactory.Stretch(host);
+            RectTransform root = CreateDimmedRoot(host);
+            RectTransform panel = CreatePanel(root, new Vector2(1760f, 920f));
+            AddCentered(panel, "TitleText", "VEHICLES", 64, UiAnchor.TopCenter, new Vector2(0f, -28f), new Vector2(800f, 80f));
+            Text coins = AddCentered(panel, "CoinsText", "COINS 0", 40, UiAnchor.TopRight, new Vector2(-190f, -40f), new Vector2(360f, 60f));
+            VehiclePreview preview = VehiclePreviewBuilder.Build();
+            BuildPreviewScreen(panel, preview);
+            Text name = AddCentered(panel, "NameText", "VEHICLE", 56, UiAnchor.Center, new Vector2(-150f, 300f), new Vector2(700f, 70f));
+            Text description = AddCentered(panel, "DescriptionText", string.Empty, 28, UiAnchor.Center, new Vector2(-150f, -190f), new Vector2(660f, 110f));
+            description.horizontalOverflow = HorizontalWrapMode.Wrap;
+            description.fontStyle = FontStyle.Normal;
+            BuildVehicleList(panel, out Button[] listButtons, out Text[] listLabels, out Image[] listChips, out GameObject[] listMarks);
+            Image[] statFills = BuildStatBars(panel);
+            BuildUpgradeRows(panel, out Button[] upgradeButtons, out Text[] upgradeLabels, out Text[] upgradeCosts);
+            Button action = AddButton(panel, "ActionButton", "SELECT", UiAnchor.Center, new Vector2(-150f, -340f), new Vector2(460f, 90f));
+            Button close = AddSmallButton(panel, "CloseButton", "BACK", UiAnchor.Center, new Vector2(520f, -355f), new Vector2(300f, 80f));
+
+            VehiclePanelView view = host.gameObject.AddComponent<VehiclePanelView>();
+            SerializedObject so = SerializedUtil.Open(view);
+            SerializedUtil.SetReference(so, "root", root.gameObject);
+            SerializedUtil.SetReference(so, "preview", preview);
+            SerializedUtil.SetReferences(so, "vehicleButtons", listButtons);
+            SerializedUtil.SetReferences(so, "vehicleLabels", listLabels);
+            SerializedUtil.SetReferences(so, "vehicleChips", listChips);
+            SerializedUtil.SetReferences(so, "vehicleMarks", listMarks);
+            SerializedUtil.SetReference(so, "nameText", name);
+            SerializedUtil.SetReference(so, "descriptionText", description);
+            SerializedUtil.SetReference(so, "coinsText", coins);
+            SerializedUtil.SetReferences(so, "statFills", statFills);
+            SerializedUtil.SetReferences(so, "upgradeButtons", upgradeButtons);
+            SerializedUtil.SetReferences(so, "upgradeLabels", upgradeLabels);
+            SerializedUtil.SetReferences(so, "upgradeCosts", upgradeCosts);
+            SerializedUtil.SetReference(so, "actionButton", action);
+            SerializedUtil.SetReference(so, "actionLabel", action.GetComponentInChildren<Text>());
+            SerializedUtil.SetReference(so, "closeButton", close);
+            SerializedUtil.Apply(so);
+            return view;
+        }
+
+        private static RawImage BuildPreviewScreen(Transform panel, VehiclePreview preview)
+        {
+            RectTransform frame = UiFactory.CreateRect("PreviewFrame", panel);
+            UiFactory.Place(frame, UiAnchor.Center, new Vector2(-150f, 60f), new Vector2(660f, 400f));
+            frame.pivot = new Vector2(0.5f, 0.5f);
+            UiFactory.AddSlicedImage(frame, UiSpriteFactory.Load(ProjectPaths.BarFrameSprite), Color.white, false);
+            RectTransform screenRect = UiFactory.CreateRect("PreviewScreen", frame);
+            UiFactory.Stretch(screenRect);
+            screenRect.offsetMin = new Vector2(10f, 10f);
+            screenRect.offsetMax = new Vector2(-10f, -10f);
+            RawImage raw = screenRect.gameObject.AddComponent<RawImage>();
+            raw.texture = VehiclePreviewBuilder.Texture;
+            raw.raycastTarget = false;
+            return raw;
+        }
+
+        private static void BuildVehicleList(Transform panel, out Button[] buttons, out Text[] labels, out Image[] chips, out GameObject[] marks)
+        {
+            int count = 5;
+            buttons = new Button[count];
+            labels = new Text[count];
+            chips = new Image[count];
+            marks = new GameObject[count];
+
+            for (int i = 0; i < count; i++)
+            {
+                buttons[i] = AddSmallButton(panel, "Vehicle" + i, string.Empty, UiAnchor.Center, new Vector2(-690f, 250f - i * 112f), new Vector2(340f, 100f));
+                RectTransform rect = (RectTransform)buttons[i].transform;
+                rect.pivot = new Vector2(0.5f, 0.5f);
+                labels[i] = buttons[i].GetComponentInChildren<Text>();
+                labels[i].fontSize = 28;
+                labels[i].alignment = TextAnchor.MiddleCenter;
+                RectTransform chip = UiFactory.CreateRect("Chip", rect);
+                UiFactory.Place(chip, UiAnchor.Center, Vector2.zero, new Vector2(14f, 80f));
+                chip.anchorMin = chip.anchorMax = new Vector2(0f, 0.5f);
+                chip.pivot = new Vector2(0f, 0.5f);
+                chip.anchoredPosition = new Vector2(14f, 0f);
+                chips[i] = UiFactory.AddSpriteImage(chip, UiSpriteFactory.Load(ProjectPaths.SolidSprite), Color.white, false);
+                RectTransform mark = UiFactory.CreateRect("Selected", rect);
+                UiFactory.Place(mark, UiAnchor.Center, Vector2.zero, new Vector2(12f, 90f));
+                mark.anchorMin = mark.anchorMax = new Vector2(1f, 0.5f);
+                mark.pivot = new Vector2(1f, 0.5f);
+                mark.anchoredPosition = new Vector2(-8f, 0f);
+                Image ring = UiFactory.AddSpriteImage(mark, UiSpriteFactory.Load(ProjectPaths.SolidSprite), UiTheme.Orange, false);
+                marks[i] = mark.gameObject;
+            }
+        }
+
+        private static Image[] BuildStatBars(Transform panel)
+        {
+            string[] names = { "SPEED", "ACCEL", "HANDLING", "ARMOR", "WEIGHT" };
+            Image[] fills = new Image[names.Length];
+
+            for (int i = 0; i < names.Length; i++)
+            {
+                float y = 300f - i * 56f;
+                Text label = AddCentered(panel, "StatLabel" + i, names[i], 30, UiAnchor.Center, new Vector2(390f, y), new Vector2(240f, 44f));
+                label.alignment = TextAnchor.MiddleLeft;
+                RectTransform frame = UiFactory.CreateRect("StatFrame" + i, panel);
+                UiFactory.Place(frame, UiAnchor.Center, new Vector2(670f, y), new Vector2(300f, 34f));
+                frame.pivot = new Vector2(0.5f, 0.5f);
+                UiFactory.AddSlicedImage(frame, UiSpriteFactory.Load(ProjectPaths.BarFrameSprite), Color.white, false);
+                RectTransform fill = UiFactory.CreateRect("Fill", frame);
+                UiFactory.Stretch(fill);
+                fill.offsetMin = new Vector2(6f, 6f);
+                fill.offsetMax = new Vector2(-6f, -6f);
+                fills[i] = UiFactory.AddSpriteImage(fill, UiSpriteFactory.Load(ProjectPaths.SolidSprite), UiTheme.Orange, false);
+                fills[i].type = Image.Type.Filled;
+                fills[i].fillMethod = Image.FillMethod.Horizontal;
+            }
+
+            return fills;
+        }
+
+        private static void BuildUpgradeRows(Transform panel, out Button[] buttons, out Text[] labels, out Text[] costs)
+        {
+            AddCentered(panel, "UpgradeHeading", "UPGRADES", 36, UiAnchor.Center, new Vector2(570f, 0f), new Vector2(400f, 50f));
+            buttons = new Button[4];
+            labels = new Text[4];
+            costs = new Text[4];
+
+            for (int i = 0; i < 4; i++)
+            {
+                float y = -60f - i * 76f;
+                labels[i] = AddCentered(panel, "UpgradeLabel" + i, string.Empty, 28, UiAnchor.Center, new Vector2(420f, y), new Vector2(330f, 50f));
+                labels[i].alignment = TextAnchor.MiddleLeft;
+                buttons[i] = AddSmallButton(panel, "Upgrade" + i, string.Empty, UiAnchor.Center, new Vector2(760f, y), new Vector2(170f, 64f));
+                ((RectTransform)buttons[i].transform).pivot = new Vector2(0.5f, 0.5f);
+                costs[i] = buttons[i].GetComponentInChildren<Text>();
+                costs[i].fontSize = 28;
+            }
+        }
+
         public static GaragePanelView BuildGarage(Transform parent)
         {
             RectTransform host = UiFactory.CreateRect("GaragePanel", parent);
@@ -210,6 +345,7 @@ namespace MautKaKuva.EditorTools
             Text kills = AddStatRow(panel, "KillsText", new Vector2(290f, 90f));
             Text time = AddStatRow(panel, "TimeText", new Vector2(290f, 10f));
             Text lives = AddStatRow(panel, "LivesText", new Vector2(290f, -70f));
+            Text coins = AddStatRow(panel, "CoinsText", new Vector2(290f, -150f));
             Button next = AddButton(panel, "ContinueButton", "CONTINUE", UiAnchor.BottomCenter, new Vector2(0f, 50f), new Vector2(380f, 90f));
 
             ResultPanelView view = host.gameObject.AddComponent<ResultPanelView>();
@@ -219,6 +355,7 @@ namespace MautKaKuva.EditorTools
             SerializedUtil.SetReference(so, "killsText", kills);
             SerializedUtil.SetReference(so, "timeText", time);
             SerializedUtil.SetReference(so, "livesText", lives);
+            SerializedUtil.SetReference(so, "coinsText", coins);
             SerializedUtil.SetReferences(so, "stars", stars);
             SerializedUtil.SetReference(so, "continueButton", next);
             SerializedUtil.Apply(so);
@@ -280,6 +417,29 @@ namespace MautKaKuva.EditorTools
             SerializedUtil.SetReference(so, "teamLabel", team.GetComponentInChildren<Text>());
             SerializedUtil.SetReference(so, "timeLabel", time.GetComponentInChildren<Text>());
             SerializedUtil.SetReference(so, "difficultyLabel", difficulty.GetComponentInChildren<Text>());
+            SerializedUtil.Apply(so);
+            return view;
+        }
+
+        public static TeamBattleResultPanelView BuildTeamBattleResult(Transform parent)
+        {
+            RectTransform host = UiFactory.CreateRect("TeamBattleResultPanel", parent);
+            UiFactory.Stretch(host);
+            RectTransform root = CreateDimmedRoot(host);
+            RectTransform panel = CreatePanel(root, new Vector2(1100f, 600f));
+            Text title = AddCentered(panel, "TitleText", "VICTORY", 96, UiAnchor.TopCenter, new Vector2(0f, -60f), new Vector2(1000f, 120f));
+            Text score = AddCentered(panel, "ScoreText", "BLUE 0 - 0 RED", 56, UiAnchor.Center, new Vector2(0f, 30f), new Vector2(1000f, 80f));
+            Text stats = AddCentered(panel, "StatsText", string.Empty, 38, UiAnchor.Center, new Vector2(0f, -50f), new Vector2(1000f, 60f));
+            Button rematch = AddButton(panel, "RematchButton", "REMATCH", UiAnchor.BottomCenter, new Vector2(-250f, 50f), new Vector2(420f, 90f));
+            Button menu = AddButton(panel, "MenuButton", "MENU", UiAnchor.BottomCenter, new Vector2(250f, 50f), new Vector2(420f, 90f));
+            TeamBattleResultPanelView view = host.gameObject.AddComponent<TeamBattleResultPanelView>();
+            SerializedObject so = SerializedUtil.Open(view);
+            SerializedUtil.SetReference(so, "root", root.gameObject);
+            SerializedUtil.SetReference(so, "titleText", title);
+            SerializedUtil.SetReference(so, "scoreText", score);
+            SerializedUtil.SetReference(so, "statsText", stats);
+            SerializedUtil.SetReference(so, "rematchButton", rematch);
+            SerializedUtil.SetReference(so, "menuButton", menu);
             SerializedUtil.Apply(so);
             return view;
         }

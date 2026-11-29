@@ -13,7 +13,8 @@ namespace MautKaKuva.EditorTools
                 ProjectPaths.BootScene,
                 ProjectPaths.MenuScene,
                 ProjectPaths.GameplayScene,
-                ProjectPaths.FootballScene
+                ProjectPaths.FootballScene,
+                ProjectPaths.TeamBattleScene
             };
 
             List<EditorBuildSettingsScene> scenes = new List<EditorBuildSettingsScene>();

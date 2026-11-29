@@ -65,9 +65,7 @@ namespace MautKaKuva.Simulation
                 return false;
             }
 
-            float radius = context.Config.CarRadius;
-
-            if ((car.Position - projectile.Position).sqrMagnitude > radius * radius)
+            if (HullGeometry.DistanceToPoint(car, projectile.Position) > car.Radius)
             {
                 return false;
             }

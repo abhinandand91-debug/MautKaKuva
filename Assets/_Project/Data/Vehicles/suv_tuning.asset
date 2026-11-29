@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 153f8867188af435fba53a23144dfe5e, type: 3}
+  m_Name: suv_tuning
+  m_EditorClassIdentifier: MautKaKuva.Runtime::MautKaKuva.Data.CarTuningData
+  maxSpeed: 11
+  reverseFactor: 0.4
+  acceleration: 6.5
+  turnRate: 150
+  mass: 2
+  grip: 8
+  coastDeceleration: 6
+  brakeFactor: 1.5
+  brakeDeceleration: 8.5
+  radius: 1.5
+  segmentHalfLength: 0.85
+  yawInertia: 2.6
+  powerFalloff: 0.3
+  stickSensitivity: 1
+  maxSteerAngle: 28
+  highSpeedSteerFraction: 0.5
+  wheelBase: 3
+  frontWeightBias: 0.5
+  frontGripFactor: 1
+  rearGripFactor: 1
+  handbrakeRearGrip: 0.4
+  weightTransfer: 0.22
+  tipLateralAccel: 0
+  tipRecoverSeconds: 1.3
+  ramDamageScale: 1.3
+  damageTakenScale: 0.85
+  towCapacity: 1.5
+  wallBounce: 0.35
+  carRestitution: 0.4

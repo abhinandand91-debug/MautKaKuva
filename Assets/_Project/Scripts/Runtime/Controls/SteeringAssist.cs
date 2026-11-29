@@ -10,6 +10,9 @@ namespace MautKaKuva.Controls
         private const float SlideGain = 0.12f;
         private const float MaxSlideCorrection = 0.35f;
         private const float HighSpeedSteerLoss = 0.25f;
+        private const float SpinThreshold = 1.4f;
+        private const float SpinGain = 0.5f;
+        private const float MaxSpinCorrection = 0.55f;
 
         public static Vector2 Tank(Vector2 stick, float lateralSpeed, float speed01, float assist)
         {
@@ -31,6 +34,20 @@ namespace MautKaKuva.Controls
             float delta = Mathf.DeltaAngle(heading, desired);
             float steer = Mathf.Clamp(delta / FullLockAngle, -1f, 1f) + SlideCorrection(lateralSpeed, assist);
             return new Vector2(Mathf.Clamp(steer, -1f, 1f), magnitude * ThrottleFor(delta));
+        }
+
+        public static float SpinCatch(float yawRate, float steerInput, float assist)
+        {
+            float excess = Mathf.Abs(yawRate) - SpinThreshold;
+
+            if (excess <= 0f || assist <= 0f)
+            {
+                return 0f;
+            }
+
+            float strength = Mathf.Min(excess * SpinGain * assist, MaxSpinCorrection);
+            float free = 1f - Mathf.Clamp01(Mathf.Abs(steerInput));
+            return -Mathf.Sign(yawRate) * strength * free;
         }
 
         public static float SlideCorrection(float lateralSpeed, float assist)

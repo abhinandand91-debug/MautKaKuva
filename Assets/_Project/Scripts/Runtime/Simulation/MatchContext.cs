@@ -20,6 +20,7 @@ namespace MautKaKuva.Simulation
         public List<PadState> Pads { get; } = new List<PadState>();
 
         public FootballState Football { get; set; }
+        public TeamBattleState TeamBattle { get; set; }
         public MatchResult Result { get; set; } = MatchResult.Running;
         public int PlayerCarId { get; set; } = -1;
         public int PlayerLives { get; set; }
@@ -60,6 +61,11 @@ namespace MautKaKuva.Simulation
             if (first != second)
             {
                 return true;
+            }
+
+            if (TeamBattle != null)
+            {
+                return false;
             }
 
             if (first == CarTeam.Player)

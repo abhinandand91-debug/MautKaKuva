@@ -21,6 +21,7 @@ namespace MautKaKuva.Presentation
         [SerializeField] private GameObject freezeRoot;
         [SerializeField] private Image freezeFill;
         [SerializeField] private LockMarker lockMarker;
+        [SerializeField] private Transform captureRing;
         [SerializeField] private SpriteRenderer stickerRenderer;
         [SerializeField] private Sprite[] stickerSprites;
         [SerializeField] private GameObject healthRoot;
@@ -65,8 +66,36 @@ namespace MautKaKuva.Presentation
         public CarState State => state;
 
         private const float StickerWorldSize = 1.05f;
+        private const float RingSpriteWorldSize = 2.56f;
+        private float captureRadius;
 
         public bool ShowHealthBar { get; set; } = true;
+
+        public void SetCaptureRadius(float radius)
+        {
+            captureRadius = radius;
+
+            if (captureRing != null)
+            {
+                float size = radius * 2f / RingSpriteWorldSize;
+                captureRing.localScale = new Vector3(size, size, 1f);
+            }
+        }
+
+        private void UpdateCaptureRing()
+        {
+            if (captureRing == null)
+            {
+                return;
+            }
+
+            bool show = captureRadius > 0f && state.IsAlive && state.Phase == CarPhase.Frozen && !state.IsTowed;
+
+            if (captureRing.gameObject.activeSelf != show)
+            {
+                captureRing.gameObject.SetActive(show);
+            }
+        }
 
         public void SetSticker(int index)
         {
@@ -103,6 +132,7 @@ namespace MautKaKuva.Presentation
             shownHealthKey = -1;
             SetLocked(false);
             SetSticker(0);
+            UpdateCaptureRing();
             bladeVisual.SetActive(HasWeapon(car, WeaponKind.Melee));
             gunVisual.SetActive(HasWeapon(car, WeaponKind.Projectile));
             Render(1f);
@@ -117,6 +147,7 @@ namespace MautKaKuva.Presentation
             UpdateDust();
             UpdateFreezeTimer();
             UpdateHealthBar();
+            UpdateCaptureRing();
             UpdateSkids();
             transform.SetPositionAndRotation(MathUtil.ToWorld(position), Quaternion.Euler(pitch, heading, roll));
             boostVisual.SetActive(state.IsBoosting());

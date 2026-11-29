@@ -31,11 +31,37 @@ namespace MautKaKuva.Data
         [SerializeField] private float impactFovPunch = 5f;
         [SerializeField] private float punchSharpness = 9f;
 
+        [Header("Follow")]
+        [SerializeField] private float followPositionSharpness = 20f;
+        [SerializeField] private float followYawSharpness = 7f;
+        [SerializeField] private float bankDegrees = 2.2f;
+        [SerializeField] private float teleportDistance = 8f;
+
+        [Header("Collision")]
+        [SerializeField] private float minCollisionImpulse = 2.5f;
+        [SerializeField] private float collisionTraumaScale = 0.06f;
+        [SerializeField, Range(0f, 1f)] private float maxCollisionTrauma = 0.35f;
+        [SerializeField] private float collisionCooldownSeconds = 0.25f;
+        [SerializeField] private float minHitDamage = 2f;
+        [SerializeField] private float hitCooldownSeconds = 0.09f;
+        [SerializeField, Range(0.3f, 1f)] private float maxTrauma = 0.8f;
+
         [Header("Hit stop")]
         [SerializeField] private float killHitStopSeconds = 0.07f;
         [SerializeField] private float deathHitStopSeconds = 0.14f;
         [SerializeField, Range(0f, 1f)] private float hitStopTimeScale = 0.05f;
 
+        public float FollowPositionSharpness => followPositionSharpness;
+        public float FollowYawSharpness => followYawSharpness;
+        public float BankDegrees => bankDegrees;
+        public float TeleportDistance => teleportDistance;
+        public float MinCollisionImpulse => minCollisionImpulse;
+        public float CollisionTraumaScale => collisionTraumaScale;
+        public float MaxCollisionTrauma => maxCollisionTrauma;
+        public float CollisionCooldownSeconds => collisionCooldownSeconds;
+        public float MinHitDamage => minHitDamage;
+        public float HitCooldownSeconds => hitCooldownSeconds;
+        public float MaxTrauma => maxTrauma;
         public float SpeedForMaxEffect => speedForMaxEffect;
         public float SpeedSharpness => speedSharpness;
         public float FovKick => fovKick;

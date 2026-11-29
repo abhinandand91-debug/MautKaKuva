@@ -14,10 +14,16 @@ namespace MautKaKuva.Presentation
         [SerializeField] private Color urgentColor = new Color(1f, 0.2f, 0.15f);
         [SerializeField] private float width = 0.22f;
 
+        private float stressMax;
         private CarState tower;
         private CarState towed;
 
         public LineRenderer Line => line;
+
+        public void SetStressMax(float max)
+        {
+            stressMax = max;
+        }
 
         public void Bind(CarState towerCar, CarState towedCar)
         {
@@ -77,7 +83,8 @@ namespace MautKaKuva.Presentation
         {
             float left = MathUtil.Fraction(towed.FreezeTimer.Remaining, towed.FreezeLength);
             float used = 1f - left;
-            return used * used;
+            float stress = stressMax > 0f ? Mathf.Clamp01(tower.TetherStress / stressMax) : 0f;
+            return Mathf.Max(used * used, stress);
         }
 
         private void SetColor(Color color)

@@ -16,11 +16,11 @@ namespace MautKaKuva.EditorTools
         private const float WorldScale = 0.0062f;
         private const float Height = 2.9f;
 
-        public static FreezeTimerParts Add(Transform car)
+        public static FreezeTimerParts Add(Transform car, float height = Height)
         {
             GameObject root = new GameObject("FreezeTimer", typeof(RectTransform), typeof(Canvas));
             root.transform.SetParent(car, false);
-            root.transform.localPosition = new Vector3(0f, Height, 0f);
+            root.transform.localPosition = new Vector3(0f, height, 0f);
             root.transform.localScale = Vector3.one * WorldScale;
             ConfigureCanvas(root);
             Sprite circle = UiSpriteFactory.Circle();

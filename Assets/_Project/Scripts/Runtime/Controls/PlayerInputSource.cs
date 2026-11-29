@@ -39,11 +39,19 @@ namespace MautKaKuva.Controls
 
             if (preferences.Mode == SteeringMode.Direction)
             {
-                return SteeringAssist.Direction(stick, car.Heading, cameraYaw.Yaw, lateral, assist);
+                Vector2 pointed = SteeringAssist.Direction(stick, car.Heading, cameraYaw.Yaw, lateral, assist);
+                return WithSpinCatch(car, pointed, assist);
             }
 
+            stick.x *= car.Tuning.StickSensitivity;
             float speed01 = Mathf.Clamp01(Mathf.Abs(car.Speed) / car.Tuning.MaxSpeed);
-            return SteeringAssist.Tank(stick, lateral, speed01, assist);
+            return WithSpinCatch(car, SteeringAssist.Tank(stick, lateral, speed01, assist), assist);
+        }
+
+        private static Vector2 WithSpinCatch(CarState car, Vector2 drive, float assist)
+        {
+            float catchSteer = SteeringAssist.SpinCatch(car.YawRate, drive.x, assist);
+            return new Vector2(Mathf.Clamp(drive.x + catchSteer, -1f, 1f), drive.y);
         }
 
         private float AssistedSteer(CarState car, MatchContext context, float steer)

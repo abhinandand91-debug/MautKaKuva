@@ -26,6 +26,7 @@ namespace MautKaKuva.Flow
         public Loadout Loadout { get; }
 
         public float MatchSeconds { get; set; }
+        public MautKaKuva.Vehicles.IVehicleInventory Inventory { get; set; }
         public LockButtonView LockButton { get; set; }
         public MinimapView Minimap { get; set; }
 

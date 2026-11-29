@@ -16,6 +16,7 @@ namespace MautKaKuva.UI
         [SerializeField] private Text killsText;
         [SerializeField] private Text timeText;
         [SerializeField] private Text livesText;
+        [SerializeField] private Text coinsText;
         [SerializeField] private Image[] stars;
         [SerializeField] private Color litColor = new Color(1f, 0.82f, 0.2f);
         [SerializeField] private Color dimColor = new Color(0.25f, 0.25f, 0.28f);
@@ -28,12 +29,13 @@ namespace MautKaKuva.UI
             continueButton.onClick.AddListener(OnContinue);
         }
 
-        public void Show(ResultStats stats)
+        public void Show(ResultStats stats, int coins)
         {
             titleText.text = stats.Won ? "LEVEL COMPLETE" : "YOU LOST";
             killsText.text = "KILLS   " + stats.Kills;
             timeText.text = "TIME   " + FormatTime(stats.Seconds);
             livesText.text = "LIVES   " + stats.LivesLeft + " / " + stats.MaxLives;
+            coinsText.text = "COINS   +" + coins;
             root.SetActive(true);
             StopAllCoroutines();
             StartCoroutine(PopStars(stats.Stars));

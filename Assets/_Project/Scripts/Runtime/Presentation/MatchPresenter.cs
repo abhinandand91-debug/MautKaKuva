@@ -28,6 +28,8 @@ namespace MautKaKuva.Presentation
         private readonly Dictionary<int, PadView> padViews = new Dictionary<int, PadView>();
         private readonly Dictionary<int, TowLineView> towViews = new Dictionary<int, TowLineView>();
         private TowGuide towGuide;
+        private readonly Dictionary<CarView, ViewPool<CarView>> prefabPools = new Dictionary<CarView, ViewPool<CarView>>();
+        private readonly Dictionary<int, ViewPool<CarView>> viewOwners = new Dictionary<int, ViewPool<CarView>>();
         private ViewPool<CarView> carPool;
         private ViewPool<ProjectileView> projectilePool;
         private ViewPool<BombView> bombPool;
@@ -36,13 +38,21 @@ namespace MautKaKuva.Presentation
 
         public CarView PlayerView { get; private set; }
 
+        public CarView ViewOf(int carId)
+        {
+            return carViews.TryGetValue(carId, out CarView view) ? view : null;
+        }
+
         public MautKaKuva.Controls.TargetLock TargetLock { get; set; }
 
         public MautKaKuva.Persistence.ICarLookStore LookStore { get; set; }
 
+        public MautKaKuva.Data.VehicleCatalog VehicleCatalog { get; set; }
+
         private void Awake()
         {
             carPool = new ViewPool<CarView>(carPrefab, viewRoot, 8);
+            prefabPools[carPrefab] = carPool;
             projectilePool = new ViewPool<ProjectileView>(projectilePrefab, viewRoot, 32);
             bombPool = new ViewPool<BombView>(bombPrefab, viewRoot, 4);
             numberPool = new ViewPool<DamageNumberView>(damageNumberPrefab, viewRoot, 12);
@@ -146,6 +156,20 @@ namespace MautKaKuva.Presentation
             padViews[pad.Id] = view;
         }
 
+        private ViewPool<CarView> PoolFor(CarState car)
+        {
+            MautKaKuva.Data.VehicleData data = VehicleCatalog != null && !string.IsNullOrEmpty(car.VehicleId) ? VehicleCatalog.Find(car.VehicleId) : null;
+            CarView prefab = data != null && data.ViewPrefab != null ? data.ViewPrefab : carPrefab;
+
+            if (!prefabPools.TryGetValue(prefab, out ViewPool<CarView> pool))
+            {
+                pool = new ViewPool<CarView>(prefab, viewRoot, 2);
+                prefabPools[prefab] = pool;
+            }
+
+            return pool;
+        }
+
         private void CreateCarView(CarState car)
         {
             if (carViews.ContainsKey(car.Id))
@@ -153,11 +177,15 @@ namespace MautKaKuva.Presentation
                 return;
             }
 
-            CarView view = carPool.Get();
+            ViewPool<CarView> pool = PoolFor(car);
+            CarView view = pool.Get();
+            viewOwners[car.Id] = pool;
             view.ShowHealthBar = context.Football == null;
             bool isPlayer = car.Id == context.PlayerCarId;
             MautKaKuva.Persistence.CarLook look = LookStore != null ? LookStore.Load() : new MautKaKuva.Persistence.CarLook(0, 0);
-            Color color = isPlayer && context.Football == null ? look.Color : ColorFor(car);
+            bool useLook = context.Football == null && context.TeamBattle == null;
+            Color color = isPlayer && useLook ? look.Color : ColorFor(car);
+            view.SetCaptureRadius(context.TeamBattle != null ? context.TeamBattle.Data.CaptureRadius : 0f);
             view.Bind(car, color);
             carViews[car.Id] = view;
 
@@ -191,7 +219,14 @@ namespace MautKaKuva.Presentation
             }
 
             carViews.Remove(car.Id);
-            carPool.Release(view);
+            ReleaseCarView(car.Id, view);
+        }
+
+        private void ReleaseCarView(int carId, CarView view)
+        {
+            ViewPool<CarView> pool = viewOwners.TryGetValue(carId, out ViewPool<CarView> owner) ? owner : carPool;
+            viewOwners.Remove(carId);
+            pool.Release(view);
         }
 
         private void CreateProjectileView(ProjectileState projectile)
@@ -272,6 +307,12 @@ namespace MautKaKuva.Presentation
         {
             TowLineView view = Instantiate(towLinePrefab, viewRoot);
             view.Bind(tower, towed);
+
+            if (context.TeamBattle != null)
+            {
+                view.SetStressMax(context.TeamBattle.Data.TetherMaxStress);
+            }
+
             towViews[towed.Id] = view;
         }
 
@@ -295,9 +336,9 @@ namespace MautKaKuva.Presentation
 
             towViews.Clear();
 
-            foreach (CarView view in carViews.Values)
+            foreach (KeyValuePair<int, CarView> pair in carViews)
             {
-                carPool.Release(view);
+                ReleaseCarView(pair.Key, pair.Value);
             }
 
             foreach (ProjectileView view in projectileViews.Values)

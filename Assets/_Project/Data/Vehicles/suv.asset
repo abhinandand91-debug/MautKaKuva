@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8456b60eac434b09bb60e083af28b01, type: 3}
+  m_Name: suv
+  m_EditorClassIdentifier: MautKaKuva.Runtime::MautKaKuva.Data.VehicleData
+  vehicleId: suv
+  displayName: HEAVY SUV
+  kind: 4
+  description: Armored and steady. Strong at towing and shrugs off hits.
+  tuning: {fileID: 11400000, guid: f0721971db7bc46469ce0b64d3091cce, type: 2}
+  maxHealth: 140
+  price: 1500
+  upgradeCostScale: 120
+  accent: {r: 0.25, g: 0.8, b: 0.35, a: 1}
+  viewPrefab: {fileID: 3345733183563237916, guid: 9c02bb6ddf5ef4b239b94f9d848ea1b1, type: 3}
+  previewPrefab: {fileID: 475043051593962747, guid: cac93a261c0fe4343b7a757f5df1bea3, type: 3}

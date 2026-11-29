@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9fe4f50eddf5141369f64a25afcbea6c, type: 3}
+  m_Name: TeamBattle
+  m_EditorClassIdentifier: MautKaKuva.Runtime::MautKaKuva.Data.TeamBattleData
+  squadSize: 4
+  prepSeconds: 10
+  countdownSeconds: 3
+  matchSeconds: 420
+  overtimeSeconds: 60
+  arenaRadius: 80
+  maxHealth: 100
+  freezeThresholdFraction: 0.2
+  freezeSeconds: 15
+  recoveryHealth: 30
+  recoveryProtectionSeconds: 2
+  captureRadius: 6.5
+  tetherLength: 3.4
+  towSpeedFactor: 0.7
+  towAccelFactor: 0.65
+  attachCooldown: 1.5
+  tetherMaxStress: 100
+  stressPerDamage: 3
+  stressDecayPerSecond: 10
+  ramStressPerImpulse: 6
+  zoneCount: 2
+  zoneRadius: 5
+  zoneKillSeconds: 1
+  zoneRingFraction: 0.55
+  freezeScore: 100
+  destroyScore: 300
+  breakTetherScore: 100
+  saveTeammateScore: 150
+  survivorScore: 50
+  winScore: 250
+  weapon: {fileID: 11400000, guid: d904998dbde484b249380766651e996d, type: 2}

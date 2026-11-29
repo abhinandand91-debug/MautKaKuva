@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8456b60eac434b09bb60e083af28b01, type: 3}
+  m_Name: supercar
+  m_EditorClassIdentifier: MautKaKuva.Runtime::MautKaKuva.Data.VehicleData
+  vehicleId: supercar
+  displayName: SUPER CAR
+  kind: 1
+  description: Very fast and grippy, but fragile and twitchy when it slides.
+  tuning: {fileID: 11400000, guid: 774ee15c9c6224335b10d3ea86379b6b, type: 2}
+  maxHealth: 80
+  price: 3500
+  upgradeCostScale: 160
+  accent: {r: 0.9, g: 0.2, b: 0.25, a: 1}
+  viewPrefab: {fileID: 5934220356660771138, guid: 44d2b6437c93848b4af69baf655be35e, type: 3}
+  previewPrefab: {fileID: 3121340135911465818, guid: a15fdd1c373cc47f0a249bb2dbd0b0d6, type: 3}

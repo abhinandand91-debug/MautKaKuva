@@ -17,11 +17,11 @@ namespace MautKaKuva.EditorTools
         private const float CarHeight = 2.5f;
         private const float FreezeMark = 0.2f;
 
-        public static HealthBarParts Add(Transform car)
+        public static HealthBarParts Add(Transform car, float height = CarHeight)
         {
             GameObject root = new GameObject("HealthBar", typeof(RectTransform), typeof(Canvas));
             root.transform.SetParent(car, false);
-            root.transform.localPosition = new Vector3(0f, CarHeight, 0f);
+            root.transform.localPosition = new Vector3(0f, height, 0f);
             root.transform.localScale = Vector3.one * WorldScale;
             ConfigureCanvas(root);
             Sprite solid = UiSpriteFactory.Load(ProjectPaths.SolidSprite);

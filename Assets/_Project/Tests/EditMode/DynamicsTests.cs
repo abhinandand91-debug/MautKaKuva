@@ -79,18 +79,22 @@ namespace MautKaKuva.Tests
         }
 
         [Test]
-        public void LowGripSlidesMoreThanHighGrip()
+        public void LowGripKeepsSlidingLongerThanHighGrip()
         {
             CarState grippy = Driver(Vector2.zero, 1f, 0f);
             CarState slippy = Driver(Vector2.zero, 1f, 0f);
-            SetGrip(slippy, 2f);
+            SetGrip(slippy, 3f);
             Run(grippy, 2f);
             Run(slippy, 2f);
             grippy.Input.Steer = 1f;
             slippy.Input.Steer = 1f;
+            Run(grippy, 0.5f);
+            Run(slippy, 0.5f);
+            grippy.Input.Steer = 0f;
+            slippy.Input.Steer = 0f;
 
-            Run(grippy, 0.2f);
-            Run(slippy, 0.2f);
+            Run(grippy, 0.4f);
+            Run(slippy, 0.4f);
 
             Assert.Greater(Mathf.Abs(CarDynamics.LateralSpeed(slippy)), Mathf.Abs(CarDynamics.LateralSpeed(grippy)));
         }

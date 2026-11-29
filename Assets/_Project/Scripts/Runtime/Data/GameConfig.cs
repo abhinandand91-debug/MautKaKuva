@@ -57,6 +57,13 @@ namespace MautKaKuva.Data
         public float TowCooldown => towCooldown;
         public int LoadoutSlots => loadoutSlots;
         public float ArenaRadius => arenaRadius;
+
+        public GameConfig CloneWithArena(float radius)
+        {
+            GameConfig copy = Instantiate(this);
+            copy.arenaRadius = radius;
+            return copy;
+        }
         public float CarRadius => carRadius;
         public float PadRadius => padRadius;
         public float PadRingFraction => padRingFraction;

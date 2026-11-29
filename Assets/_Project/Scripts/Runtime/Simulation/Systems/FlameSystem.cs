@@ -67,7 +67,7 @@ namespace MautKaKuva.Simulation
             Vector2 toOther = other.Position - car.Position;
             float distance = toOther.magnitude;
 
-            if (distance > range + context.Config.CarRadius || distance < 0.0001f)
+            if (distance > range + other.Radius + other.HalfSegment || distance < 0.0001f)
             {
                 return false;
             }

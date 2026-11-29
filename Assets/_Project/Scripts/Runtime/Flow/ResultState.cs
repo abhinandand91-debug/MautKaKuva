@@ -22,7 +22,9 @@ namespace MautKaKuva.Flow
             won = session.Match.Context.Result == MatchResult.Won;
             MatchContext context = session.Match.Context;
             ResultStats stats = new ResultStats(won, context.Score.Kills, session.MatchSeconds, context.PlayerLives, context.Config.LivesPerLevel);
-            session.ResultPanel.Show(stats);
+            int coins = MautKaKuva.Vehicles.CoinRewards.Campaign(stats);
+            session.Inventory.AddCoins(coins);
+            session.ResultPanel.Show(stats, coins);
             session.ResultPanel.ContinueClicked += OnContinue;
         }
 

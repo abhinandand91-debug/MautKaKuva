@@ -30,6 +30,17 @@ MonoBehaviour:
   towAttachTrauma: 0.3
   impactFovPunch: 5
   punchSharpness: 9
+  followPositionSharpness: 20
+  followYawSharpness: 7
+  bankDegrees: 2.2
+  teleportDistance: 8
+  minCollisionImpulse: 2.5
+  collisionTraumaScale: 0.06
+  maxCollisionTrauma: 0.35
+  collisionCooldownSeconds: 0.25
+  minHitDamage: 2
+  hitCooldownSeconds: 0.09
+  maxTrauma: 0.8
   killHitStopSeconds: 0.07
   deathHitStopSeconds: 0.14
   hitStopTimeScale: 0.05

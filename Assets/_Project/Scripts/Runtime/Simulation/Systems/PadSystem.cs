@@ -31,7 +31,7 @@ namespace MautKaKuva.Simulation
             {
                 CarState car = context.Cars[i];
 
-                if (IsCatchable(car, pad))
+                if (IsCatchable(context, car, pad))
                 {
                     StartKill(context, pad, car);
                     return;
@@ -39,9 +39,14 @@ namespace MautKaKuva.Simulation
             }
         }
 
-        private bool IsCatchable(CarState car, PadState pad)
+        private bool IsCatchable(MatchContext context, CarState car, PadState pad)
         {
-            return car.IsAlive && car.Phase == CarPhase.Frozen && pad.Contains(car.Position);
+            if (!car.IsAlive || car.Phase != CarPhase.Frozen || !pad.Contains(car.Position))
+            {
+                return false;
+            }
+
+            return context.TeamBattle == null || car.IsTowed;
         }
 
         private void StartKill(MatchContext context, PadState pad, CarState car)
@@ -55,6 +60,11 @@ namespace MautKaKuva.Simulation
 
         private float KillDelay(MatchContext context, PadState pad)
         {
+            if (context.TeamBattle != null)
+            {
+                return context.TeamBattle.Data.ZoneKillSeconds;
+            }
+
             if (pad.Hazard != null)
             {
                 return pad.Hazard.KillDelay;

@@ -48,7 +48,7 @@ namespace MautKaKuva.UI
         private void Refresh()
         {
             steeringLabel.text = "STEERING: " + (preferences.Mode == SteeringMode.Tank ? "TANK" : "DIRECTION");
-            assistLabel.text = "STEER ASSIST: " + AssistName(preferences.AssistLevel);
+            assistLabel.text = "HANDLING: " + AssistName(preferences.AssistLevel);
             aimLabel.text = "AIM ASSIST: " + OnOff(preferences.AimAssist);
             leftHandedLabel.text = "LEFT HANDED: " + OnOff(preferences.LeftHanded);
             hapticsLabel.text = "VIBRATION: " + OnOff(preferences.HapticsEnabled);
@@ -64,11 +64,11 @@ namespace MautKaKuva.UI
             switch (level)
             {
                 case 0:
-                    return "OFF";
+                    return "SIMULATION";
                 case 1:
-                    return "LOW";
+                    return "BALANCED";
                 default:
-                    return "HIGH";
+                    return "ARCADE";
             }
         }
     }

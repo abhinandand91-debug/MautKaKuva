@@ -9,6 +9,12 @@ namespace MautKaKuva.Simulation
             victim.IsAlive = false;
             int killerId = victim.LastPusherId;
 
+            if (context.TeamBattle != null)
+            {
+                context.Events.RaiseCarDestroyed(victim, killerId);
+                return;
+            }
+
             if (killerId == context.PlayerCarId)
             {
                 RewardPlayer(context);

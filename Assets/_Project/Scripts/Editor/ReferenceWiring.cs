@@ -54,6 +54,25 @@ namespace MautKaKuva.EditorTools
             EditorUtility.SetDirty(bootstrap);
         }
 
+        public static void WireTeamBattleBootstrap(TeamBattleBootstrap bootstrap)
+        {
+            SerializedObject so = SerializedUtil.Open(bootstrap);
+            SerializedUtil.SetReference(so, "database", AssetDatabase.LoadAssetAtPath<GameDatabase>(ProjectPaths.Database));
+            SerializedUtil.SetReference(so, "presenter", Find<MatchPresenter>());
+            SerializedUtil.SetReference(so, "cameraRig", Find<CameraRig>());
+            SerializedUtil.SetReference(so, "controls", Find<ControlsHub>());
+            SerializedUtil.SetReference(so, "haptics", Find<HapticsPlayer>());
+            SerializedUtil.SetReference(so, "hud", Find<TeamBattleHudView>());
+            SerializedUtil.SetReference(so, "resultPanel", Find<TeamBattleResultPanelView>());
+            SerializedUtil.SetReference(so, "settingsPanel", Find<SettingsPanelView>());
+            SerializedUtil.SetReference(so, "layoutMirror", Find<HudLayoutMirror>());
+            SerializedUtil.SetReference(so, "cameraButton", FindCameraButton());
+            SerializedUtil.SetReference(so, "lockButton", Find<LockButtonView>());
+            SerializedUtil.SetReference(so, "minimap", Find<MinimapView>());
+            SerializedUtil.Apply(so);
+            EditorUtility.SetDirty(bootstrap);
+        }
+
         public static void WireFootballCameraRig(CameraRig rig, CameraProfileData[] profiles)
         {
             SerializedObject so = SerializedUtil.Open(rig);

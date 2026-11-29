@@ -83,7 +83,7 @@ namespace MautKaKuva.EditorTools
 
         public static void CreateEventSystem()
         {
-            new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+            new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule), typeof(MautKaKuva.UI.ClearUiSelection));
         }
 
         private static CameraRig CreateCameraRig(Camera camera)

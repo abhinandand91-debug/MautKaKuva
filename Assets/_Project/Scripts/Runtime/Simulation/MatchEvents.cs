@@ -18,6 +18,10 @@ namespace MautKaKuva.Simulation
         public event Action<PadState, CarState> PadKillStarted;
         public event Action<CarState, CarState> TowStarted;
         public event Action<CarState, CarState> TowEnded;
+        public event Action<CarState, CarState, int> TetherBroken;
+        public event Action<CarState> CarRecovered;
+        public event Action<CarState, CarState, float> CarsCollided;
+        public event Action<TeamBattlePhase> TeamBattlePhaseChanged;
         public event Action<CarTeam, int> GoalScored;
         public event Action KickoffStarted;
         public event Action KickoffCountdownStarted;
@@ -28,6 +32,26 @@ namespace MautKaKuva.Simulation
         public void RaiseCarSpawned(CarState car)
         {
             CarSpawned?.Invoke(car);
+        }
+
+        public void RaiseTetherBroken(CarState tower, CarState towed, int breakerId)
+        {
+            TetherBroken?.Invoke(tower, towed, breakerId);
+        }
+
+        public void RaiseTeamBattlePhaseChanged(TeamBattlePhase phase)
+        {
+            TeamBattlePhaseChanged?.Invoke(phase);
+        }
+
+        public void RaiseCarsCollided(CarState first, CarState second, float impulse)
+        {
+            CarsCollided?.Invoke(first, second, impulse);
+        }
+
+        public void RaiseCarRecovered(CarState car)
+        {
+            CarRecovered?.Invoke(car);
         }
 
         public void RaiseCarFrozen(CarState car)

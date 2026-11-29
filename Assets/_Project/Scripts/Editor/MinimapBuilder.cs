@@ -9,10 +9,10 @@ namespace MautKaKuva.EditorTools
         private const float Size = 230f;
         private const float DotSize = 14f;
 
-        public static MinimapView Build(Transform parent, Vector2 position)
+        public static MinimapView Build(Transform parent, Vector2 position, UiAnchor anchor = UiAnchor.TopLeft)
         {
             RectTransform panel = UiFactory.CreateRect("Minimap", parent);
-            UiFactory.Place(panel, UiAnchor.TopLeft, position, new Vector2(Size, Size));
+            UiFactory.Place(panel, anchor, position, new Vector2(Size, Size));
             UiFactory.AddSpriteImage(panel, UiSpriteFactory.Circle(), new Color(0.04f, 0.05f, 0.07f, 0.55f), false);
             RectTransform rim = UiFactory.CreateRect("Rim", panel);
             UiFactory.Stretch(rim);

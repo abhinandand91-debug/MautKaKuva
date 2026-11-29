@@ -1,6 +1,7 @@
 using MautKaKuva.Ai;
 using MautKaKuva.Data;
 using MautKaKuva.Simulation;
+using MautKaKuva.Vehicles;
 using UnityEngine;
 
 namespace MautKaKuva.Flow
@@ -17,12 +18,12 @@ namespace MautKaKuva.Flow
             this.database = database;
         }
 
-        public MatchSimulation Build(LevelData level, Loadout loadout, ICarInputSource playerInput, int seed)
+        public MatchSimulation Build(LevelData level, Loadout loadout, ICarInputSource playerInput, int seed, ResolvedVehicle vehicle = null)
         {
             MatchContext context = new MatchContext(database.Config, level);
             InputSystem inputSystem = new InputSystem();
             AddPads(context);
-            AddPlayer(context, inputSystem, loadout, playerInput);
+            AddPlayer(context, inputSystem, loadout, playerInput, vehicle);
             AddEnemies(context, inputSystem, seed, new AiCoordinator(MaxAttackers));
             return new MatchSimulation(context, CreateSystems(inputSystem));
         }
@@ -71,11 +72,20 @@ namespace MautKaKuva.Flow
             return level.Hazards[padIndex % level.Hazards.Length];
         }
 
-        private void AddPlayer(MatchContext context, InputSystem inputSystem, Loadout loadout, ICarInputSource playerInput)
+        private void AddPlayer(MatchContext context, InputSystem inputSystem, Loadout loadout, ICarInputSource playerInput, ResolvedVehicle vehicle)
         {
-            float maxHealth = context.Config.PlayerMaxHealth;
+            float healthScale = vehicle != null ? vehicle.MaxHealth / 100f : 1f;
+            float maxHealth = context.Config.PlayerMaxHealth * healthScale;
             float startHealth = maxHealth - loadout.TotalCost();
-            CarState player = new CarState(context.NextId(), CarTeam.Player, database.PlayerTuning, maxHealth, startHealth);
+            CarTuningData tuning = vehicle != null ? vehicle.Tuning : database.PlayerTuning;
+            CarState player = new CarState(context.NextId(), CarTeam.Player, tuning, maxHealth, startHealth);
+
+            if (vehicle != null)
+            {
+                player.VehicleId = vehicle.Data.VehicleId;
+                player.DamageScale = vehicle.DamageScale;
+            }
+
             player.Position = ArenaLayout.PlayerPosition(context.Config.ArenaRadius);
             player.PreviousPosition = player.Position;
             EquipAll(player, loadout.Items);

@@ -6,5 +6,6 @@ namespace MautKaKuva.Flow
         public const string Menu = "Menu";
         public const string Gameplay = "Gameplay";
         public const string Football = "Football";
+        public const string TeamBattle = "TeamBattle";
     }
 }

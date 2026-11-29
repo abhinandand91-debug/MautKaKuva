@@ -6,6 +6,7 @@ using UnityEngine.UI;
 
 namespace MautKaKuva.Presentation
 {
+    [DefaultExecutionOrder(200)]
     public sealed class CameraRig : MonoBehaviour, ICameraYaw
     {
         [SerializeField] private Camera controlledCamera;
@@ -19,12 +20,12 @@ namespace MautKaKuva.Presentation
 
         private readonly CameraShake shake = new CameraShake();
         private readonly HitStop hitStop = new HitStop();
+        private readonly CameraTracker tracker = new CameraTracker();
 
         private Transform target;
         private Transform focus;
         private int profileIndex;
         private Vector3 smoothedPosition;
-        private Vector3 lastTargetPosition;
         private Vector3 velocity;
         private Vector3 lookAhead;
         private float speed01;
@@ -82,7 +83,7 @@ namespace MautKaKuva.Presentation
 
         public void Impact(float trauma, float fovPunchAmount)
         {
-            shake.Add(trauma);
+            shake.Add(Mathf.Min(trauma, Mathf.Max(0f, feel.MaxTrauma - shake.Trauma)));
             fovPunch = Mathf.Max(fovPunch, fovPunchAmount);
         }
 
@@ -107,7 +108,8 @@ namespace MautKaKuva.Presentation
             }
 
             float dt = Time.unscaledDeltaTime;
-            UpdateVelocity();
+            tracker.Step(target.position, target.eulerAngles.y, dt, feel.FollowPositionSharpness, feel.FollowYawSharpness, feel.TeleportDistance);
+            velocity = tracker.Velocity;
             UpdateSpeedFeel(dt);
             smoothedPosition = Vector3.Lerp(smoothedPosition, DesiredPosition(), Blend(Profile.FollowSharpness, Time.deltaTime));
             shake.Step(dt, feel.TraumaDecayPerSecond);
@@ -119,17 +121,6 @@ namespace MautKaKuva.Presentation
         {
             hitStop.Step(Time.unscaledDeltaTime);
             Time.timeScale = hitStop.TimeScale;
-        }
-
-        private void UpdateVelocity()
-        {
-            if (Time.timeScale < 0.5f || Time.deltaTime <= 0f)
-            {
-                return;
-            }
-
-            velocity = (target.position - lastTargetPosition) / Time.deltaTime;
-            lastTargetPosition = target.position;
         }
 
         private void UpdateSpeedFeel(float dt)
@@ -148,7 +139,7 @@ namespace MautKaKuva.Presentation
                 return;
             }
 
-            lastTargetPosition = target.position;
+            tracker.Snap(target.position, target.eulerAngles.y);
             velocity = Vector3.zero;
             lookAhead = Vector3.zero;
             speed01 = 0f;
@@ -161,10 +152,20 @@ namespace MautKaKuva.Presentation
             Transform cam = controlledCamera.transform;
             Quaternion look = Profile.FirstPerson ? FirstPersonRotation(cam) : LookRotation(smoothedPosition);
             Vector2 offset = shake.Offset(Time.unscaledTime, feel.ShakeFrequency, feel.ShakeOffset);
-            float roll = shake.Roll(Time.unscaledTime, feel.ShakeFrequency, feel.ShakeRollDegrees);
+            float roll = shake.Roll(Time.unscaledTime, feel.ShakeFrequency, feel.ShakeRollDegrees) + BankRoll();
             cam.rotation = look * Quaternion.Euler(0f, 0f, roll);
             cam.position = smoothedPosition + cam.right * offset.x + cam.up * offset.y;
             controlledCamera.fieldOfView = Profile.FieldOfView + feel.FovKick * speed01 + fovPunch;
+        }
+
+        private float BankRoll()
+        {
+            if (!Profile.RotatesWithCar || Profile.FirstPerson)
+            {
+                return 0f;
+            }
+
+            return Mathf.Clamp(-tracker.YawRate * 0.025f, -1f, 1f) * feel.BankDegrees;
         }
 
         private Quaternion FirstPersonRotation(Transform cam)
@@ -177,7 +178,7 @@ namespace MautKaKuva.Presentation
 
         private Vector3 BallCamDirection()
         {
-            Vector3 toBall = focus.position - target.position;
+            Vector3 toBall = focus.position - tracker.Position;
             toBall.y = 0f;
 
             if (toBall.sqrMagnitude < 0.25f)
@@ -195,7 +196,7 @@ namespace MautKaKuva.Presentation
             if (UsesBallCam)
             {
                 Vector3 back = -BallCamDirection() * Mathf.Abs(offset.z);
-                return target.position + back + Vector3.up * offset.y;
+                return tracker.Position + back + Vector3.up * offset.y;
             }
 
             if (Profile.FirstPerson)
@@ -205,24 +206,24 @@ namespace MautKaKuva.Presentation
 
             if (Profile.RotatesWithCar)
             {
-                return target.position + Quaternion.Euler(0f, target.eulerAngles.y, 0f) * offset;
+                return tracker.Position + Quaternion.Euler(0f, tracker.Yaw, 0f) * offset;
             }
 
-            return target.position + offset;
+            return tracker.Position + offset;
         }
 
         private Quaternion LookRotation(Vector3 from)
         {
-            Vector3 lookPoint = target.position + Vector3.up * Profile.LookHeight + lookAhead;
+            Vector3 lookPoint = tracker.Position + Vector3.up * Profile.LookHeight + lookAhead;
 
             if (UsesBallCam)
             {
-                lookPoint = Vector3.Lerp(target.position, focus.position, 0.6f) + Vector3.up * Profile.LookHeight;
+                lookPoint = Vector3.Lerp(tracker.Position, focus.position, 0.6f) + Vector3.up * Profile.LookHeight;
                 return Quaternion.LookRotation(lookPoint - from, Vector3.up);
             }
 
             Vector3 up = Profile.RotatesWithCar ? Vector3.up : Vector3.forward;
-            Vector3 flat = target.position - from;
+            Vector3 flat = tracker.Position - from;
             flat.y = 0f;
 
             if (!UsesBallCam && flat.sqrMagnitude > 0.01f)

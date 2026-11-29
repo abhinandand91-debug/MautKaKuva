@@ -112,7 +112,7 @@ namespace MautKaKuva.Tests
             yield return new WaitForSeconds(0.8f);
             Shot("f6_hood");
             ResultPanelView result = Object.FindFirstObjectByType<ResultPanelView>(FindObjectsInactive.Include);
-            result.Show(new ResultStats(true, 3, 95f, 3, 3));
+            result.Show(new ResultStats(true, 3, 95f, 3, 3), 220);
             yield return new WaitForSecondsRealtime(1.6f);
             Shot("f7_result");
             Assert.IsNotNull(Object.FindFirstObjectByType<MatchPresenter>().PlayerView);

@@ -42,6 +42,16 @@ namespace MautKaKuva.Simulation
         public float BoostSpeedFactor = 1f;
         public float BoostAccelFactor = 1f;
         public float TowHealthMark;
+        public float TetherStress;
+        public float AppliedSteer;
+        public float YawRate;
+        public float LongitudinalAccel;
+        public float TipLoad;
+        public float DamageScale = 1f;
+        public string VehicleId = string.Empty;
+        public float TowCapacityScale = 1f;
+        public CountdownTimer TipTimer;
+        public int LastAttackerId = -1;
 
         public CarState(int id, CarTeam team, CarTuningData tuning, float maxHealth, float startHealth)
         {
@@ -53,6 +63,9 @@ namespace MautKaKuva.Simulation
             Health = startHealth;
         }
 
+        public float Radius => Tuning.Radius;
+        public float HalfSegment => Tuning.SegmentHalfLength;
+        public bool IsTipped => TipTimer.IsRunning;
         public bool IsTowing => TowingId >= 0;
         public bool IsTowed => TowedById >= 0;
         public bool CanMove => IsAlive && Phase == CarPhase.Normal;
@@ -66,6 +79,7 @@ namespace MautKaKuva.Simulation
         {
             Speed = 0f;
             Velocity = Vector2.zero;
+            YawRate = 0f;
         }
 
         public void SavePrevious()
@@ -102,9 +116,12 @@ namespace MautKaKuva.Simulation
             return BoostActive ? Mathf.Max(Input.Throttle, 1f) : Input.Throttle;
         }
 
+        public float TowAccelScale = 1f;
+
         public float AccelerationFactor()
         {
-            return BoostActive ? BoostAccelFactor : 1f;
+            float boost = BoostActive ? BoostAccelFactor : 1f;
+            return boost * TowAccelScale;
         }
 
         public float SpeedMultiplier()

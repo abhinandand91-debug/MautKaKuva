@@ -31,14 +31,18 @@ namespace MautKaKuva.EditorTools
         public MinimapView Minimap { get; private set; }
         public RectTransform DynamicRoot { get; private set; }
         public RectTransform StaticRoot { get; private set; }
+        public Image HealthFill { get; private set; }
+        public Text HealthText { get; private set; }
         public Text[] SlotTexts { get; private set; }
         public Text[] SlotLabels { get; private set; }
         public Image[] Cooldowns { get; private set; }
 
         private readonly bool combat;
+        private readonly bool teamBattle;
 
-        public HudBuilder(Transform staticParent, Transform dynamicParent, bool combat = true)
+        public HudBuilder(Transform staticParent, Transform dynamicParent, bool combat = true, bool teamBattle = false)
         {
+            this.teamBattle = teamBattle;
             this.staticParent = staticParent;
             this.dynamicParent = dynamicParent;
             this.combat = combat;
@@ -58,7 +62,7 @@ namespace MautKaKuva.EditorTools
             UiFactory.Stretch(root);
 
             DynamicRoot = root;
-            Minimap = MinimapBuilder.Build(root, combat ? new Vector2(30f, -140f) : new Vector2(30f, -30f));
+            Minimap = teamBattle ? MinimapBuilder.Build(root, new Vector2(-30f, -190f), UiAnchor.TopRight) : MinimapBuilder.Build(root, combat ? new Vector2(30f, -140f) : new Vector2(30f, -30f));
             Image fill = combat ? CreateHealthFill(root) : null;
             Image[] cooldowns = BuildCooldowns(root);
             Cooldowns = cooldowns;
@@ -67,6 +71,8 @@ namespace MautKaKuva.EditorTools
             Text lives = combat ? CreateLabel(root, "LivesText", "LIVES 3", 34, UiAnchor.TopRight, new Vector2(-48f, -31f), new Vector2(220f, 50f), TextAnchor.MiddleRight) : null;
             Text slot0 = CreateLabel(root, "Slot0Text", string.Empty, 24, UiAnchor.BottomRight, Slot0Position + new Vector2(0f, 95f), new Vector2(176f, 36f), TextAnchor.MiddleCenter);
             Text slot1 = CreateLabel(root, "Slot1Text", string.Empty, 24, UiAnchor.BottomRight, Slot1Position + new Vector2(0f, 95f), new Vector2(176f, 36f), TextAnchor.MiddleCenter);
+            HealthFill = fill;
+            HealthText = healthText;
             slot0.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             slot1.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             mirrorRects.Add(slot0.rectTransform);

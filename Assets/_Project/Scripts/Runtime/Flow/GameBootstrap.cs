@@ -44,6 +44,9 @@ namespace MautKaKuva.Flow
             presenter.LookStore = lookStore;
             loadoutPanel.GarageClicked += garagePanel.Show;
             GameSession session = new GameSession(database, progress, presenter, cameraRig, controls, preferences, haptics, hud, hintView, hudStatic, loadoutPanel, resultPanel);
+            MautKaKuva.Vehicles.PlayerPrefsVehicleInventory inventory = new MautKaKuva.Vehicles.PlayerPrefsVehicleInventory();
+            session.Inventory = inventory;
+            presenter.VehicleCatalog = database.Vehicles;
             session.LockButton = lockButton;
             session.Minimap = minimap;
             session.SelectedLevel = progress.HighestUnlockedLevel;

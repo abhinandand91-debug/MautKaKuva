@@ -16,6 +16,7 @@ namespace MautKaKuva.EditorTools
         public const string BootScene = Scenes + "/Boot.unity";
         public const string MenuScene = Scenes + "/Menu.unity";
         public const string FootballScene = Scenes + "/Football.unity";
+        public const string TeamBattleScene = Scenes + "/TeamBattle.unity";
         public const string Database = Data + "/GameDatabase.asset";
         public const string Config = Data + "/GameConfig.asset";
         public const string ControlSettings = Data + "/ControlSettings.asset";
@@ -46,6 +47,10 @@ namespace MautKaKuva.EditorTools
         public const string AiEasy = Data + "/AiEasy.asset";
         public const string AiHard = Data + "/AiHard.asset";
         public const string Football = Data + "/Football.asset";
+        public const string TeamBattle = Data + "/TeamBattle.asset";
+        public const string Vehicles = Data + "/Vehicles";
+        public const string VehicleCatalog = Data + "/VehicleCatalog.asset";
+        public const string TeamBattleWeapon = Data + "/Weapons/machine_gun_medium.asset";
         public const string FootballCarTuning = Data + "/FootballCarTuning.asset";
         public const string FootballFloorTexture = TextureArt + "/FootballFloor.png";
         public const string BallTexture = TextureArt + "/Ball.png";

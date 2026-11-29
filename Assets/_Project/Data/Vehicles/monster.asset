@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8456b60eac434b09bb60e083af28b01, type: 3}
+  m_Name: monster
+  m_EditorClassIdentifier: MautKaKuva.Runtime::MautKaKuva.Data.VehicleData
+  vehicleId: monster
+  displayName: MONSTER TRUCK
+  kind: 2
+  description: Huge and heavy. Slow to turn, but a ram hit sends rivals flying.
+  tuning: {fileID: 11400000, guid: 2c163b21017074e6f8fab4644b8d21e5, type: 2}
+  maxHealth: 160
+  price: 2500
+  upgradeCostScale: 140
+  accent: {r: 1, g: 0.45, b: 0.1, a: 1}
+  viewPrefab: {fileID: 90474969535859883, guid: 3f197e81877f541fa95447a136b692fd, type: 3}
+  previewPrefab: {fileID: 6670439093542528120, guid: 28ba67b394b24481ebbfca16193f5947, type: 3}

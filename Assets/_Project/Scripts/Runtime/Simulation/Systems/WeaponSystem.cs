@@ -84,7 +84,7 @@ namespace MautKaKuva.Simulation
         private void SpawnProjectile(MatchContext context, CarState car, WeaponData data)
         {
             Vector2 direction = AngleUtil.Forward(car.Heading);
-            Vector2 muzzle = car.Position + direction * (context.Config.CarRadius + 0.4f);
+            Vector2 muzzle = car.Position + direction * (car.Radius + car.HalfSegment + 0.4f);
             float freezeSeconds = data.Kind == WeaponKind.Freeze ? data.Duration : 0f;
             int id = context.NextId();
             ProjectileState projectile = new ProjectileState(id, car, muzzle, direction, data.ProjectileSpeed, data.DamagePercent, data.Range, freezeSeconds);
@@ -112,7 +112,7 @@ namespace MautKaKuva.Simulation
 
             weapon.SpendAmmo();
             weapon.Cooldown.Start(weapon.Data.FireInterval);
-            Vector2 behind = car.Position - AngleUtil.Forward(car.Heading) * (context.Config.CarRadius + 0.6f);
+            Vector2 behind = car.Position - AngleUtil.Forward(car.Heading) * (car.Radius + car.HalfSegment + 0.6f);
             BombState bomb = new BombState(context.NextId(), car, behind, weapon.Data.DamagePercent, weapon.Data.Range, BombArmSeconds);
             context.Bombs.Add(bomb);
             context.Events.RaiseBombSpawned(bomb);

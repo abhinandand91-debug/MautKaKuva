@@ -8,6 +8,8 @@ namespace MautKaKuva.Simulation
         private const float FrontDotRequired = 0.5f;
         private const float FrozenMobility = 1f;
         private const float NormalMobility = 0.5f;
+        private const float MaxPushPerTick = 0.35f;
+        private const float MaxSpin = 6f;
 
         public void Tick(MatchContext context, float deltaTime)
         {
@@ -29,44 +31,91 @@ namespace MautKaKuva.Simulation
                 return;
             }
 
-            Vector2 delta = second.Position - first.Position;
-            float minDistance = context.Config.CarRadius * 2f;
+            float broad = first.Radius + first.HalfSegment + second.Radius + second.HalfSegment;
 
-            if (delta.sqrMagnitude >= minDistance * minDistance)
+            if ((second.Position - first.Position).sqrMagnitude >= broad * broad)
             {
                 return;
             }
 
-            float distance = delta.magnitude;
-            Vector2 normal = SafeNormal(delta, distance);
+            if (!HullGeometry.Overlap(first, second, out Vector2 normal, out float depth, out Vector2 contact))
+            {
+                return;
+            }
 
             TryContactDamage(context, first, second, normal);
             TryContactDamage(context, second, first, -normal);
             TrackPusher(first, second);
-            ApplyImpulse(first, second, normal);
-            Separate(context, first, second, normal, minDistance - distance);
+            ApplyImpulse(context, first, second, normal, contact);
+            Separate(context, first, second, normal, depth);
         }
 
-        private void ApplyImpulse(CarState first, CarState second, Vector2 normal)
+        private void ApplyImpulse(MatchContext context, CarState first, CarState second, Vector2 normal, Vector2 contact)
         {
             if (first.Phase != CarPhase.Normal || second.Phase != CarPhase.Normal)
             {
                 return;
             }
 
-            float approach = Vector2.Dot(second.Velocity - first.Velocity, normal);
+            Vector2 armFirst = contact - first.Position;
+            Vector2 armSecond = contact - second.Position;
+            Vector2 pointFirst = first.Velocity + Spin(armFirst, -first.YawRate);
+            Vector2 pointSecond = second.Velocity + Spin(armSecond, -second.YawRate);
+            float approach = Vector2.Dot(pointSecond - pointFirst, normal);
 
             if (approach >= 0f)
             {
                 return;
             }
 
-            float inverseFirst = 1f / first.Tuning.Mass;
-            float inverseSecond = 1f / second.Tuning.Mass;
+            float inverseMassFirst = 1f / first.Tuning.Mass;
+            float inverseMassSecond = 1f / second.Tuning.Mass;
+            float inverseInertiaFirst = inverseMassFirst / first.Tuning.YawInertia;
+            float inverseInertiaSecond = inverseMassSecond / second.Tuning.YawInertia;
+            float crossFirst = Cross(armFirst, normal);
+            float crossSecond = Cross(armSecond, normal);
             float restitution = (first.Tuning.CarRestitution + second.Tuning.CarRestitution) * 0.5f;
-            float impulse = -(1f + restitution) * approach / (inverseFirst + inverseSecond);
-            first.Velocity -= normal * impulse * inverseFirst;
-            second.Velocity += normal * impulse * inverseSecond;
+            float denominator = inverseMassFirst + inverseMassSecond + crossFirst * crossFirst * inverseInertiaFirst + crossSecond * crossSecond * inverseInertiaSecond;
+            float impulse = -(1f + restitution) * approach / denominator;
+            first.Velocity -= normal * impulse * inverseMassFirst;
+            second.Velocity += normal * impulse * inverseMassSecond;
+            first.YawRate = Mathf.Clamp(first.YawRate + crossFirst * impulse * inverseInertiaFirst, -MaxSpin, MaxSpin);
+            second.YawRate = Mathf.Clamp(second.YawRate - crossSecond * impulse * inverseInertiaSecond, -MaxSpin, MaxSpin);
+            AddTetherStress(context, first, second, impulse);
+            context.Events.RaiseCarsCollided(first, second, impulse);
+        }
+
+        private static Vector2 Spin(Vector2 arm, float angularVelocity)
+        {
+            return new Vector2(-arm.y, arm.x) * angularVelocity;
+        }
+
+        private static float Cross(Vector2 a, Vector2 b)
+        {
+            return a.x * b.y - a.y * b.x;
+        }
+
+        private void AddTetherStress(MatchContext context, CarState first, CarState second, float impulse)
+        {
+            if (context.TeamBattle == null || !context.AreHostile(first.Team, second.Team))
+            {
+                return;
+            }
+
+            float stress = impulse * context.TeamBattle.Data.RamStressPerImpulse;
+            StressTower(first, second, stress);
+            StressTower(second, first, stress);
+        }
+
+        private void StressTower(CarState tower, CarState rammer, float stress)
+        {
+            if (!tower.IsTowing)
+            {
+                return;
+            }
+
+            tower.TetherStress += stress;
+            tower.LastAttackerId = rammer.Id;
         }
 
         private Vector2 SafeNormal(Vector2 delta, float distance)
@@ -134,8 +183,9 @@ namespace MautKaKuva.Simulation
                 return;
             }
 
-            first.Position -= normal * overlap * (firstMobility / total);
-            second.Position += normal * overlap * (secondMobility / total);
+            float push = Mathf.Min(overlap, MaxPushPerTick);
+            first.Position -= normal * push * (firstMobility / total);
+            second.Position += normal * push * (secondMobility / total);
             ArenaBounds.KeepInside(context, first);
             ArenaBounds.KeepInside(context, second);
         }

@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 153f8867188af435fba53a23144dfe5e, type: 3}
+  m_Name: tuktuk_tuning
+  m_EditorClassIdentifier: MautKaKuva.Runtime::MautKaKuva.Data.CarTuningData
+  maxSpeed: 9.5
+  reverseFactor: 0.4
+  acceleration: 7
+  turnRate: 150
+  mass: 0.7
+  grip: 7
+  coastDeceleration: 6
+  brakeFactor: 1.6
+  brakeDeceleration: 10
+  radius: 0.95
+  segmentHalfLength: 0.25
+  yawInertia: 0.9
+  powerFalloff: 0.25
+  stickSensitivity: 0.85
+  maxSteerAngle: 42
+  highSpeedSteerFraction: 0.5
+  wheelBase: 2
+  frontWeightBias: 0.55
+  frontGripFactor: 1
+  rearGripFactor: 0.9
+  handbrakeRearGrip: 0.4
+  weightTransfer: 0.22
+  tipLateralAccel: 11
+  tipRecoverSeconds: 1.3
+  ramDamageScale: 0.7
+  damageTakenScale: 1.25
+  towCapacity: 0.6
+  wallBounce: 0.35
+  carRestitution: 0.4

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8456b60eac434b09bb60e083af28b01, type: 3}
+  m_Name: buggy
+  m_EditorClassIdentifier: MautKaKuva.Runtime::MautKaKuva.Data.VehicleData
+  vehicleId: buggy
+  displayName: STREET BUGGY
+  kind: 0
+  description: Balanced and forgiving. A good first ride.
+  tuning: {fileID: 11400000, guid: 28caa337cbfd4408db717d41cf92536b, type: 2}
+  maxHealth: 100
+  price: 0
+  upgradeCostScale: 100
+  accent: {r: 0.2, g: 0.5, b: 1, a: 1}
+  viewPrefab: {fileID: 9113376091512502194, guid: c5e7ea56706764c4f91f7e0b74e87821, type: 3}
+  previewPrefab: {fileID: 2142390192762910890, guid: a8bacac6d3f42442f983ac60cd29c802, type: 3}

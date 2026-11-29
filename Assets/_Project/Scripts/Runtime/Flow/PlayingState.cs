@@ -34,7 +34,8 @@ namespace MautKaKuva.Flow
             session.Presenter.TargetLock = targetLock;
             session.LockButton.Clicked += OnLockClicked;
             ICarInputSource playerInput = new PlayerInputSource(session.Controls, session.Preferences, session.CameraRig, true, targetLock);
-            session.Match = session.MatchBuilder.Build(level, session.Loadout, playerInput, Random.Range(0, int.MaxValue));
+            MautKaKuva.Vehicles.ResolvedVehicle vehicle = MautKaKuva.Vehicles.VehicleLoadout.ResolveSelected(session.Database.Vehicles, session.Inventory);
+            session.Match = session.MatchBuilder.Build(level, session.Loadout, playerInput, Random.Range(0, int.MaxValue), vehicle);
             session.Match.Context.Events.MatchEnded += OnMatchEnded;
             session.Presenter.Begin(session.Match.Context);
             matchHaptics = new MatchHaptics(session.Haptics);

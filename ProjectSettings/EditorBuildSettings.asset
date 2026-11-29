@@ -17,5 +17,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Football.unity
     guid: cb655c5c7c6ef469a945aa359a83f22d
+  - enabled: 1
+    path: Assets/_Project/Scenes/TeamBattle.unity
+    guid: 0a5516848d5f04d889017183e2ee6496
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

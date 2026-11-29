@@ -109,7 +109,7 @@ namespace MautKaKuva.Ai
                 score -= StickyBonus;
             }
 
-            if (other.Id == context.PlayerCarId)
+            if (context.TeamBattle == null && other.Id == context.PlayerCarId)
             {
                 score -= PlayerBonus;
             }
