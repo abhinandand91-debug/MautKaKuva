@@ -1,0 +1,99 @@
+.g-root { flex-grow: 1; color: rgb(244, 236, 222); }
+
+.g-back {
+    position: absolute; left: 28px; top: 24px;
+    height: 76px; min-width: 200px;
+    font-size: 32px; -unity-font-style: bold;
+    color: rgb(244, 236, 222);
+    background-color: rgba(30, 24, 52, 0.88);
+    border-radius: 18px; border-width: 2px; border-color: rgb(120, 90, 210);
+}
+.g-back:hover { background-color: rgba(60, 46, 104, 0.95); }
+
+.g-coins {
+    position: absolute; right: 28px; top: 24px;
+    flex-direction: row; align-items: center;
+    padding: 10px 26px;
+    background-color: rgba(30, 24, 52, 0.88);
+    border-radius: 18px; border-width: 2px; border-color: rgb(255, 200, 70);
+}
+.g-coins-caption { font-size: 24px; color: rgb(180, 170, 210); margin-right: 14px; letter-spacing: 4px; }
+.g-coins-value { font-size: 40px; -unity-font-style: bold; color: rgb(255, 214, 90); }
+
+.g-list {
+    position: absolute; left: 28px; top: 130px;
+    width: 340px;
+}
+
+.g-vehicle {
+    height: 104px;
+    margin-bottom: 12px;
+    padding: 6px 12px 6px 18px;
+    font-size: 28px; -unity-font-style: bold;
+    -unity-text-align: middle-left;
+    white-space: normal;
+    color: rgb(244, 236, 222);
+    background-color: rgba(30, 24, 52, 0.86);
+    border-radius: 16px;
+    border-width: 2px; border-color: rgba(120, 90, 210, 0.5);
+    border-left-width: 12px;
+}
+.g-vehicle:hover { background-color: rgba(54, 42, 92, 0.95); }
+.g-vehicle-selected { border-color: rgb(255, 214, 70); background-color: rgba(70, 54, 20, 0.92); }
+
+.g-panel {
+    position: absolute; right: 28px; top: 112px;
+    width: 580px;
+    padding: 16px 26px;
+    background-color: rgba(22, 18, 40, 0.9);
+    border-radius: 26px; border-width: 3px; border-color: rgb(120, 90, 210);
+}
+.g-name { font-size: 46px; -unity-font-style: bold; color: rgb(255, 214, 70); }
+.g-desc { font-size: 22px; color: rgb(190, 180, 220); white-space: normal; margin-bottom: 2px; }
+.g-section { font-size: 22px; letter-spacing: 6px; color: rgb(150, 140, 190); margin: 6px 0 4px 0; }
+
+.g-stat-row { flex-direction: row; align-items: center; height: 32px; margin-bottom: 2px; }
+.g-stat-name { font-size: 24px; width: 170px; color: rgb(220, 212, 240); }
+.g-stat-track { flex-grow: 1; height: 18px; background-color: rgb(46, 40, 76); border-radius: 9px; }
+.g-stat-fill { height: 18px; border-radius: 9px; background-color: rgb(60, 220, 120); }
+
+.g-upgrade-row { flex-direction: row; align-items: center; height: 58px; margin-bottom: 4px; }
+.g-upgrade-name { font-size: 25px; flex-grow: 1; color: rgb(244, 236, 222); }
+.g-upgrade-button {
+    width: 240px; height: 52px;
+    font-size: 25px; -unity-font-style: bold;
+    color: rgb(30, 20, 8);
+    background-color: rgb(255, 200, 60);
+    border-radius: 16px; border-width: 0;
+}
+.g-upgrade-button:hover { background-color: rgb(255, 224, 120); }
+.g-upgrade-button:disabled { background-color: rgb(70, 62, 100); color: rgb(150, 140, 180); }
+
+.g-action {
+    height: 78px; margin-top: 8px;
+    font-size: 38px; -unity-font-style: bold;
+    color: rgb(30, 20, 8);
+    background-color: rgb(255, 154, 31);
+    border-radius: 24px; border-width: 0;
+}
+.g-action:hover { background-color: rgb(255, 184, 90); }
+.g-action:disabled { background-color: rgb(70, 62, 100); color: rgb(170, 160, 200); }
+
+.g-bottom {
+    position: absolute; left: 400px; right: 660px; bottom: 24px;
+    flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center;
+    padding: 12px 20px;
+    background-color: rgba(22, 18, 40, 0.88);
+    border-radius: 22px; border-width: 2px; border-color: rgb(120, 90, 210);
+}
+.g-bottom-caption { font-size: 24px; letter-spacing: 4px; color: rgb(150, 140, 190); margin: 0 14px; }
+.g-swatches { flex-direction: row; align-items: center; }
+
+.g-swatch {
+    width: 62px; height: 62px; margin: 0 6px;
+    border-radius: 14px; border-width: 4px; border-color: rgba(0, 0, 0, 0);
+    padding: 0; font-size: 16px;
+    background-color: rgb(58, 50, 92);
+    -unity-background-scale-mode: scale-to-fit;
+}
+.g-swatch-selected { border-color: rgb(255, 255, 255); }

@@ -1,0 +1,44 @@
+.lab-root { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+
+.lab-toggle {
+    position: absolute; left: 20px; top: 20px;
+    height: 70px; min-width: 190px;
+    font-size: 30px; -unity-font-style: bold;
+    color: rgb(30, 20, 8); background-color: rgb(255, 154, 31);
+    border-radius: 18px; border-width: 0;
+}
+
+.lab-panel {
+    position: absolute; left: 20px; top: 100px;
+    width: 620px; max-height: 640px;
+    background-color: rgba(24, 28, 36, 0.92);
+    border-radius: 22px; border-width: 3px; border-color: rgb(88, 98, 118);
+    padding: 16px;
+}
+
+.lab-title { font-size: 34px; -unity-font-style: bold; color: rgb(255, 154, 31); margin: 10px 0 8px 0; }
+.lab-row { flex-direction: row; align-items: center; margin-bottom: 8px; }
+.lab-label { font-size: 28px; color: rgb(242, 228, 200); flex-grow: 1; }
+.lab-value { font-size: 28px; -unity-font-style: bold; color: rgb(255, 210, 90); min-width: 150px; -unity-text-align: middle-right; }
+.lab-stats { font-size: 24px; color: rgb(170, 176, 190); white-space: normal; margin-bottom: 8px; }
+
+.lab-btn {
+    height: 60px; min-width: 72px; margin-left: 8px;
+    font-size: 28px; -unity-font-style: bold;
+    color: rgb(242, 228, 200); background-color: rgb(58, 66, 82);
+    border-radius: 14px; border-width: 0;
+}
+.lab-btn:hover { background-color: rgb(78, 88, 108); }
+.lab-btn:active { scale: 0.96 0.96; }
+.lab-wide { flex-grow: 1; margin-left: 0; margin-right: 8px; min-width: 120px; }
+.lab-danger { background-color: rgb(120, 40, 40); }
+.lab-good { background-color: rgb(40, 110, 60); }
+
+.lab-telemetry {
+    position: absolute; right: 20px; top: 150px;
+    width: 470px; padding: 14px;
+    background-color: rgba(24, 28, 36, 0.85);
+    border-radius: 18px; border-width: 2px; border-color: rgb(88, 98, 118);
+}
+.lab-telemetry-text { font-size: 28px; color: rgb(242, 228, 200); white-space: normal; }
+.hidden { display: none; }

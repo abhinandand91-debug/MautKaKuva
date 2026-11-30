@@ -35,9 +35,17 @@ namespace MautKaKuva.Tests
         }
 
         [Test]
-        public void DirectionStickBehindSlowsDownToTurnAround()
+        public void DirectionStickBehindReversesWhenSlow()
         {
             Vector2 drive = SteeringAssist.Direction(Vector2.down, 0f, 0f, 0f, 0f);
+
+            Assert.Less(drive.y, -0.5f);
+        }
+
+        [Test]
+        public void DirectionStickBehindBrakesWhenMovingFast()
+        {
+            Vector2 drive = SteeringAssist.Direction(Vector2.down, 0f, 0f, 0f, 0f, 0f, 10f);
 
             Assert.AreEqual(0.3f, drive.y, Tolerance);
         }
@@ -114,7 +122,7 @@ namespace MautKaKuva.Tests
         }
 
         [Test]
-        public void DefaultPreferencesAreTankWithLowAssist()
+        public void DefaultPreferencesAreStickLeftRightSteerWithLowAssist()
         {
             ControlPreferences preferences = new ControlPreferences();
 

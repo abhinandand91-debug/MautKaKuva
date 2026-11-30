@@ -4,7 +4,9 @@ namespace MautKaKuva.Simulation
     {
         public void Tick(MatchContext context, float deltaTime)
         {
-            if (context.TeamBattle.IsPlayable)
+            context.InputGated = !context.TeamBattle.IsPlayable;
+
+            if (!context.InputGated)
             {
                 return;
             }

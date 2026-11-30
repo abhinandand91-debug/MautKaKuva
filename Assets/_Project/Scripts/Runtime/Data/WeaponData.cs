@@ -22,6 +22,7 @@ namespace MautKaKuva.Data
         [SerializeField] private float duration = 1.5f;
         [SerializeField] private float cooldown = 5f;
         [SerializeField] private float speedMultiplier = 1.6f;
+        [SerializeField] private float accelerationMultiplier = 1f;
         [SerializeField] private float meleeBonus = 0.1f;
 
         public string WeaponId => weaponId;
@@ -37,6 +38,7 @@ namespace MautKaKuva.Data
         public float Duration => duration;
         public float Cooldown => cooldown;
         public float SpeedMultiplier => speedMultiplier;
+        public float AccelerationMultiplier => accelerationMultiplier;
         public float MeleeBonus => meleeBonus;
     }
 }

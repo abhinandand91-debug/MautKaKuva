@@ -12,7 +12,7 @@ namespace MautKaKuva.EditorTools
             CarTuningData player = CreateTuning(ProjectPaths.PlayerTuning, 12f, 20f, 150f);
             CarTuningData enemy = CreateTuning(ProjectPaths.EnemyTuning, 11f, 18f, 140f);
             CameraProfileData[] cameras = CreateCameras();
-            return CreateDatabase(config, player, enemy, cameras, CreateAiProfiles(), CreateFootball(), CreateTeamBattle(), VehicleDatabaseBuilder.Build(), CreateTrails());
+            return CreateDatabase(config, player, enemy, cameras, CreateAiProfiles(), CreateFootball(), CreateTeamBattle(), VehicleDatabaseBuilder.Build());
         }
 
         private static CarTuningData CreateTuning(string path, float speed, float acceleration, float turnRate)
@@ -77,40 +77,6 @@ namespace MautKaKuva.EditorTools
             }
 
             return profile;
-        }
-
-        private static TrailCatalog CreateTrails()
-        {
-            string[] names = { "Fire", "Ice", "Electric", "Water", "Nature", "Earth", "Cosmos", "Void", "Dark", "Sound" };
-            Color[] colors =
-            {
-                new Color(1f, 0.5f, 0.1f), new Color(0.5f, 0.9f, 1f), new Color(1f, 0.95f, 0.3f), new Color(0.2f, 0.5f, 1f), new Color(0.35f, 0.85f, 0.3f),
-                new Color(0.6f, 0.4f, 0.2f), new Color(0.6f, 0.35f, 0.95f), new Color(0.9f, 0.3f, 0.8f), new Color(0.4f, 0.4f, 0.45f), new Color(0.95f, 0.95f, 0.95f)
-            };
-            Object[] prefabs = new Object[names.Length];
-
-            for (int i = 0; i < names.Length; i++)
-            {
-                prefabs[i] = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Vefects/Trails VFX URP/VFX/Particles/VFX_Trail_" + names[i] + ".prefab");
-            }
-
-            TrailCatalog catalog = AssetUtil.LoadOrCreate<TrailCatalog>(ProjectPaths.Data + "/TrailCatalog.asset");
-            SerializedObject so = SerializedUtil.Open(catalog);
-            SerializedUtil.SetReferences(so, "trails", prefabs);
-            SerializedProperty nameArray = so.FindProperty("names");
-            SerializedProperty colorArray = so.FindProperty("colors");
-            nameArray.arraySize = names.Length;
-            colorArray.arraySize = colors.Length;
-
-            for (int i = 0; i < names.Length; i++)
-            {
-                nameArray.GetArrayElementAtIndex(i).stringValue = names[i].ToUpperInvariant();
-                colorArray.GetArrayElementAtIndex(i).colorValue = colors[i];
-            }
-
-            SerializedUtil.Apply(so);
-            AssetUtil.Save(catalog);
-            return catalog;
         }
 
         private static TeamBattleData CreateTeamBattle()
@@ -179,7 +145,7 @@ namespace MautKaKuva.EditorTools
             AssetUtil.Save(hard);
         }
 
-        private static GameDatabase CreateDatabase(GameConfig config, CarTuningData player, CarTuningData enemy, CameraProfileData[] cameras, AiProfileData[] ai, FootballData football, TeamBattleData teamBattle, VehicleCatalog vehicles, TrailCatalog trails)
+        private static GameDatabase CreateDatabase(GameConfig config, CarTuningData player, CarTuningData enemy, CameraProfileData[] cameras, AiProfileData[] ai, FootballData football, TeamBattleData teamBattle, VehicleCatalog vehicles)
         {
             GameDatabase database = AssetUtil.LoadOrCreate<GameDatabase>(ProjectPaths.Database);
             SerializedObject so = SerializedUtil.Open(database);
@@ -194,7 +160,6 @@ namespace MautKaKuva.EditorTools
             SerializedUtil.SetReference(so, "football", football);
             SerializedUtil.SetReference(so, "teamBattle", teamBattle);
             SerializedUtil.SetReference(so, "vehicles", vehicles);
-            SerializedUtil.SetReference(so, "trails", trails);
             SerializedUtil.Apply(so);
             AssetUtil.Save(database);
             return database;

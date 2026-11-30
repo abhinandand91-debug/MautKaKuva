@@ -49,7 +49,6 @@ namespace MautKaKuva.Presentation
 
         public MautKaKuva.Data.VehicleCatalog VehicleCatalog { get; set; }
 
-        public MautKaKuva.Data.TrailCatalog TrailCatalog { get; set; }
 
         private void Awake()
         {
@@ -77,6 +76,16 @@ namespace MautKaKuva.Presentation
             PlayerView = null;
         }
 
+        private float HookRadius()
+        {
+            if (context.TeamBattle != null)
+            {
+                return context.TeamBattle.Data.CaptureRadius;
+            }
+
+            return context.Football != null ? 0f : context.Config.CarRadius * 2f + context.Config.TowAttachRange;
+        }
+
         private void LateUpdate()
         {
             if (context == null)
@@ -88,8 +97,9 @@ namespace MautKaKuva.Presentation
 
             foreach (CarView view in carViews.Values)
             {
-                view.Render(alpha);
                 view.SetLocked(TargetLock != null && TargetLock.TargetId == view.State.Id);
+                view.Render(alpha);
+                view.ShowTurnArrow = context.Football == null || view.State.Id == context.PlayerCarId;
             }
 
             foreach (ProjectileView view in projectileViews.Values)
@@ -187,7 +197,7 @@ namespace MautKaKuva.Presentation
             MautKaKuva.Persistence.CarLook look = LookStore != null ? LookStore.Load() : new MautKaKuva.Persistence.CarLook(0, 0);
             bool useLook = context.Football == null && context.TeamBattle == null;
             Color color = isPlayer && useLook ? look.Color : ColorFor(car);
-            view.SetCaptureRadius(context.TeamBattle != null ? context.TeamBattle.Data.CaptureRadius : 0f);
+            view.SetCaptureRadius(HookRadius());
             view.Bind(car, color);
             carViews[car.Id] = view;
 
@@ -195,7 +205,6 @@ namespace MautKaKuva.Presentation
             {
                 PlayerView = view;
                 view.SetSticker(look.StickerIndex);
-                view.SetTrail(TrailCatalog != null ? TrailCatalog.Get(look.TrailIndex) : null);
             }
         }
 

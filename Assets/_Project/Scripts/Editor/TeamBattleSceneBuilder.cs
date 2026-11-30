@@ -39,6 +39,7 @@ namespace MautKaKuva.EditorTools
             TeamBattleHudBuilder.Build(hud);
             PanelBuilder.BuildTeamBattleResult(staticCanvas.transform);
             PanelBuilder.BuildSettings(staticCanvas.transform);
+            PanelBuilder.BuildPause(staticCanvas.transform);
         }
 
         private static void CreateCameraRig()

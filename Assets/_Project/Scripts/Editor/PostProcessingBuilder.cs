@@ -37,18 +37,21 @@ namespace MautKaKuva.EditorTools
         private static void Configure(VolumeProfile profile)
         {
             Bloom bloom = GetOrAdd<Bloom>(profile);
-            bloom.intensity.Override(0.32f);
-            bloom.threshold.Override(0.92f);
+            bloom.intensity.Override(0.45f);
+            bloom.threshold.Override(0.88f);
             bloom.scatter.Override(0.55f);
             bloom.downscale.Override(BloomDownscaleMode.Quarter);
             bloom.maxIterations.Override(4);
             bloom.highQualityFiltering.Override(false);
             Vignette vignette = GetOrAdd<Vignette>(profile);
-            vignette.intensity.Override(0.22f);
+            vignette.intensity.Override(0.27f);
             vignette.smoothness.Override(0.45f);
             ColorAdjustments adjustments = GetOrAdd<ColorAdjustments>(profile);
-            adjustments.contrast.Override(8f);
-            adjustments.saturation.Override(10f);
+            adjustments.contrast.Override(12f);
+            adjustments.saturation.Override(16f);
+            adjustments.postExposure.Override(0.12f);
+            Tonemapping tonemapping = GetOrAdd<Tonemapping>(profile);
+            tonemapping.mode.Override(TonemappingMode.ACES);
             adjustments.colorFilter.Override(new Color(1f, 0.97f, 0.92f));
         }
 

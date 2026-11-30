@@ -12,13 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0b3f387224d464f1babf9ccc32f5c5a7, type: 3}
   m_Name: ControlSettings
   m_EditorClassIdentifier: MautKaKuva.Runtime::MautKaKuva.Data.ControlSettingsData
-  deadZone: 0.1
-  saturation: 0.95
-  responseExponent: 1.35
-  attackTime: 0.04
+  deadZone: 0.06
+  saturation: 0.85
+  responseExponent: 1
+  attackTime: 0.02
   releaseTime: 0.07
-  stickRadius: 110
-  ringFollowsFinger: 1
+  stickRadius: 150
+  ringFollowsFinger: 0
+  fixedBase: 1
   idleAlpha: 0.25
   activeAlpha: 0.9
   fadeSharpness: 14

@@ -114,31 +114,8 @@ namespace MautKaKuva.Tests
         }
 
         [UnityTest]
-        public IEnumerator TrailShowsBehindAMovingCar()
-        {
-            PlayerPrefs.SetInt("mkk.look.trail", 1);
-            PlayerPrefs.SetString("mkk.vehicles.selected", "supercar");
-            PlayerPrefs.SetString("mkk.vehicles.owned", "supercar");
-            SceneManager.LoadScene("TeamBattle");
-            yield return new WaitForSeconds(2.5f);
-            object bootstrap = Object.FindFirstObjectByType<MautKaKuva.Flow.TeamBattleBootstrap>();
-            object states = bootstrap.GetType().GetField("states", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(bootstrap);
-            object playing = states.GetType().GetProperty("Playing").GetValue(states);
-            object session = playing.GetType().GetField("session", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(playing);
-            MatchSimulation match = (MatchSimulation)session.GetType().GetProperty("Match").GetValue(session);
-            ISimulationSystem[] systems = (ISimulationSystem[])match.GetType().GetField("systems", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(match);
-            ((InputSystem)systems[0]).Register(match.Context.PlayerCarId, new EnemyAiInputSource(new System.Random(5), 0.7f));
-            yield return new WaitForSeconds(14f);
-            Shot("v9_trail_a");
-            yield return new WaitForSeconds(3f);
-            Shot("v10_trail_b");
-            Assert.IsNotNull(Object.FindFirstObjectByType<MatchPresenter>());
-        }
-
-        [UnityTest]
         public IEnumerator TeamBattleUsesTheSelectedVehicle()
         {
-            PlayerPrefs.SetInt("mkk.look.trail", 1);
             PlayerPrefs.SetString("mkk.vehicles.selected", "monster");
             PlayerPrefs.SetString("mkk.vehicles.owned", "monster");
             SceneManager.LoadScene("TeamBattle");

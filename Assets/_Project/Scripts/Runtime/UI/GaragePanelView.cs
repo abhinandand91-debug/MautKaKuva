@@ -15,8 +15,6 @@ namespace MautKaKuva.UI
         [SerializeField] private Button closeButton;
         [SerializeField] private GameObject[] colorMarks;
         [SerializeField] private GameObject[] stickerMarks;
-        [SerializeField] private Button[] trailButtons;
-        [SerializeField] private GameObject[] trailMarks;
 
         private ICarLookStore store;
         private CarLook look;
@@ -35,12 +33,6 @@ namespace MautKaKuva.UI
             {
                 int index = i;
                 stickerButtons[i].onClick.AddListener(() => PickSticker(index));
-            }
-
-            for (int i = 0; i < trailButtons.Length; i++)
-            {
-                int index = i;
-                trailButtons[i].onClick.AddListener(() => PickTrail(index));
             }
         }
 
@@ -65,12 +57,6 @@ namespace MautKaKuva.UI
         private void PickColor(int index)
         {
             look = look.WithColor(index);
-            Save();
-        }
-
-        private void PickTrail(int index)
-        {
-            look = look.WithTrail(index);
             Save();
         }
 
@@ -105,11 +91,6 @@ namespace MautKaKuva.UI
             for (int i = 0; i < stickerMarks.Length; i++)
             {
                 stickerMarks[i].SetActive(i == look.StickerIndex);
-            }
-
-            for (int i = 0; i < trailMarks.Length; i++)
-            {
-                trailMarks[i].SetActive(i == look.TrailIndex);
             }
         }
     }

@@ -39,9 +39,9 @@ namespace MautKaKuva.Flow
             FootballSession session = new FootballSession(database, presenter, ballPresenter, cameraRig, controls, controlPreferences, preferences, haptics, hud, setupPanel, resultPanel, settingsPanel);
             session.Minimap = minimap;
             presenter.LookStore = new PlayerPrefsCarLookStore();
-            presenter.TrailCatalog = database.Trails;
             states = new FootballStates(session, machine);
             cameraButton.onClick.AddListener(cameraRig.CycleProfile);
+            cameraButton.gameObject.SetActive(!cameraRig.IsLocked);
             machine.Change(states.Setup);
         }
 

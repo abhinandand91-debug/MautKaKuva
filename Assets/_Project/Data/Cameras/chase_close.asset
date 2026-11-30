@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MautKaKuva.Runtime::MautKaKuva.Data.CameraProfileData
   displayName: Chase Close
   rotatesWithCar: 1
-  offset: {x: 0, y: 3.6, z: -7.5}
-  lookHeight: 1
-  fieldOfView: 64
+  offset: {x: 0, y: 2.7, z: -6.3}
+  lookHeight: 1.6
+  fieldOfView: 68
   followSharpness: 8
   ballCam: 0
   firstPerson: 0

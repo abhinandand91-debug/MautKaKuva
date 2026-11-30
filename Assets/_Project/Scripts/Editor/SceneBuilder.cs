@@ -47,6 +47,7 @@ namespace MautKaKuva.EditorTools
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.52f, 0.47f, 0.42f);
             ConfigureFog();
+            LookPass.ApplyLighting(light);
         }
 
         private static readonly Color HazeColor = new Color(0.86f, 0.74f, 0.58f);
@@ -69,7 +70,7 @@ namespace MautKaKuva.EditorTools
             UnityEngine.Rendering.Universal.UniversalAdditionalCameraData cameraData = go.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
             cameraData.renderPostProcessing = true;
             cameraData.antialiasing = UnityEngine.Rendering.Universal.AntialiasingMode.None;
-            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.clearFlags = LookPass.Sky != null ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
             camera.backgroundColor = HazeColor;
             go.transform.position = new Vector3(0f, 48f, -28f);
             go.transform.LookAt(Vector3.zero);
@@ -87,6 +88,7 @@ namespace MautKaKuva.EditorTools
             result = PanelBuilder.BuildResult(staticCanvas.transform);
             PanelBuilder.BuildGarage(staticCanvas.transform);
             PanelBuilder.BuildSettings(staticCanvas.transform);
+            PanelBuilder.BuildPause(staticCanvas.transform);
         }
 
         public static void CreateEventSystem()

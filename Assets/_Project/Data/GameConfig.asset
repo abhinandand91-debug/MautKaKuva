@@ -18,7 +18,8 @@ MonoBehaviour:
   livesPerLevel: 3
   respawnInvulnerability: 2
   freezeThresholdFraction: 0.2
-  freezeDuration: 6
+  freezeDuration: 10
+  towSpeedFactor: 1
   padKillDelay: 1
   killScore: 1
   loadoutSlots: 2

@@ -9,7 +9,7 @@ namespace MautKaKuva.Vehicles
         private const string OwnedKey = "mkk.vehicles.owned";
         private const string SelectedKey = "mkk.vehicles.selected";
         private const string DefaultVehicle = "buggy";
-        private const int StartingCoins = 3000;
+        private const int StartingCoins = 100000;
 
         public int Coins => PlayerPrefs.GetInt(CoinsKey, StartingCoins);
 

@@ -45,12 +45,28 @@ namespace MautKaKuva.Data
         [SerializeField] private float minHitDamage = 2f;
         [SerializeField] private float hitCooldownSeconds = 0.09f;
         [SerializeField, Range(0.3f, 1f)] private float maxTrauma = 0.8f;
+        [SerializeField, Range(0f, 0.6f)] private float boostPullBack = 0.3f;
+        [SerializeField] private float boostFovKick = 9f;
+        [SerializeField] private float boostSharpness = 5f;
+        [SerializeField, Range(0f, 0.2f)] private float fireTrauma = 0.015f;
+        [SerializeField] private float fireCooldownSeconds = 0.07f;
+        [SerializeField, Range(0f, 1f)] private float freezeDealTrauma = 0.1f;
+        [SerializeField, Range(0f, 1f)] private float frozenSelfTrauma = 0.25f;
+        [SerializeField] private float frozenSelfHitStopSeconds = 0.05f;
 
         [Header("Hit stop")]
         [SerializeField] private float killHitStopSeconds = 0.07f;
         [SerializeField] private float deathHitStopSeconds = 0.14f;
         [SerializeField, Range(0f, 1f)] private float hitStopTimeScale = 0.05f;
 
+        public float BoostPullBack => boostPullBack;
+        public float BoostFovKick => boostFovKick;
+        public float BoostSharpness => boostSharpness;
+        public float FireTrauma => fireTrauma;
+        public float FireCooldownSeconds => fireCooldownSeconds;
+        public float FreezeDealTrauma => freezeDealTrauma;
+        public float FrozenSelfTrauma => frozenSelfTrauma;
+        public float FrozenSelfHitStopSeconds => frozenSelfHitStopSeconds;
         public float FollowPositionSharpness => followPositionSharpness;
         public float FollowYawSharpness => followYawSharpness;
         public float BankDegrees => bankDegrees;

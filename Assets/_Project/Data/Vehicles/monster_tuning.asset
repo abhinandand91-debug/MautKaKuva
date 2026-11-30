@@ -21,6 +21,11 @@ MonoBehaviour:
   coastDeceleration: 6
   brakeFactor: 1.3
   brakeDeceleration: 7.5
+  turretRotationSpeed: 420
+  turretSmoothingTime: 0.08
+  turretMaxAngle: 55
+  turretMountOffset: {x: 0, y: 0}
+  turretMuzzleDistance: 0
   radius: 1.7
   segmentHalfLength: 0.6
   yawInertia: 3.2

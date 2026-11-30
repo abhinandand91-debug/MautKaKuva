@@ -11,10 +11,13 @@ namespace MautKaKuva.EditorTools
             string[] ordered =
             {
                 ProjectPaths.BootScene,
+                ProjectPaths.MenuToolkitScene,
                 ProjectPaths.MenuScene,
                 ProjectPaths.GameplayScene,
                 ProjectPaths.FootballScene,
-                ProjectPaths.TeamBattleScene
+                ProjectPaths.TeamBattleScene,
+                ProjectPaths.VehicleLabScene,
+                ProjectPaths.GarageScene
             };
 
             List<EditorBuildSettingsScene> scenes = new List<EditorBuildSettingsScene>();

@@ -12,6 +12,7 @@ namespace MautKaKuva.Flow
 
         public static void Load(string sceneName)
         {
+            PauseState.Reset();
             Time.timeScale = 1f;
             SceneManager.LoadScene(sceneName);
         }

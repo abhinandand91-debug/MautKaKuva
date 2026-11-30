@@ -9,14 +9,19 @@ namespace MautKaKuva.EditorTools
         {
             UrpSetup.Apply();
             UrpMaterials.ConvertAll();
+            LookPass.Prepare();
             CsvAssetImporter.ImportAll();
             DatabaseBuilder.Build();
+            CombatFxBuilder.Build();
             ControlAssetsBuilder.Build();
             PrefabBuilder.BuildAll();
             BootSceneBuilder.Build();
             MenuSceneBuilder.Build();
+            ToolkitMenuBuilder.Build();
             FootballSceneBuilder.Build();
             TeamBattleSceneBuilder.Build();
+            VehicleLabSceneBuilder.Build();
+            GarageSceneBuilder.Build();
             SceneBuilder.Build();
             AndroidSetup.Apply();
             AssetDatabase.SaveAssets();

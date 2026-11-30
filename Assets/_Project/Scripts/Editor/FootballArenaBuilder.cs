@@ -26,6 +26,7 @@ namespace MautKaKuva.EditorTools
             BuildWalls(arena.transform, wall);
             BuildGoal(arena.transform, 1f, OrangeGoal, "OrangeGoal");
             BuildGoal(arena.transform, -1f, BlueGoal, "BlueGoal");
+            ArenaDresser.Build(arena.transform, Radius, true);
             MarkStatic(arena);
         }
 

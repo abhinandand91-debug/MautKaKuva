@@ -14,6 +14,7 @@ namespace MautKaKuva.Flow
         private readonly GameStateMachine machine;
         private readonly TeamBattleStates states;
         private TargetLock targetLock;
+        private CombatFeedbackHub combatFeedback;
         private MatchHaptics matchHaptics;
         private CameraImpulses cameraImpulses;
         private int spectateId = -1;
@@ -29,6 +30,7 @@ namespace MautKaKuva.Flow
 
         public void Enter()
         {
+            PauseState.MatchActive = true;
             finished = false;
             finishedTimer = 0f;
             spectateId = -1;
@@ -47,18 +49,22 @@ namespace MautKaKuva.Flow
             matchHaptics.Begin(context);
             cameraImpulses = new CameraImpulses(session.CameraRig, session.CameraRig.Feel);
             cameraImpulses.Begin(context);
+            combatFeedback = CombatFeedbackHub.Create(context, session.Presenter, session.CameraRig);
             session.CameraRig.SetTarget(session.Presenter.PlayerView.transform);
+            session.CameraRig.SetArenaLimit(session.Match.Context.Config.ArenaRadius);
             session.Hud.SetVisible(true);
         }
 
         public void Exit()
         {
+            PauseState.MatchActive = false;
             session.Match.Context.Events.MatchEnded -= OnMatchEnded;
             session.LockButton.Clicked -= OnLockClicked;
             session.LockButton.SetLocked(false);
             session.Presenter.TargetLock = null;
             matchHaptics.End();
             cameraImpulses.End();
+            combatFeedback.End();
             session.Presenter.End();
         }
 
@@ -67,7 +73,10 @@ namespace MautKaKuva.Flow
             MatchContext context = session.Match.Context;
             session.Hud.Refresh(context);
             targetLock.Validate(context.Player, context);
+            targetLock.AutoAcquire(context.Player, context);
+            targetLock.Refine(context.Player, context, Time.deltaTime);
             session.LockButton.SetLocked(targetLock.Active);
+            combatFeedback.NotifyLock(targetLock.Active);
             session.Minimap.Render(context, session.CameraRig.Yaw);
             UpdateSpectate(context);
 

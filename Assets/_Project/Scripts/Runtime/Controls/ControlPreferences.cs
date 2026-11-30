@@ -5,7 +5,7 @@ namespace MautKaKuva.Controls
 {
     public sealed class ControlPreferences : IControlPreferences
     {
-        private const string ModeKey = "mkk.steeringMode";
+        private const string ModeKey = "mkk.steeringMode3";
         private const string AssistKey = "mkk.assistLevel";
         private const string AimKey = "mkk.aimAssist";
         private const string LeftKey = "mkk.leftHanded";
@@ -14,7 +14,7 @@ namespace MautKaKuva.Controls
 
         public event Action Changed;
 
-        public SteeringMode Mode { get; private set; }
+        public SteeringMode Mode { get; private set; } = SteeringMode.Tank;
         public int AssistLevel { get; private set; } = 1;
         public bool AimAssist { get; private set; } = true;
         public bool LeftHanded { get; private set; }
@@ -25,7 +25,7 @@ namespace MautKaKuva.Controls
         public static ControlPreferences Load()
         {
             ControlPreferences preferences = new ControlPreferences();
-            preferences.Mode = (SteeringMode)PlayerPrefs.GetInt(ModeKey, 0);
+            preferences.Mode = (SteeringMode)PlayerPrefs.GetInt(ModeKey, (int)SteeringMode.Tank);
             preferences.AssistLevel = Mathf.Clamp(PlayerPrefs.GetInt(AssistKey, 1), 0, AssistLevels - 1);
             preferences.AimAssist = PlayerPrefs.GetInt(AimKey, 1) == 1;
             preferences.LeftHanded = PlayerPrefs.GetInt(LeftKey, 0) == 1;

@@ -224,7 +224,6 @@ namespace MautKaKuva.EditorTools
             Sprite[] stickers = LoadStickerSprites();
             Button[] colorButtons = BuildColorGrid(panel, out GameObject[] colorMarks);
             Button[] stickerButtons = BuildStickerRow(panel, stickers, out GameObject[] stickerMarks);
-            Button[] trailButtons = BuildTrailRows(panel, out GameObject[] trailMarks);
             Button close = AddButton(panel, "GarageDoneButton", "DONE", UiAnchor.BottomCenter, new Vector2(0f, 36f), new Vector2(340f, 90f));
 
             GaragePanelView view = host.gameObject.AddComponent<GaragePanelView>();
@@ -238,13 +237,11 @@ namespace MautKaKuva.EditorTools
             SerializedUtil.SetReference(so, "closeButton", close);
             SerializedUtil.SetReferences(so, "colorMarks", colorMarks);
             SerializedUtil.SetReferences(so, "stickerMarks", stickerMarks);
-            SerializedUtil.SetReferences(so, "trailButtons", trailButtons);
-            SerializedUtil.SetReferences(so, "trailMarks", trailMarks);
             SerializedUtil.Apply(so);
             return view;
         }
 
-        private static Sprite[] LoadStickerSprites()
+        internal static Sprite[] LoadStickerSprites()
         {
             string[] paths = StickerArt.Paths;
             Sprite[] sprites = new Sprite[paths.Length];
@@ -315,28 +312,6 @@ namespace MautKaKuva.EditorTools
                     Text none = UiFactory.AddText(buttons[i].transform, "None", "NONE", 22, TextAnchor.MiddleCenter);
                     UiFactory.Stretch(none.rectTransform);
                 }
-            }
-
-            return buttons;
-        }
-
-        private static Button[] BuildTrailRows(Transform panel, out GameObject[] marks)
-        {
-            int count = MautKaKuva.Persistence.CarPalette.TrailCount;
-            Button[] buttons = new Button[count];
-            marks = new GameObject[count];
-            Data.TrailCatalog catalog = AssetDatabase.LoadAssetAtPath<Data.TrailCatalog>(ProjectPaths.Data + "/TrailCatalog.asset");
-            AddCentered(panel, "TrailCaption", "TRAIL", 34, UiAnchor.Center, new Vector2(255f, -145f), new Vector2(400f, 44f));
-
-            for (int i = 0; i < count; i++)
-            {
-                int row = i / 6;
-                int column = i % 6;
-                Vector2 position = new Vector2(-30f + column * 128f, -215f - row * 105f);
-                Color color = i == 0 || catalog == null ? new Color(0.3f, 0.33f, 0.38f) : catalog.Colors[i - 1] * 0.8f;
-                buttons[i] = BuildSwatch(panel, "Trail" + i, position, color, out marks[i]);
-                Text label = UiFactory.AddText(buttons[i].transform, "Label", i == 0 ? "NONE" : catalog.Names[i - 1], 18, TextAnchor.MiddleCenter);
-                UiFactory.Stretch(label.rectTransform);
             }
 
             return buttons;
@@ -486,6 +461,46 @@ namespace MautKaKuva.EditorTools
             SerializedUtil.SetReference(so, "detailText", detail);
             SerializedUtil.SetReference(so, "rematchButton", rematch);
             SerializedUtil.SetReference(so, "menuButton", menu);
+            SerializedUtil.Apply(so);
+            return view;
+        }
+
+        public static void BuildPause(Transform parent)
+        {
+            Button pause = UiFactory.AddButton(parent, "PauseButton", "II", 44, UiTheme.SteelLight);
+            UiFactory.Place((RectTransform)pause.transform, UiAnchor.TopRight, new Vector2(-30f, -30f), new Vector2(110f, 96f));
+            RectTransform host = UiFactory.CreateRect("PausePanel", parent);
+            UiFactory.Stretch(host);
+            RectTransform root = CreateDimmedRoot(host);
+            RectTransform panel = CreatePanel(root, new Vector2(700f, 700f));
+            AddCentered(panel, "TitleText", "PAUSED", 64, UiAnchor.TopCenter, new Vector2(0f, -40f), new Vector2(600f, 84f));
+            Button resume = AddButton(panel, "ResumeButton", "RESUME", UiAnchor.TopCenter, new Vector2(0f, -170f), new Vector2(480f, 110f));
+            Button restart = AddSmallButton(panel, "RestartButton", "RESTART", UiAnchor.TopCenter, new Vector2(0f, -320f), new Vector2(480f, 100f));
+            Button menu = AddSmallButton(panel, "PauseMenuButton", "EXIT TO MENU", UiAnchor.TopCenter, new Vector2(0f, -450f), new Vector2(480f, 100f));
+            PauseController controller = host.gameObject.AddComponent<PauseController>();
+            SerializedObject so = SerializedUtil.Open(controller);
+            SerializedUtil.SetReference(so, "root", root.gameObject);
+            SerializedUtil.SetReference(so, "pauseButton", pause);
+            SerializedUtil.SetReference(so, "resumeButton", resume);
+            SerializedUtil.SetReference(so, "restartButton", restart);
+            SerializedUtil.SetReference(so, "menuButton", menu);
+            SerializedUtil.Apply(so);
+        }
+
+        public static QuitPanelView BuildQuit(Transform parent)
+        {
+            RectTransform host = UiFactory.CreateRect("QuitPanel", parent);
+            UiFactory.Stretch(host);
+            RectTransform root = CreateDimmedRoot(host);
+            RectTransform panel = CreatePanel(root, new Vector2(760f, 420f));
+            AddCentered(panel, "TitleText", "EXIT GAME?", 60, UiAnchor.TopCenter, new Vector2(0f, -50f), new Vector2(660f, 84f));
+            Button yes = AddButton(panel, "QuitYesButton", "EXIT", UiAnchor.BottomCenter, new Vector2(-180f, 50f), new Vector2(300f, 110f));
+            Button no = AddButton(panel, "QuitNoButton", "STAY", UiAnchor.BottomCenter, new Vector2(180f, 50f), new Vector2(300f, 110f));
+            QuitPanelView view = host.gameObject.AddComponent<QuitPanelView>();
+            SerializedObject so = SerializedUtil.Open(view);
+            SerializedUtil.SetReference(so, "root", root.gameObject);
+            SerializedUtil.SetReference(so, "yesButton", yes);
+            SerializedUtil.SetReference(so, "noButton", no);
             SerializedUtil.Apply(so);
             return view;
         }

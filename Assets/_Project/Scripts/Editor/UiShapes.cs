@@ -47,6 +47,116 @@ namespace MautKaKuva.EditorTools
             return a * a * a - x * x * y * y * y <= 0f;
         }
 
+        private static bool InsidePolygon(Vector2 p, Vector2[] points)
+        {
+            bool inside = false;
+
+            for (int i = 0, j = points.Length - 1; i < points.Length; j = i++)
+            {
+                bool crosses = (points[i].y > p.y) != (points[j].y > p.y);
+
+                if (crosses && p.x < (points[j].x - points[i].x) * (p.y - points[i].y) / (points[j].y - points[i].y) + points[i].x)
+                {
+                    inside = !inside;
+                }
+            }
+
+            return inside;
+        }
+
+        private static float DistanceToPolygon(Vector2 p, Vector2[] points)
+        {
+            float best = float.MaxValue;
+
+            for (int i = 0, j = points.Length - 1; i < points.Length; j = i++)
+            {
+                Vector2 closest = MautKaKuva.Simulation.HullGeometry.ClosestOnSegment(points[j], points[i], p);
+                best = Mathf.Min(best, (p - closest).magnitude);
+            }
+
+            return best;
+        }
+
+        private static bool Poly(Vector2 p, Vector2[] points, float dilate)
+        {
+            return InsidePolygon(p, points) || (dilate > 0f && DistanceToPolygon(p, points) < dilate);
+        }
+
+        private static readonly Vector2[] BoltPoints = { new Vector2(-12f, 58f), new Vector2(26f, 58f), new Vector2(6f, 14f), new Vector2(34f, 14f), new Vector2(-24f, -60f), new Vector2(-6f, -8f), new Vector2(-34f, -8f) };
+        private static readonly Vector2[] ShieldPoints = { new Vector2(-40f, 52f), new Vector2(40f, 52f), new Vector2(40f, 2f), new Vector2(0f, -60f), new Vector2(-40f, 2f) };
+        private static readonly Vector2[] BladePoints = { new Vector2(-16f, -34f), new Vector2(16f, -34f), new Vector2(0f, 60f) };
+        private static readonly Vector2[] BulletTip = { new Vector2(-17f, 14f), new Vector2(17f, 14f), new Vector2(0f, 58f) };
+        private static readonly Vector2[] DashA = { new Vector2(-46f, 52f), new Vector2(-6f, 4f), new Vector2(-46f, -44f), new Vector2(-30f, -44f), new Vector2(10f, 4f), new Vector2(-30f, 52f) };
+        private static readonly Vector2[] DashB = { new Vector2(2f, 52f), new Vector2(42f, 4f), new Vector2(2f, -44f), new Vector2(18f, -44f), new Vector2(58f, 4f), new Vector2(18f, 52f) };
+
+        public static bool Bolt(Vector2 p, float dilate) { return Poly(p, BoltPoints, dilate); }
+
+        public static bool ShieldIcon(Vector2 p, float dilate)
+        {
+            if (Poly(p, ShieldPoints, dilate))
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        public static bool Blade(Vector2 p, float dilate)
+        {
+            bool guard = Mathf.Abs(p.x) < 34f + dilate && Mathf.Abs(p.y + 40f) < 7f + dilate;
+            bool grip = Mathf.Abs(p.x) < 6f + dilate && p.y < -40f + dilate && p.y > -62f - dilate;
+            return Poly(p, BladePoints, dilate) || guard || grip;
+        }
+
+        public static bool Bullet(Vector2 p, float dilate)
+        {
+            bool body = Mathf.Abs(p.x) < 17f + dilate && p.y > -50f - dilate && p.y < 14f + dilate;
+            bool band = Mathf.Abs(p.x) < 21f + dilate && Mathf.Abs(p.y + 38f) < 6f + dilate;
+            return body || band || Poly(p, BulletTip, dilate);
+        }
+
+        public static bool Dash(Vector2 p, float dilate) { return Poly(p, DashA, dilate) || Poly(p, DashB, dilate); }
+
+        public static bool Snowflake(Vector2 p, float dilate)
+        {
+            float width = 6f + dilate;
+
+            for (int i = 0; i < 3; i++)
+            {
+                float angle = i * 60f * Mathf.Deg2Rad;
+                Vector2 axis = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                float along = Vector2.Dot(p, axis);
+                float across = Mathf.Abs(p.x * -axis.y + p.y * axis.x);
+
+                if (Mathf.Abs(along) < 56f + dilate && across < width)
+                {
+                    return true;
+                }
+            }
+
+            return p.magnitude < 16f + dilate;
+        }
+
+        public static bool Flame(Vector2 p, float dilate)
+        {
+            bool bulb = (p - new Vector2(0f, -14f)).magnitude < 34f + dilate;
+            Vector2[] tip = { new Vector2(-28f, -4f), new Vector2(28f, -4f), new Vector2(4f, 60f) };
+            return bulb || Poly(p, tip, dilate);
+        }
+
+        public static bool Bomb(Vector2 p, float dilate)
+        {
+            bool body = (p - new Vector2(0f, -10f)).magnitude < 38f + dilate;
+            bool fuse = Mathf.Abs(p.x - 16f) < 6f + dilate && p.y > 22f - dilate && p.y < 46f + dilate;
+            bool spark = (p - new Vector2(22f, 52f)).magnitude < 9f + dilate;
+            return body || fuse || spark;
+        }
+
+        public static bool Plus(Vector2 p, float dilate)
+        {
+            return (Mathf.Abs(p.x) < 12f + dilate && Mathf.Abs(p.y) < 50f + dilate) || (Mathf.Abs(p.y) < 12f + dilate && Mathf.Abs(p.x) < 50f + dilate);
+        }
+
         public static bool Crosshair(Vector2 point, float dilate)
         {
             float distance = point.magnitude;
@@ -59,6 +169,14 @@ namespace MautKaKuva.EditorTools
             bool vertical = Mathf.Abs(point.x) < 4f + dilate && Mathf.Abs(point.y) > 18f - dilate && Mathf.Abs(point.y) < 56f + dilate;
             bool horizontal = Mathf.Abs(point.y) < 4f + dilate && Mathf.Abs(point.x) > 18f - dilate && Mathf.Abs(point.x) < 56f + dilate;
             return vertical || horizontal;
+        }
+
+        public static bool Arrow(Vector2 point, float dilate)
+        {
+            bool shaft = Mathf.Abs(point.x) < 10f + dilate && point.y > -58f - dilate && point.y < 8f;
+            float headT = Mathf.Clamp01((60f + dilate - point.y) / 52f);
+            bool head = point.y >= 8f - dilate && point.y < 60f + dilate && Mathf.Abs(point.x) < headT * (38f + dilate);
+            return shaft || head;
         }
 
         private const float StarOuter = 58f;

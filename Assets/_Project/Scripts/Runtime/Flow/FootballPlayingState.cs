@@ -25,6 +25,7 @@ namespace MautKaKuva.Flow
 
         public void Enter()
         {
+            PauseState.MatchActive = true;
             finished = false;
             finishedTimer = 0f;
             ICarInputSource input = new PlayerInputSource(session.Controls, session.ControlPreferences, session.CameraRig, false);
@@ -35,6 +36,7 @@ namespace MautKaKuva.Flow
             session.Presenter.Begin(context);
             session.BallPresenter.Begin(context);
             session.CameraRig.SetTarget(session.Presenter.PlayerView.transform);
+            session.CameraRig.SetArenaLimit(session.Match.Context.Config.ArenaRadius);
             session.CameraRig.SetFocus(session.BallPresenter.BallTransform);
             feedback = new FootballFeedback(session.CameraRig, session.Haptics);
             feedback.Begin(context);
@@ -43,6 +45,7 @@ namespace MautKaKuva.Flow
 
         public void Exit()
         {
+            PauseState.MatchActive = false;
             session.Match.Context.Events.MatchEnded -= OnMatchEnded;
             feedback.End();
             session.BallPresenter.End();

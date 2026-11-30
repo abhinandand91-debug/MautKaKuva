@@ -12,8 +12,10 @@ namespace MautKaKuva.EditorTools
 
         public static FootballHudView Build(HudBuilder hud)
         {
-            hud.SlotLabels[0].text = "BOOST";
-            hud.SlotLabels[1].text = "DASH";
+            hud.SlotLabels[0].text = string.Empty;
+            hud.SlotLabels[1].text = string.Empty;
+            SetIcon(hud.SlotIcons[0], "Bolt");
+            SetIcon(hud.SlotIcons[1], "Dash");
             BuildStaticFrames(hud.StaticRoot);
             Text blue = ScoreText(hud.DynamicRoot, "BlueScore", -250f, BlueColor);
             Text orange = ScoreText(hud.DynamicRoot, "OrangeScore", 250f, OrangeColor);
@@ -26,6 +28,13 @@ namespace MautKaKuva.EditorTools
             Image boostFill = BuildBoostFill(hud.DynamicRoot);
             Text boostText = Label(hud.DynamicRoot, "BoostText", "35", 32, UiAnchor.BottomCenter, new Vector2(0f, 40f), new Vector2(300f, 44f));
             return AddView(hud, blue, orange, clock, overtime, countdown, banner, boostText, boostFill);
+        }
+
+        private static void SetIcon(Image icon, string name)
+        {
+            icon.sprite = UiSpriteFactory.Load(ProjectPaths.IconPath(name));
+            icon.enabled = true;
+            icon.color = Color.white;
         }
 
         private static void BuildStaticFrames(Transform root)

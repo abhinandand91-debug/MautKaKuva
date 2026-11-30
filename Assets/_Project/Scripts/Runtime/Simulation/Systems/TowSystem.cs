@@ -5,7 +5,7 @@ namespace MautKaKuva.Simulation
 {
     public sealed class TowSystem : ISimulationSystem
     {
-        private const float HeadingFollowSharpness = 10f;
+        private const float FollowSharpness = 40f;
 
         public void Tick(MatchContext context, float deltaTime)
         {
@@ -75,25 +75,13 @@ namespace MautKaKuva.Simulation
         private void Pull(MatchContext context, CarState tower, CarState towed, float deltaTime)
         {
             towed.LastPusherId = tower.Id;
-            Vector2 delta = towed.Position - tower.Position;
-            float distance = delta.magnitude;
-
-            if (distance <= context.Config.RopeLength)
-            {
-                return;
-            }
-
-            Vector2 direction = delta / distance;
-            towed.Position = tower.Position + direction * context.Config.RopeLength;
-            FaceTower(towed, direction, deltaTime);
+            Vector2 behind = tower.Position - AngleUtil.Forward(tower.Heading) * context.Config.RopeLength;
+            float blend = 1f - Mathf.Exp(-FollowSharpness * deltaTime);
+            towed.Position = Vector2.Lerp(towed.Position, behind, blend);
+            towed.Heading = Mathf.LerpAngle(towed.Heading, tower.Heading, blend);
+            towed.Velocity = tower.Velocity;
+            towed.Speed = tower.Speed;
             ArenaBounds.KeepInside(context, towed);
-        }
-
-        private void FaceTower(CarState towed, Vector2 awayFromTower, float deltaTime)
-        {
-            float target = AngleUtil.HeadingOf(-awayFromTower);
-            float blend = 1f - Mathf.Exp(-HeadingFollowSharpness * deltaTime);
-            towed.Heading = Mathf.LerpAngle(towed.Heading, target, blend);
         }
 
         private void AttachNew(MatchContext context)

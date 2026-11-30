@@ -79,7 +79,7 @@ namespace MautKaKuva.Controls
             }
 
             pointerId = eventData.pointerId;
-            ringCenter = ClampToZone(ToVisual(eventData));
+            ringCenter = settings.FixedBase ? RestPosition() : ClampToZone(ToVisual(eventData));
             knobOffset = Vector2.zero;
             Value = Vector2.zero;
             haptics.Pulse(HapticKind.Tick);

@@ -83,8 +83,8 @@ namespace MautKaKuva.Simulation
 
         private void SpawnProjectile(MatchContext context, CarState car, WeaponData data)
         {
-            Vector2 direction = AngleUtil.Forward(car.Heading);
-            Vector2 muzzle = car.Position + direction * (car.Radius + car.HalfSegment + 0.4f);
+            Vector2 direction = TurretGeometry.Direction(car);
+            Vector2 muzzle = TurretGeometry.Muzzle(car);
             float freezeSeconds = data.Kind == WeaponKind.Freeze ? data.Duration : 0f;
             int id = context.NextId();
             ProjectileState projectile = new ProjectileState(id, car, muzzle, direction, data.ProjectileSpeed, data.DamagePercent, data.Range, freezeSeconds);

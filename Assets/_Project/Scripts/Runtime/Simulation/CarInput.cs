@@ -6,6 +6,8 @@ namespace MautKaKuva.Simulation
         public float Throttle;
         public bool Slot0;
         public bool Slot1;
+        public bool HasAim;
+        public int AimTargetId;
 
         public void SetSlot(int slotIndex, bool held)
         {

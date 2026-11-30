@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace MautKaKuva.Presentation
 {
     [DefaultExecutionOrder(200)]
-    public sealed class CameraRig : MonoBehaviour, ICameraYaw
+    public sealed class CameraRig : MonoBehaviour, ICameraYaw, ICameraImpact, ICameraBoost
     {
         [SerializeField] private Camera controlledCamera;
         [SerializeField] private CameraProfileData[] profiles;
@@ -15,6 +15,7 @@ namespace MautKaKuva.Presentation
         [SerializeField] private int startProfileIndex = 2;
         [SerializeField] private Text profileLabel;
 
+        private const string LockedProfileName = "Chase Close";
         private const float PlayerScreenBias = 2.2f;
         private const float FirstPersonTurnSharpness = 14f;
 
@@ -29,13 +30,17 @@ namespace MautKaKuva.Presentation
         private Vector3 velocity;
         private Vector3 lookAhead;
         private float speed01;
+        private float boostTarget;
+        private float boost01;
         private float fovPunch;
 
         private CameraProfileData Profile => profiles[profileIndex];
 
         public CameraFeelData Feel => feel;
 
-        public float Yaw => controlledCamera.transform.eulerAngles.y;
+        public float Yaw => UsesCarFrame ? target.eulerAngles.y : controlledCamera.transform.eulerAngles.y;
+
+        private bool UsesCarFrame => target != null && (Profile.RotatesWithCar || Profile.BallCam || Profile.FirstPerson);
 
         private void Awake()
         {
@@ -46,12 +51,35 @@ namespace MautKaKuva.Presentation
             }
 
             profileIndex = Mathf.Clamp(startProfileIndex, 0, profiles.Length - 1);
+            LockToChaseCamera();
             ShowProfileName();
+        }
+
+        public bool IsLocked { get; private set; }
+
+        private void LockToChaseCamera()
+        {
+            for (int i = 0; i < profiles.Length; i++)
+            {
+                if (profiles[i] != null && profiles[i].DisplayName == LockedProfileName)
+                {
+                    profileIndex = i;
+                    IsLocked = true;
+                    return;
+                }
+            }
         }
 
         private void OnDisable()
         {
             Time.timeScale = 1f;
+        }
+
+        public float BoostAmount => boost01;
+
+        public void SetBoost(float amount)
+        {
+            boostTarget = Mathf.Clamp01(amount);
         }
 
         public void SetTarget(Transform newTarget)
@@ -67,6 +95,11 @@ namespace MautKaKuva.Presentation
 
         public void CycleProfile()
         {
+            if (IsLocked)
+            {
+                return;
+            }
+
             profileIndex = (profileIndex + 1) % profiles.Length;
             ShowProfileName();
             SnapToTarget();
@@ -120,7 +153,7 @@ namespace MautKaKuva.Presentation
         private void StepHitStop()
         {
             hitStop.Step(Time.unscaledDeltaTime);
-            Time.timeScale = hitStop.TimeScale;
+            Time.timeScale = MautKaKuva.Flow.PauseState.IsPaused ? 0f : hitStop.TimeScale;
         }
 
         private void UpdateSpeedFeel(float dt)
@@ -128,6 +161,7 @@ namespace MautKaKuva.Presentation
             Vector3 flat = new Vector3(velocity.x, 0f, velocity.z);
             float targetSpeed01 = Mathf.Clamp01(flat.magnitude / feel.SpeedForMaxEffect);
             speed01 = MathUtil.ExpApproach(speed01, targetSpeed01, feel.SpeedSharpness, dt);
+            boost01 = MathUtil.ExpApproach(boost01, boostTarget, feel.BoostSharpness, dt);
             Vector3 targetAhead = flat.normalized * feel.LookAheadDistance * targetSpeed01;
             lookAhead = Vector3.Lerp(lookAhead, targetAhead, Blend(feel.LookAheadSharpness, dt));
         }
@@ -155,7 +189,7 @@ namespace MautKaKuva.Presentation
             float roll = shake.Roll(Time.unscaledTime, feel.ShakeFrequency, feel.ShakeRollDegrees) + BankRoll();
             cam.rotation = look * Quaternion.Euler(0f, 0f, roll);
             cam.position = smoothedPosition + cam.right * offset.x + cam.up * offset.y;
-            controlledCamera.fieldOfView = Profile.FieldOfView + feel.FovKick * speed01 + fovPunch;
+            controlledCamera.fieldOfView = Profile.FieldOfView + feel.FovKick * speed01 + feel.BoostFovKick * boost01 + fovPunch;
         }
 
         private float BankRoll()
@@ -174,6 +208,10 @@ namespace MautKaKuva.Presentation
             return Quaternion.Slerp(cam.rotation, wanted, Blend(FirstPersonTurnSharpness, Time.unscaledDeltaTime));
         }
 
+        private const float ArenaCameraMargin = 2.5f;
+        private const float ArenaCameraLift = 0.6f;
+        private float arenaLimit;
+
         private bool UsesBallCam => Profile.BallCam && focus != null;
 
         private Vector3 BallCamDirection()
@@ -189,9 +227,40 @@ namespace MautKaKuva.Presentation
             return toBall.normalized;
         }
 
+        public void SetArenaLimit(float radius)
+        {
+            arenaLimit = radius;
+        }
+
         private Vector3 DesiredPosition()
         {
-            Vector3 offset = Profile.Offset * (1f + feel.PullBack * speed01);
+            Vector3 wanted = UnclampedDesiredPosition();
+            return Profile.FirstPerson ? wanted : InsideArena(wanted);
+        }
+
+        private Vector3 InsideArena(Vector3 point)
+        {
+            if (arenaLimit <= 0f)
+            {
+                return point;
+            }
+
+            float allowed = arenaLimit - ArenaCameraMargin;
+            Vector2 flat = new Vector2(point.x, point.z);
+            float excess = flat.magnitude - allowed;
+
+            if (excess <= 0f)
+            {
+                return point;
+            }
+
+            flat = flat.normalized * allowed;
+            return new Vector3(flat.x, point.y + excess * ArenaCameraLift, flat.y);
+        }
+
+        private Vector3 UnclampedDesiredPosition()
+        {
+            Vector3 offset = Profile.Offset * (1f + feel.PullBack * speed01 + feel.BoostPullBack * boost01);
 
             if (UsesBallCam)
             {

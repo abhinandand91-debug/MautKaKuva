@@ -12,12 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 153f8867188af435fba53a23144dfe5e, type: 3}
   m_Name: FootballCarTuning
   m_EditorClassIdentifier: MautKaKuva.Runtime::MautKaKuva.Data.CarTuningData
-  maxSpeed: 15
+  maxSpeed: 13
   reverseFactor: 0.4
   acceleration: 26
   turnRate: 170
   mass: 1.2
-  grip: 8
+  grip: 13
+  maxSteerAngle: 40
+  highSpeedSteerFraction: 0.75
+  wheelBase: 2.3
   coastDeceleration: 6
   brakeFactor: 1.8
   wallBounce: 0.35

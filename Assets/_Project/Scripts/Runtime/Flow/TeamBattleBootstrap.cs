@@ -37,12 +37,12 @@ namespace MautKaKuva.Flow
             MautKaKuva.Vehicles.PlayerPrefsVehicleInventory inventory = new MautKaKuva.Vehicles.PlayerPrefsVehicleInventory();
             session.Inventory = inventory;
             presenter.VehicleCatalog = database.Vehicles;
-            presenter.TrailCatalog = database.Trails;
             presenter.LookStore = new MautKaKuva.Persistence.PlayerPrefsCarLookStore();
             session.LockButton = lockButton;
             session.Minimap = minimap;
             states = new TeamBattleStates(session, machine);
             cameraButton.onClick.AddListener(cameraRig.CycleProfile);
+            cameraButton.gameObject.SetActive(!cameraRig.IsLocked);
             machine.Change(states.Playing);
         }
 

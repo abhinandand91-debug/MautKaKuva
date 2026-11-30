@@ -41,6 +41,14 @@ MonoBehaviour:
   minHitDamage: 2
   hitCooldownSeconds: 0.09
   maxTrauma: 0.8
+  boostPullBack: 0.3
+  boostFovKick: 9
+  boostSharpness: 5
+  fireTrauma: 0.015
+  fireCooldownSeconds: 0.07
+  freezeDealTrauma: 0.1
+  frozenSelfTrauma: 0.25
+  frozenSelfHitStopSeconds: 0.05
   killHitStopSeconds: 0.07
   deathHitStopSeconds: 0.14
   hitStopTimeScale: 0.05

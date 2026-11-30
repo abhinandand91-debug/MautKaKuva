@@ -13,6 +13,7 @@ namespace MautKaKuva.Simulation
         public event Action<CarState> PlayerRespawned;
         public event Action<ProjectileState> ProjectileSpawned;
         public event Action<ProjectileState> ProjectileRemoved;
+        public event Action<ProjectileState, CarState, ProjectileOutcome> ProjectileHit;
         public event Action<BombState> BombSpawned;
         public event Action<BombState> BombRemoved;
         public event Action<PadState, CarState> PadKillStarted;
@@ -87,6 +88,11 @@ namespace MautKaKuva.Simulation
         public void RaiseProjectileSpawned(ProjectileState projectile)
         {
             ProjectileSpawned?.Invoke(projectile);
+        }
+
+        public void RaiseProjectileHit(ProjectileState projectile, CarState car, ProjectileOutcome outcome)
+        {
+            ProjectileHit?.Invoke(projectile, car, outcome);
         }
 
         public void RaiseProjectileRemoved(ProjectileState projectile)

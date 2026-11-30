@@ -10,6 +10,13 @@ namespace MautKaKuva.Controls
         private const float SlideGain = 0.12f;
         private const float MaxSlideCorrection = 0.35f;
         private const float HighSpeedSteerLoss = 0.25f;
+        private const float FullThrottlePush = 0.4f;
+        private const float EasyTurnAngle = 60f;
+        private const float SharpTurnThrottle = 0.7f;
+        private const float ReverseAngle = 120f;
+        private const float ReverseSpeedLimit = 2f;
+        private const float ReverseThrottle = 0.8f;
+        private const float DirectionYawDamping = 0.22f;
         private const float SpinThreshold = 1.4f;
         private const float SpinGain = 0.5f;
         private const float MaxSpinCorrection = 0.55f;
@@ -21,7 +28,7 @@ namespace MautKaKuva.Controls
             return new Vector2(Mathf.Clamp(steer, -1f, 1f), stick.y);
         }
 
-        public static Vector2 Direction(Vector2 stick, float heading, float cameraYaw, float lateralSpeed, float assist)
+        public static Vector2 Direction(Vector2 stick, float heading, float cameraYaw, float lateralSpeed, float assist, float yawRate = 0f, float forwardSpeed = 0f)
         {
             float magnitude = Mathf.Clamp01(stick.magnitude);
 
@@ -32,8 +39,27 @@ namespace MautKaKuva.Controls
 
             float desired = cameraYaw + AngleUtil.HeadingOf(stick);
             float delta = Mathf.DeltaAngle(heading, desired);
-            float steer = Mathf.Clamp(delta / FullLockAngle, -1f, 1f) + SlideCorrection(lateralSpeed, assist);
-            return new Vector2(Mathf.Clamp(steer, -1f, 1f), magnitude * ThrottleFor(delta));
+
+            if (Mathf.Abs(delta) > ReverseAngle && forwardSpeed < ReverseSpeedLimit)
+            {
+                return Reverse(stick, heading, desired, magnitude);
+            }
+
+            float steer = Mathf.Clamp(delta / FullLockAngle, -1f, 1f) + SlideCorrection(lateralSpeed, assist) - YawDamping(yawRate, delta);
+            return new Vector2(Mathf.Clamp(steer, -1f, 1f), PushToThrottle(magnitude) * ThrottleFor(delta));
+        }
+
+        private static Vector2 Reverse(Vector2 stick, float heading, float desired, float magnitude)
+        {
+            float rearDelta = Mathf.DeltaAngle(heading + 180f, desired);
+            float steer = -Mathf.Clamp(rearDelta / FullLockAngle, -1f, 1f);
+            return new Vector2(steer, -magnitude * ReverseThrottle);
+        }
+
+        private static float YawDamping(float yawRate, float delta)
+        {
+            float closeness = 1f - Mathf.Clamp01(Mathf.Abs(delta) / FullLockAngle);
+            return yawRate * DirectionYawDamping * (0.4f + 0.6f * closeness);
         }
 
         public static float SpinCatch(float yawRate, float steerInput, float assist)
@@ -55,6 +81,11 @@ namespace MautKaKuva.Controls
             return Mathf.Clamp(lateralSpeed * SlideGain * assist, -MaxSlideCorrection, MaxSlideCorrection);
         }
 
+        private static float PushToThrottle(float magnitude)
+        {
+            return Mathf.Clamp01(magnitude / FullThrottlePush);
+        }
+
         private static float ThrottleFor(float delta)
         {
             float off = Mathf.Abs(delta);
@@ -64,7 +95,12 @@ namespace MautKaKuva.Controls
                 return 0.3f;
             }
 
-            return Mathf.Lerp(1f, 0.5f, off / TurnAroundAngle);
+            if (off <= EasyTurnAngle)
+            {
+                return 1f;
+            }
+
+            return Mathf.Lerp(1f, SharpTurnThrottle, (off - EasyTurnAngle) / (TurnAroundAngle - EasyTurnAngle));
         }
     }
 }

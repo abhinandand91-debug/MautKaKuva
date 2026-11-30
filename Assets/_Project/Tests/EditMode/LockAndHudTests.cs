@@ -1,4 +1,5 @@
 using MautKaKuva.Controls;
+using MautKaKuva.Data;
 using MautKaKuva.Persistence;
 using MautKaKuva.Simulation;
 using MautKaKuva.UI;
@@ -125,6 +126,113 @@ namespace MautKaKuva.Tests
             Assert.AreEqual(CarPalette.Colors.Length - 1, look.ColorIndex);
             Assert.AreEqual(0, look.StickerIndex);
             Assert.AreEqual(2, look.WithSticker(2).StickerIndex);
+        }
+
+        [Test]
+        public void AutoLockPicksTheEnemyInFrontAndIgnoresOnesBehind()
+        {
+            MatchContext context = TestData.Context();
+            CarState player = TestData.Car(context, CarTeam.Player, Vector2.zero, 100f);
+            context.PlayerCarId = player.Id;
+            player.Heading = AngleUtil.HeadingOf(Vector2.up);
+            CarState behind = TestData.Car(context, CarTeam.Enemy, new Vector2(0f, -5f), 100f);
+            CarState front = TestData.Car(context, CarTeam.Enemy, new Vector2(2f, 20f), 100f);
+            TargetLock targetLock = new TargetLock();
+
+            targetLock.AutoAcquire(player, context);
+
+            Assert.AreEqual(front.Id, targetLock.TargetId);
+            Assert.AreNotEqual(behind.Id, targetLock.TargetId);
+        }
+
+        [Test]
+        public void AutoLockKeepsTheCurrentTargetWhileItIsValid()
+        {
+            MatchContext context = Setup(out CarState player, out CarState near, out CarState far);
+            player.Heading = AngleUtil.HeadingOf(Vector2.up);
+            TargetLock targetLock = new TargetLock();
+            targetLock.Cycle(player, context);
+            targetLock.Cycle(player, context);
+
+            targetLock.AutoAcquire(player, context);
+
+            Assert.AreEqual(far.Id, targetLock.TargetId);
+        }
+
+        [Test]
+        public void FiringWithALockSendsTheProjectileAtTheTarget()
+        {
+            MatchContext context = TestData.Context();
+            CarState player = TestData.Car(context, CarTeam.Player, Vector2.zero, 100f);
+            context.PlayerCarId = player.Id;
+            player.Heading = AngleUtil.HeadingOf(Vector2.up);
+            CarState enemy = TestData.Car(context, CarTeam.Enemy, new Vector2(12f, 20f), 100f);
+            WeaponData data = ScriptableObject.CreateInstance<WeaponData>();
+            UnityEditor.SerializedObject so = new UnityEditor.SerializedObject(data);
+            so.FindProperty("kind").enumValueIndex = (int)WeaponKind.Projectile;
+            so.FindProperty("ammo").intValue = 10;
+            so.FindProperty("range").floatValue = 40f;
+            so.FindProperty("projectileSpeed").floatValue = 30f;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            player.Weapons.Add(new EquippedWeapon(data));
+            player.Input.Slot0 = true;
+            player.Input.HasAim = true;
+            player.Input.AimTargetId = enemy.Id;
+
+            TurretSystem turret = new TurretSystem();
+
+            for (int i = 0; i < 60; i++)
+            {
+                turret.Tick(context, 0.02f);
+            }
+
+            new WeaponSystem().Tick(context, 0.02f);
+
+            Assert.AreEqual(1, context.Projectiles.Count);
+            Vector2 direction = context.Projectiles[0].Direction;
+            Assert.Greater(direction.x, 0.3f);
+        }
+
+        [Test]
+        public void LockDoesNotFlipBetweenNearlyEqualEnemies()
+        {
+            MatchContext context = TestData.Context();
+            CarState player = TestData.Car(context, CarTeam.Player, Vector2.zero, 100f);
+            context.PlayerCarId = player.Id;
+            player.Heading = AngleUtil.HeadingOf(Vector2.up);
+            CarState first = TestData.Car(context, CarTeam.Enemy, new Vector2(0f, 15f), 100f);
+            CarState second = TestData.Car(context, CarTeam.Enemy, new Vector2(1f, 14.5f), 100f);
+            TargetLock targetLock = new TargetLock();
+            targetLock.AutoAcquire(player, context);
+            int chosen = targetLock.TargetId;
+
+            for (int i = 0; i < 200; i++)
+            {
+                targetLock.Refine(player, context, 0.02f);
+            }
+
+            Assert.AreEqual(chosen, targetLock.TargetId);
+        }
+
+        [Test]
+        public void LockSwitchesWhenAnotherEnemyIsClearlyBetter()
+        {
+            MatchContext context = TestData.Context();
+            CarState player = TestData.Car(context, CarTeam.Player, Vector2.zero, 100f);
+            context.PlayerCarId = player.Id;
+            player.Heading = AngleUtil.HeadingOf(Vector2.up);
+            CarState far = TestData.Car(context, CarTeam.Enemy, new Vector2(0f, 35f), 100f);
+            TargetLock targetLock = new TargetLock();
+            targetLock.AutoAcquire(player, context);
+            CarState close = TestData.Car(context, CarTeam.Enemy, new Vector2(0f, 8f), 100f);
+
+            for (int i = 0; i < 100; i++)
+            {
+                targetLock.Refine(player, context, 0.02f);
+            }
+
+            Assert.AreEqual(close.Id, targetLock.TargetId);
+            Assert.AreNotEqual(far.Id, targetLock.TargetId);
         }
     }
 }

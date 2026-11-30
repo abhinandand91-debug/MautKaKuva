@@ -6,13 +6,14 @@ namespace MautKaKuva.Presentation
 {
     public sealed class CameraImpulses
     {
-        private readonly CameraRig rig;
+        private readonly ICameraImpact rig;
         private readonly CameraFeelData feel;
         private MatchContext context;
         private float lastHitTime = -10f;
         private float lastCollisionTime = -10f;
+        private float lastFireTime = -10f;
 
-        public CameraImpulses(CameraRig rig, CameraFeelData feel)
+        public CameraImpulses(ICameraImpact rig, CameraFeelData feel)
         {
             this.rig = rig;
             this.feel = feel;
@@ -27,6 +28,9 @@ namespace MautKaKuva.Presentation
             context.Events.TowStarted += OnTowStarted;
             context.Events.CarsCollided += OnCarsCollided;
             context.Events.TetherBroken += OnTetherBroken;
+            context.Events.ProjectileSpawned += OnProjectileSpawned;
+            context.Events.ProjectileHit += OnProjectileHit;
+            context.Events.CarFrozen += OnCarFrozen;
         }
 
         public void End()
@@ -37,7 +41,40 @@ namespace MautKaKuva.Presentation
             context.Events.TowStarted -= OnTowStarted;
             context.Events.CarsCollided -= OnCarsCollided;
             context.Events.TetherBroken -= OnTetherBroken;
+            context.Events.ProjectileSpawned -= OnProjectileSpawned;
+            context.Events.ProjectileHit -= OnProjectileHit;
+            context.Events.CarFrozen -= OnCarFrozen;
             rig.CancelHitStop();
+        }
+
+        private void OnProjectileSpawned(ProjectileState projectile)
+        {
+            if (projectile.OwnerId != context.PlayerCarId || Time.unscaledTime - lastFireTime < feel.FireCooldownSeconds)
+            {
+                return;
+            }
+
+            lastFireTime = Time.unscaledTime;
+            rig.Impact(feel.FireTrauma, 0f);
+        }
+
+        private void OnProjectileHit(ProjectileState projectile, CarState victim, ProjectileOutcome outcome)
+        {
+            if (outcome == ProjectileOutcome.Frozen && projectile.OwnerId == context.PlayerCarId)
+            {
+                rig.Impact(feel.FreezeDealTrauma, 0f);
+            }
+        }
+
+        private void OnCarFrozen(CarState car)
+        {
+            if (car.Id != context.PlayerCarId)
+            {
+                return;
+            }
+
+            rig.Impact(feel.FrozenSelfTrauma, feel.ImpactFovPunch * 0.6f);
+            rig.HitStop(feel.FrozenSelfHitStopSeconds);
         }
 
         private void OnDamageDealt(CarState car, float amount, int attackerId)

@@ -119,7 +119,7 @@ namespace MautKaKuva.EditorTools
 
             SpriteRenderer sticker = AddSticker(root.transform);
             Transform captureRing = AddCaptureRing(root.transform);
-            Transform trailAnchor = AddTrailAnchor(root.transform, custom != null ? custom.FrontZ : 1.9f);
+            Transform turnArrow = AddTurnArrow(root.transform, out SpriteRenderer turnArrowSprite);
             float frontZ = custom != null ? custom.FrontZ : 2.0f;
             float gunHeight = custom != null ? custom.GunHeight : (model == null ? 1.3f : 1.1f);
             GameObject blade;
@@ -137,6 +137,7 @@ namespace MautKaKuva.EditorTools
                 gun.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             }
 
+            TurretMount turretMount = AddTurretMount(gun);
             GameObject boost = PrimitiveFactory.Create(PrimitiveType.Sphere, root.transform, "BoostFlame", new Vector3(0f, 0.6f, -(frontZ - 0.1f)), new Vector3(0.7f, 0.7f, 0.9f), boostMaterial);
             Material fireMaterial = MaterialFactory.GetOrCreate("FlameFire", new Color(1f, 0.4f, 0.05f));
             Material bubbleMaterial = MaterialFactory.GetOrCreateTransparent("ShieldBubble", new Color(0.3f, 0.7f, 1f, 0.3f));
@@ -151,7 +152,7 @@ namespace MautKaKuva.EditorTools
             TrailRenderer[] skids = CarArtBuilder.AddSkids(root.transform, model != null || custom != null);
             HealthBarParts health = HealthBarBuilder.Add(root.transform, Mathf.Max(2.5f, top + 0.7f));
             LockMarker lockMarker = LockMarkerBuilder.Add(root.transform);
-            WireCar(root, hull, cabin, tinted, new[] { blade, gun, boost, flame, shield }, dust, sparks, timer, skids, health, model, lockMarker, sticker, captureRing, custom, trailAnchor);
+            WireCar(root, hull, cabin, tinted, new[] { blade, gun, boost, flame, shield }, dust, sparks, timer, skids, health, model, lockMarker, sticker, captureRing, custom, turnArrow, turnArrowSprite, turretMount);
             Save(root, path);
         }
 
@@ -168,12 +169,28 @@ namespace MautKaKuva.EditorTools
             return sprites;
         }
 
-        private static Transform AddTrailAnchor(Transform car, float frontZ)
+        private static TurretMount AddTurretMount(GameObject gun)
         {
-            GameObject go = new GameObject("TrailAnchor");
-            go.transform.SetParent(car, false);
-            go.transform.localPosition = new Vector3(0f, 0.55f, -frontZ * 0.9f);
-            return go.transform;
+            TurretMount mount = gun.AddComponent<TurretMount>();
+            SerializedObject so = SerializedUtil.Open(mount);
+            SerializedUtil.SetReference(so, "pivot", gun.transform);
+            SerializedUtil.Apply(so);
+            return mount;
+        }
+
+        private static Transform AddTurnArrow(Transform car, out SpriteRenderer sprite)
+        {
+            GameObject pivot = new GameObject("TurnArrow");
+            pivot.transform.SetParent(car, false);
+            pivot.transform.localPosition = new Vector3(0f, 0.09f, 0f);
+            GameObject visual = new GameObject("Arrow", typeof(SpriteRenderer));
+            visual.transform.SetParent(pivot.transform, false);
+            visual.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            sprite = visual.GetComponent<SpriteRenderer>();
+            sprite.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ProjectPaths.TurnArrowSprite);
+            sprite.color = new Color(1f, 1f, 1f, 0.8f);
+            pivot.SetActive(false);
+            return pivot.transform;
         }
 
         private static Transform AddCaptureRing(Transform car)
@@ -249,7 +266,7 @@ namespace MautKaKuva.EditorTools
             }
         }
 
-        private static void WireCar(GameObject root, GameObject hull, GameObject cabin, List<Renderer> extraTints, GameObject[] visuals, ParticleSystem dust, ParticleSystem sparks, FreezeTimerParts timer, TrailRenderer[] skids, HealthBarParts health, CarModelParts model, LockMarker lockMarker, SpriteRenderer sticker, Transform captureRing, VehicleModelParts custom, Transform trailAnchor)
+        private static void WireCar(GameObject root, GameObject hull, GameObject cabin, List<Renderer> extraTints, GameObject[] visuals, ParticleSystem dust, ParticleSystem sparks, FreezeTimerParts timer, TrailRenderer[] skids, HealthBarParts health, CarModelParts model, LockMarker lockMarker, SpriteRenderer sticker, Transform captureRing, VehicleModelParts custom, Transform turnArrow, SpriteRenderer turnArrowSprite, TurretMount turretMount)
         {
             CarView view = root.AddComponent<CarView>();
             SerializedObject so = SerializedUtil.Open(view);
@@ -281,7 +298,9 @@ namespace MautKaKuva.EditorTools
             SerializedUtil.SetReference(so, "lockMarker", lockMarker);
             SerializedUtil.SetReference(so, "stickerRenderer", sticker);
             SerializedUtil.SetReference(so, "captureRing", captureRing);
-            SerializedUtil.SetReference(so, "trailAnchor", trailAnchor);
+            SerializedUtil.SetReference(so, "turnArrow", turnArrow);
+            SerializedUtil.SetReference(so, "turret", turretMount);
+            SerializedUtil.SetReference(so, "turnArrowSprite", turnArrowSprite);
             SerializedUtil.SetReferences(so, "stickerSprites", LoadStickers());
             SerializedUtil.SetReference(so, "healthRoot", health.Root);
             SerializedUtil.SetReference(so, "healthFill", health.Fill);

@@ -58,10 +58,14 @@ namespace MautKaKuva.Tests
             system.Tick(context, Step);
 
             player.Position = new Vector2(0f, -10f);
-            system.Tick(context, Step);
+
+            for (int i = 0; i < 60; i++)
+            {
+                system.Tick(context, Step);
+            }
 
             float distance = (enemy.Position - player.Position).magnitude;
-            Assert.AreEqual(context.Config.RopeLength, distance, 0.01f);
+            Assert.AreEqual(context.Config.RopeLength, distance, 0.05f);
         }
 
         [Test]
@@ -127,6 +131,30 @@ namespace MautKaKuva.Tests
             new TowSystem().Tick(context, Step);
 
             Assert.AreEqual(player.Id, enemy.TowingId);
+        }
+
+        [Test]
+        public void TowedCarRidesBehindTheTowerWithoutSlowingIt()
+        {
+            MatchContext context = TestData.Context();
+            CarState player = TestData.Car(context, CarTeam.Player, Vector2.zero, 100f);
+            CarState enemy = TestData.Car(context, CarTeam.Enemy, new Vector2(0f, 3f), 100f);
+            enemy.Phase = CarPhase.Frozen;
+            TowSystem system = new TowSystem();
+            system.Tick(context, Step);
+            player.Heading = 90f;
+            player.Velocity = new Vector2(8f, 0f);
+
+            for (int i = 0; i < 100; i++)
+            {
+                player.Position += player.Velocity * Step;
+                system.Tick(context, Step);
+            }
+
+            Vector2 behind = player.Position - MautKaKuva.Utils.AngleUtil.Forward(player.Heading) * context.Config.RopeLength;
+            Assert.Less((enemy.Position - behind).magnitude, 0.3f);
+            Assert.AreEqual(1f, player.SpeedMultiplier(), 0.001f);
+            Assert.AreEqual(10f, context.Config.FreezeDuration, 0.001f);
         }
     }
 }

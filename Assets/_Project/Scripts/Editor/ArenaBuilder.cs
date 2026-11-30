@@ -12,12 +12,13 @@ namespace MautKaKuva.EditorTools
             float scale = radius / DefaultRadius;
             ArtTextures.EnsureBaked();
             GameObject arena = new GameObject("Arena");
-            Material sand = MaterialFactory.GetOrCreateTextured("ArenaSand", ProjectPaths.FloorTexture, Vector2.one, 0.05f);
+            Material sand = LookPass.Sand != null ? LookPass.Sand : MaterialFactory.GetOrCreateTextured("ArenaSand", ProjectPaths.FloorTexture, Vector2.one, 0.05f);
             Material outer = MaterialFactory.GetOrCreateTextured(scale > 1f ? "OuterGroundWide" : "OuterGround", ProjectPaths.GroundTexture, new Vector2(30f * scale, 30f * scale), 0.02f);
-            Material wall = MaterialFactory.GetOrCreateTextured("ArenaWall", ProjectPaths.WallTexture, Vector2.one, 0.2f);
+            Material wall = LookPass.Concrete != null ? LookPass.Concrete : MaterialFactory.GetOrCreateTextured("ArenaWall", ProjectPaths.WallTexture, Vector2.one, 0.2f);
             PrimitiveFactory.Create(PrimitiveType.Cylinder, arena.transform, "Floor", new Vector3(0f, -0.05f, 0f), new Vector3(radius * 2f, 0.05f, radius * 2f), sand);
             PrimitiveFactory.Create(PrimitiveType.Plane, arena.transform, "OuterGround", new Vector3(0f, -0.2f, 0f), new Vector3(40f * scale, 1f, 40f * scale), outer);
             BuildWalls(arena.transform, wall, radius);
+            ArenaDresser.Build(arena.transform, radius);
             MarkStatic(arena);
         }
 

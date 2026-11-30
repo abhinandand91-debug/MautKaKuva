@@ -11,17 +11,18 @@ namespace MautKaKuva.Simulation
             this.context = context;
         }
 
-        public void Apply(CarState target, float amount, int attackerId)
+        public bool Apply(CarState target, float amount, int attackerId)
         {
             if (!CanBeDamaged(target))
             {
-                return;
+                return false;
             }
 
             amount *= ScaleFor(target, attackerId);
             target.Health = ClampedHealth(target, target.Health - amount);
             target.LastAttackerId = attackerId;
             context.Events.RaiseDamageDealt(target, amount, attackerId);
+            return true;
         }
 
         private float ScaleFor(CarState target, int attackerId)

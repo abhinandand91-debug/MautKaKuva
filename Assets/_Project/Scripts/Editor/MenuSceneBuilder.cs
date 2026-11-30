@@ -31,7 +31,9 @@ namespace MautKaKuva.EditorTools
             Text coins = BuildCoinsLabel(canvas.transform);
             SettingsPanelView panel = PanelBuilder.BuildSettings(canvas.transform);
             VehiclePanelView vehiclePanel = PanelBuilder.BuildVehicles(canvas.transform);
-            AddBootstrap(canvas.gameObject, death, football, team, settings, panel, vehicles, vehiclePanel, coins);
+            Button quit = BuildQuitButton(canvas.transform);
+            QuitPanelView quitPanel = PanelBuilder.BuildQuit(canvas.transform);
+            AddBootstrap(canvas.gameObject, death, football, team, settings, panel, vehicles, vehiclePanel, coins, quit, quitPanel);
             EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), ProjectPaths.MenuScene);
         }
 
@@ -140,6 +142,13 @@ namespace MautKaKuva.EditorTools
             return label;
         }
 
+        private static Button BuildQuitButton(Transform parent)
+        {
+            Button button = UiFactory.AddButton(parent, "QuitButton", "EXIT", 34, UiTheme.SteelLight);
+            UiFactory.Place((RectTransform)button.transform, UiAnchor.TopLeft, new Vector2(40f, -70f), new Vector2(220f, 84f));
+            return button;
+        }
+
         private static Button BuildSettingsButton(Transform parent)
         {
             Button button = UiFactory.AddButton(parent, "SettingsButton", "SETTINGS", 34, UiTheme.SteelLight);
@@ -147,7 +156,7 @@ namespace MautKaKuva.EditorTools
             return button;
         }
 
-        private static void AddBootstrap(GameObject host, ModeCardView death, ModeCardView football, ModeCardView team, Button settings, SettingsPanelView panel, Button vehicles, VehiclePanelView vehiclePanel, Text coins)
+        private static void AddBootstrap(GameObject host, ModeCardView death, ModeCardView football, ModeCardView team, Button settings, SettingsPanelView panel, Button vehicles, VehiclePanelView vehiclePanel, Text coins, Button quit, QuitPanelView quitPanel)
         {
             MenuBootstrap bootstrap = host.AddComponent<MenuBootstrap>();
             SerializedObject so = SerializedUtil.Open(bootstrap);
@@ -159,6 +168,8 @@ namespace MautKaKuva.EditorTools
             SerializedUtil.SetReference(so, "vehiclesButton", vehicles);
             SerializedUtil.SetReference(so, "vehiclePanel", vehiclePanel);
             SerializedUtil.SetReference(so, "coinsLabel", coins);
+            SerializedUtil.SetReference(so, "quitButton", quit);
+            SerializedUtil.SetReference(so, "quitPanel", quitPanel);
             SerializedUtil.SetReference(so, "database", AssetDatabase.LoadAssetAtPath<Data.GameDatabase>(ProjectPaths.Database));
             SerializedUtil.Apply(so);
         }

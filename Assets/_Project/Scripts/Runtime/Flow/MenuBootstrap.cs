@@ -15,6 +15,8 @@ namespace MautKaKuva.Flow
         [SerializeField] private Button vehiclesButton;
         [SerializeField] private VehiclePanelView vehiclePanel;
         [SerializeField] private Text coinsLabel;
+        [SerializeField] private Button quitButton;
+        [SerializeField] private QuitPanelView quitPanel;
         [SerializeField] private MautKaKuva.Data.GameDatabase database;
 
         private void Start()
@@ -33,6 +35,41 @@ namespace MautKaKuva.Flow
             footballCard.Clicked += OpenFootball;
             teamCard.SetLocked(!SceneLoader.Exists(SceneNames.TeamBattle));
             teamCard.Clicked += OpenTeamBattle;
+            quitButton.onClick.AddListener(quitPanel.Show);
+            quitPanel.Confirmed += QuitGame;
+        }
+
+        private void Update()
+        {
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                HandleBack();
+            }
+        }
+
+        private void HandleBack()
+        {
+            if (quitPanel.IsOpen)
+            {
+                quitPanel.Hide();
+            }
+            else if (vehiclePanel.IsOpen)
+            {
+                vehiclePanel.Hide();
+            }
+            else if (settingsPanel.IsOpen)
+            {
+                settingsPanel.Hide();
+            }
+            else
+            {
+                quitPanel.Show();
+            }
+        }
+
+        private void QuitGame()
+        {
+            Application.Quit();
         }
 
         private void OpenWellOfDeath()

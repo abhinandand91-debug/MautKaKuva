@@ -10,6 +10,19 @@ namespace MautKaKuva.Controls
             return Shape(raw, settings.DeadZone, settings.Saturation, settings.ResponseExponent);
         }
 
+        public static Vector2 ToSquare(Vector2 stick)
+        {
+            float largest = Mathf.Max(Mathf.Abs(stick.x), Mathf.Abs(stick.y));
+
+            if (largest < 0.0001f)
+            {
+                return Vector2.zero;
+            }
+
+            float scale = stick.magnitude / largest;
+            return new Vector2(Mathf.Clamp(stick.x * scale, -1f, 1f), Mathf.Clamp(stick.y * scale, -1f, 1f));
+        }
+
         public static Vector2 Shape(Vector2 raw, float deadZone, float saturation, float exponent)
         {
             float magnitude = raw.magnitude;

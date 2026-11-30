@@ -25,4 +25,5 @@ MonoBehaviour:
   duration: 1.5
   cooldown: 5
   speedMultiplier: 1.6
+  accelerationMultiplier: 1.8
   meleeBonus: 0.1

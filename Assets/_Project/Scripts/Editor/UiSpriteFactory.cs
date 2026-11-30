@@ -37,7 +37,22 @@ namespace MautKaKuva.EditorTools
             ShapeBaker.Bake(ProjectPaths.HeartSprite, 128, p => UiShapes.Outlined(UiShapes.Heart(p, 0.9f), UiShapes.Heart(p, 1.05f)), 0f);
             StickerArt.Bake();
             ShapeBaker.Bake(ProjectPaths.StarSprite, 128, p => UiShapes.Outlined(UiShapes.Star(p, 0f), UiShapes.Star(p, 4f)), 0f);
+            ShapeBaker.Bake(ProjectPaths.TurnArrowSprite, 128, p => UiShapes.Outlined(UiShapes.Arrow(p, 0f), UiShapes.Arrow(p, 4f)), 0f);
+            BakeIcon("Bolt", UiShapes.Bolt);
+            BakeIcon("Shield", UiShapes.ShieldIcon);
+            BakeIcon("Blade", UiShapes.Blade);
+            BakeIcon("Bullet", UiShapes.Bullet);
+            BakeIcon("Dash", UiShapes.Dash);
+            BakeIcon("Snowflake", UiShapes.Snowflake);
+            BakeIcon("Flame", UiShapes.Flame);
+            BakeIcon("Bomb", UiShapes.Bomb);
+            BakeIcon("Plus", UiShapes.Plus);
             ShapeBaker.Bake(ProjectPaths.CrosshairSprite, 128, p => UiShapes.Outlined(UiShapes.Crosshair(p, 0f), UiShapes.Crosshair(p, 3.5f)), 0f);
+        }
+
+        private static void BakeIcon(string name, System.Func<Vector2, float, bool> shape)
+        {
+            ShapeBaker.Bake(ProjectPaths.IconPath(name), 128, p => UiShapes.Outlined(shape(p, 0f), shape(p, 4f)), 0f);
         }
 
         public static Sprite Circle()

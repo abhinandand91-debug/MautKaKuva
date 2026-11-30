@@ -34,6 +34,7 @@ namespace MautKaKuva.Flow
             {
                 inputSystem,
                 new CarTimerSystem(),
+                new TurretSystem(),
                 new WeaponSystem(),
                 new FlameSystem(),
                 new MovementSystem(),

@@ -15,6 +15,7 @@ namespace MautKaKuva.Flow
         private MatchHaptics matchHaptics;
         private CameraImpulses cameraImpulses;
         private HintDirector hintDirector;
+        private CombatFeedbackHub combatFeedback;
         private TargetLock targetLock;
         private bool matchFinished;
 
@@ -27,6 +28,7 @@ namespace MautKaKuva.Flow
 
         public void Enter()
         {
+            PauseState.MatchActive = true;
             matchFinished = false;
             session.MatchSeconds = 0f;
             LevelData level = session.Database.Levels.GetLevel(session.SelectedLevel);
@@ -44,12 +46,15 @@ namespace MautKaKuva.Flow
             cameraImpulses.Begin(session.Match.Context);
             hintDirector = new HintDirector(session.HintView, session.HintMemory);
             hintDirector.Begin(session.Match.Context);
+            combatFeedback = CombatFeedbackHub.Create(session.Match.Context, session.Presenter, session.CameraRig);
             session.CameraRig.SetTarget(session.Presenter.PlayerView.transform);
+            session.CameraRig.SetArenaLimit(session.Match.Context.Config.ArenaRadius);
             ShowHud(level);
         }
 
         public void Exit()
         {
+            PauseState.MatchActive = false;
             session.Match.Context.Events.MatchEnded -= OnMatchEnded;
             session.LockButton.Clicked -= OnLockClicked;
             session.Presenter.TargetLock = null;
@@ -57,6 +62,7 @@ namespace MautKaKuva.Flow
             matchHaptics.End();
             cameraImpulses.End();
             hintDirector.End();
+            combatFeedback.End();
             session.Presenter.End();
         }
 
@@ -65,7 +71,10 @@ namespace MautKaKuva.Flow
             MatchContext context = session.Match.Context;
             session.Hud.Refresh(context);
             targetLock.Validate(context.Player, context);
+            targetLock.AutoAcquire(context.Player, context);
+            targetLock.Refine(context.Player, context, Time.deltaTime);
             session.LockButton.SetLocked(targetLock.Active);
+            combatFeedback.NotifyLock(targetLock.Active);
             session.Minimap.Render(context, session.CameraRig.Yaw);
 
             if (matchFinished)

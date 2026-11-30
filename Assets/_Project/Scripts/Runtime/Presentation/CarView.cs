@@ -13,6 +13,18 @@ namespace MautKaKuva.Presentation
         [SerializeField] private WheelAnimator wheels;
         [SerializeField] private GameObject bladeVisual;
         [SerializeField] private GameObject gunVisual;
+        [SerializeField] private TurretMount turret;
+        [SerializeField] private Transform turnArrow;
+        [SerializeField] private SpriteRenderer turnArrowSprite;
+        private const float ArrowMinSpeed = 1.5f;
+        private const float ArrowGain = 1.6f;
+        private const float ArrowMaxAngle = 65f;
+        private const float ArrowSharpness = 16f;
+        private const float ArrowWidth = 2.6f;
+        private const float ArrowMinLength = 3.4f;
+        private const float ArrowMaxLength = 6.5f;
+        private float arrowAngle;
+        private float displayedTurretYaw;
         [SerializeField] private GameObject boostVisual;
         [SerializeField] private GameObject flameVisual;
         [SerializeField] private GameObject shieldVisual;
@@ -22,7 +34,6 @@ namespace MautKaKuva.Presentation
         [SerializeField] private Image freezeFill;
         [SerializeField] private LockMarker lockMarker;
         [SerializeField] private Transform captureRing;
-        [SerializeField] private Transform trailAnchor;
         [SerializeField] private SpriteRenderer stickerRenderer;
         [SerializeField] private Sprite[] stickerSprites;
         [SerializeField] private GameObject healthRoot;
@@ -67,69 +78,10 @@ namespace MautKaKuva.Presentation
         public CarState State => state;
 
         private const float StickerWorldSize = 1.05f;
-        private const float TrailMinSpeed = 2.5f;
-        private GameObject trailPrefab;
-        private GameObject trailInstance;
-        private TrailRenderer[] trails;
         private const float RingSpriteWorldSize = 2.56f;
         private float captureRadius;
 
         public bool ShowHealthBar { get; set; } = true;
-
-        public void SetTrail(GameObject prefab)
-        {
-            if (trailAnchor == null || prefab == trailPrefab)
-            {
-                return;
-            }
-
-            if (trailInstance != null)
-            {
-                Destroy(trailInstance);
-                trailInstance = null;
-                trails = new TrailRenderer[0];
-            }
-
-            trailPrefab = prefab;
-
-            if (prefab == null)
-            {
-                return;
-            }
-
-            trailInstance = Instantiate(prefab, trailAnchor);
-            trailInstance.transform.localPosition = Vector3.zero;
-            trailInstance.transform.localRotation = Quaternion.identity;
-            trails = trailInstance.GetComponentsInChildren<TrailRenderer>();
-        }
-
-        private void UpdateTrail()
-        {
-            if (trails == null || trails.Length == 0)
-            {
-                return;
-            }
-
-            bool moving = state.CanMove && state.Velocity.sqrMagnitude > TrailMinSpeed * TrailMinSpeed;
-
-            for (int i = 0; i < trails.Length; i++)
-            {
-                trails[i].emitting = moving;
-            }
-        }
-
-        private void ClearTrails()
-        {
-            if (trails == null)
-            {
-                return;
-            }
-
-            for (int i = 0; i < trails.Length; i++)
-            {
-                trails[i].Clear();
-            }
-        }
 
         public void SetCaptureRadius(float radius)
         {
@@ -175,6 +127,60 @@ namespace MautKaKuva.Presentation
             }
         }
 
+        public bool ShowTurnArrow { get; set; } = true;
+
+        public float TurretYaw => displayedTurretYaw;
+
+        private void UpdateTurnArrow()
+        {
+            if (turnArrow == null)
+            {
+                return;
+            }
+
+            bool show = ShowTurnArrow && state.CanMove && !state.IsTowed && state.Speed > ArrowMinSpeed;
+
+            if (turnArrow.gameObject.activeSelf != show)
+            {
+                turnArrow.gameObject.SetActive(show);
+            }
+
+            if (!show)
+            {
+                return;
+            }
+
+            float target = Mathf.Clamp(CarDynamics.SteeringAngleDegrees(state, state.Speed) * ArrowGain, -ArrowMaxAngle, ArrowMaxAngle);
+            arrowAngle = Mathf.Lerp(arrowAngle, target, 1f - Mathf.Exp(-ArrowSharpness * Time.deltaTime));
+            turnArrow.localRotation = Quaternion.Euler(0f, arrowAngle, 0f);
+            float speed01 = Mathf.Clamp01(state.Speed / Mathf.Max(0.1f, state.Tuning.MaxSpeed));
+            float length = Mathf.Lerp(ArrowMinLength, ArrowMaxLength, speed01);
+            Vector3 size = turnArrowSprite.sprite.bounds.size;
+            Transform visual = turnArrowSprite.transform;
+            visual.localScale = new Vector3(ArrowWidth / size.x, length / size.y, 1f);
+            visual.localPosition = new Vector3(0f, 0f, state.Radius + state.HalfSegment + 0.6f + length * 0.5f);
+            Color color = state.Team == CarTeam.Enemy ? new Color(1f, 0.3f, 0.25f) : new Color(0.35f, 0.95f, 1f);
+            color.a = Mathf.Lerp(0.6f, 1f, speed01);
+            turnArrowSprite.color = color;
+        }
+
+        private void UpdateTurret(float alpha)
+        {
+            float yaw = Mathf.LerpAngle(state.PreviousTurretYaw, state.TurretYaw, alpha);
+            displayedTurretYaw = yaw;
+
+            if (turret != null)
+            {
+                turret.SetYaw(yaw);
+                return;
+            }
+
+            if (gunVisual != null)
+            {
+                gunVisual.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            }
+        }
+
         public void SetLocked(bool locked)
         {
             if (lockMarker != null)
@@ -192,7 +198,6 @@ namespace MautKaKuva.Presentation
             shownHealthKey = -1;
             SetLocked(false);
             SetSticker(0);
-            SetTrail(null);
             UpdateCaptureRing();
             bladeVisual.SetActive(HasWeapon(car, WeaponKind.Melee));
             gunVisual.SetActive(HasWeapon(car, WeaponKind.Projectile));
@@ -209,8 +214,9 @@ namespace MautKaKuva.Presentation
             UpdateFreezeTimer();
             UpdateHealthBar();
             UpdateCaptureRing();
-            UpdateTrail();
             UpdateSkids();
+            UpdateTurret(alpha);
+            UpdateTurnArrow();
             transform.SetPositionAndRotation(MathUtil.ToWorld(position), Quaternion.Euler(pitch, heading, roll));
             boostVisual.SetActive(state.IsBoosting());
             flameVisual.SetActive(state.IsFiring());
@@ -355,7 +361,29 @@ namespace MautKaKuva.Presentation
             return false;
         }
 
+        private const float HitFlashSeconds = 0.09f;
+        private float hitFlashUntil = -10f;
+
+        public void HitFlash()
+        {
+            hitFlashUntil = Time.time + HitFlashSeconds;
+        }
+
+        public void FireRecoil()
+        {
+            if (turret != null)
+            {
+                turret.Kick();
+            }
+        }
+
         private Color CurrentColor()
+        {
+            Color color = BaseColor();
+            return Time.time < hitFlashUntil ? Color.Lerp(color, Color.white, 0.75f) : color;
+        }
+
+        private Color BaseColor()
         {
             if (state.Phase == CarPhase.Frozen)
             {

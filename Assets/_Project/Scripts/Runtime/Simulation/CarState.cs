@@ -25,6 +25,8 @@ namespace MautKaKuva.Simulation
         public Vector2 PreviousPosition;
         public float Heading;
         public float PreviousHeading;
+        public float TurretYaw;
+        public float PreviousTurretYaw;
         public float Speed;
         public Vector2 Velocity;
         public float Health;
@@ -113,7 +115,7 @@ namespace MautKaKuva.Simulation
 
         public float EffectiveThrottle()
         {
-            return BoostActive ? Mathf.Max(Input.Throttle, 1f) : Input.Throttle;
+            return BoostActive && Input.Throttle > -0.05f ? Mathf.Max(Input.Throttle, 1f) : Input.Throttle;
         }
 
         public float TowAccelScale = 1f;
@@ -121,6 +123,13 @@ namespace MautKaKuva.Simulation
         public float AccelerationFactor()
         {
             float boost = BoostActive ? BoostAccelFactor : 1f;
+            EquippedWeapon boostWeapon = ActiveWeapon(WeaponKind.Boost);
+
+            if (boostWeapon != null)
+            {
+                boost *= boostWeapon.Data.AccelerationMultiplier;
+            }
+
             return boost * TowAccelScale;
         }
 

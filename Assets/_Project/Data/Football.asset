@@ -28,7 +28,7 @@ MonoBehaviour:
   boostMax: 100
   startBoost: 35
   boostUsePerSecond: 34
-  boostSpeedFactor: 1.45
+  boostSpeedFactor: 1.3
   boostAccelFactor: 1.6
   dashCost: 25
   dashSpeed: 9

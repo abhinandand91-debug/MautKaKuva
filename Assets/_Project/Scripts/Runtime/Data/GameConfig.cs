@@ -14,14 +14,14 @@ namespace MautKaKuva.Data
 
         [Header("Freeze And Pads")]
         [SerializeField] private float freezeThresholdFraction = 0.2f;
-        [SerializeField] private float freezeDuration = 6f;
+        [SerializeField] private float freezeDuration = 10f;
         [SerializeField] private float padKillDelay = 1f;
         [SerializeField] private int killScore = 1;
 
         [Header("Towing")]
         [SerializeField] private float ropeLength = 3.4f;
         [SerializeField] private float towAttachRange = 0.5f;
-        [SerializeField, Range(0.3f, 1f)] private float towSpeedFactor = 0.8f;
+        [SerializeField, Range(0.3f, 1f)] private float towSpeedFactor = 1f;
         [SerializeField, Range(0f, 1f)] private float towDropDamageFraction = 0.15f;
         [SerializeField] private float towCooldown = 1.5f;
 

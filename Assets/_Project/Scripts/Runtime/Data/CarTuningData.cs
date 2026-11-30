@@ -17,6 +17,13 @@ namespace MautKaKuva.Data
         [SerializeField] private float brakeFactor = 1.8f;
         [SerializeField, Tooltip("0 = use acceleration x brake factor")] private float brakeDeceleration;
 
+        [Header("Turret")]
+        [SerializeField] private float turretRotationSpeed = 420f;
+        [SerializeField] private float turretSmoothingTime = 0.08f;
+        [SerializeField] private float turretMaxAngle = 55f;
+        [SerializeField] private Vector2 turretMountOffset;
+        [SerializeField] private float turretMuzzleDistance;
+
         [Header("Hull")]
         [SerializeField] private float radius = 1.3f;
         [SerializeField] private float segmentHalfLength;
@@ -80,6 +87,11 @@ namespace MautKaKuva.Data
         public float BrakeDeceleration => brakeDeceleration;
         public float WallBounce => wallBounce;
         public float CarRestitution => carRestitution;
+        public float TurretRotationSpeed => turretRotationSpeed;
+        public float TurretSmoothingTime => turretSmoothingTime;
+        public float TurretMaxAngle => turretMaxAngle;
+        public Vector2 TurretMountOffset => turretMountOffset;
+        public float TurretMuzzleDistance => turretMuzzleDistance;
 
         public CarTuningData Scaled(float speed, float acceleration, float gripScale, float steer, float damageTaken)
         {

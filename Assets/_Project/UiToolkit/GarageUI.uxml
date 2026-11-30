@@ -1,0 +1,26 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="GarageUI.uss" />
+    <ui:VisualElement name="root" class="g-root">
+        <ui:Button name="g-back" text="&lt; BACK" class="g-back" />
+        <ui:VisualElement class="g-coins">
+            <ui:Label text="COINS" class="g-coins-caption" />
+            <ui:Label name="g-coins-label" text="0" class="g-coins-value" />
+        </ui:VisualElement>
+        <ui:VisualElement name="g-list" class="g-list" />
+        <ui:VisualElement class="g-panel">
+            <ui:Label name="g-name" text="VEHICLE" class="g-name" />
+            <ui:Label name="g-desc" text="" class="g-desc" />
+            <ui:Label text="STATS" class="g-section" />
+            <ui:VisualElement name="g-stats" />
+            <ui:Label text="UPGRADES" class="g-section" />
+            <ui:VisualElement name="g-upgrades" />
+            <ui:Button name="g-action" text="SELECT" class="g-action" />
+        </ui:VisualElement>
+        <ui:VisualElement class="g-bottom">
+            <ui:Label text="PAINT" class="g-bottom-caption" />
+            <ui:VisualElement name="g-paint" class="g-swatches" />
+            <ui:Label text="STICKER" class="g-bottom-caption" />
+            <ui:VisualElement name="g-stickers" class="g-swatches" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

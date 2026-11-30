@@ -1,0 +1,71 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="MenuUI.uss" />
+    <ui:VisualElement name="root" class="root">
+        <ui:VisualElement name="main-screen" class="screen">
+            <ui:Label text="MAUT KA KUVA" class="logo" />
+            <ui:Label text="SELECT GAME" class="subtitle" />
+            <ui:VisualElement class="cards">
+                <ui:Button name="card-death" class="card accent-orange">
+                    <ui:VisualElement name="emblem-death" class="emblem" />
+                    <ui:Label text="WELL OF DEATH" class="card-title" />
+                    <ui:Label text="Ram, freeze and drag rival cars into the hazard pits. Survive the arena." class="card-desc" />
+                </ui:Button>
+                <ui:Button name="card-team" class="card accent-red">
+                    <ui:VisualElement name="emblem-team" class="emblem" />
+                    <ui:Label text="TEAM BATTLE" class="card-title" />
+                    <ui:Label text="4 vs 4. Shoot to freeze, hook and tow rivals into the destruction zones." class="card-desc" />
+                </ui:Button>
+                <ui:Button name="card-football" class="card accent-cyan">
+                    <ui:VisualElement name="emblem-football" class="emblem" />
+                    <ui:Label text="CAR FOOTBALL" class="card-title" />
+                    <ui:Label text="Boost, dash and smash the ball into the goal. 2 vs 2, 3 minutes." class="card-desc" />
+                </ui:Button>
+            </ui:VisualElement>
+            <ui:VisualElement class="bottom-bar">
+                <ui:Button name="btn-garage" text="GARAGE" class="pill" />
+                <ui:Button name="btn-settings" text="SETTINGS" class="pill" />
+                <ui:Button name="btn-lab" text="VEHICLE LAB" class="pill" />
+                <ui:VisualElement class="spacer" />
+                <ui:Label name="coins" text="COINS 0" class="coins" />
+                <ui:Button name="btn-exit" text="EXIT" class="pill pill-danger" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="garage-screen" class="screen overlay hidden">
+            <ui:VisualElement class="panel panel-wide">
+                <ui:Label text="GARAGE" class="panel-title" />
+                <ui:VisualElement class="garage-body">
+                    <ui:VisualElement class="preview-frame">
+                        <ui:VisualElement name="preview-body" class="preview-body" />
+                        <ui:VisualElement name="preview-sticker" class="preview-sticker" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="garage-options">
+                        <ui:Label text="PAINT" class="section" />
+                        <ui:VisualElement name="paint-grid" class="swatch-grid" />
+                        <ui:Label text="STICKER" class="section" />
+                        <ui:VisualElement name="sticker-row" class="swatch-grid" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Button name="garage-done" text="DONE" class="primary" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="settings-screen" class="screen overlay hidden">
+            <ui:VisualElement class="panel">
+                <ui:Label text="SETTINGS" class="panel-title" />
+                <ui:VisualElement name="settings-list" class="settings-list" />
+                <ui:Button name="settings-done" text="DONE" class="primary" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="quit-screen" class="screen overlay hidden">
+            <ui:VisualElement class="panel panel-small">
+                <ui:Label text="EXIT GAME?" class="panel-title" />
+                <ui:VisualElement class="button-row">
+                    <ui:Button name="quit-yes" text="EXIT" class="primary" />
+                    <ui:Button name="quit-no" text="STAY" class="primary secondary" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

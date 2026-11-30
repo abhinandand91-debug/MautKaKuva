@@ -54,6 +54,8 @@ namespace MautKaKuva.Simulation
             return null;
         }
 
+        public bool InputGated { get; set; }
+
         public CarState Player => FindCar(PlayerCarId);
 
         public bool AreHostile(CarTeam first, CarTeam second)

@@ -26,6 +26,8 @@ namespace MautKaKuva.Simulation
             player.PreviousPosition = player.Position;
             player.Heading = 0f;
             player.PreviousHeading = 0f;
+            player.TurretYaw = 0f;
+            player.PreviousTurretYaw = 0f;
             player.Stop();
             player.ForceDropTow();
             player.Health = player.StartHealth;

@@ -4,8 +4,36 @@ using UnityEngine;
 
 namespace MautKaKuva.UI
 {
+    public enum SlotState
+    {
+        Ready,
+        Active,
+        Cooling,
+        Empty
+    }
+
     public static class SlotCooldown
     {
+        public static SlotState StateOf(EquippedWeapon weapon)
+        {
+            if (IsActive(weapon))
+            {
+                return SlotState.Active;
+            }
+
+            if (Unavailable(weapon) >= 1f && weapon.Data.Kind != WeaponKind.Boost && weapon.Data.Kind != WeaponKind.Shield)
+            {
+                return SlotState.Empty;
+            }
+
+            if ((weapon.Data.Kind == WeaponKind.Boost || weapon.Data.Kind == WeaponKind.Shield) && weapon.Cooldown.IsRunning)
+            {
+                return SlotState.Cooling;
+            }
+
+            return SlotState.Ready;
+        }
+
         public static bool IsActive(EquippedWeapon weapon)
         {
             return weapon.Active.IsRunning;

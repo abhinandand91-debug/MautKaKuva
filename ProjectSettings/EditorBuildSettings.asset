@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Boot.unity
     guid: 64a217b7030fa42f3ac70f8696d3f0b7
   - enabled: 1
+    path: Assets/_Project/Scenes/MenuToolkit.unity
+    guid: 2375a817f584641e2b15a72531154b17
+  - enabled: 1
     path: Assets/_Project/Scenes/Menu.unity
     guid: 9bdfab6a4dc314c39ab1222f2d3fb726
   - enabled: 1
@@ -20,5 +23,11 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/TeamBattle.unity
     guid: 0a5516848d5f04d889017183e2ee6496
+  - enabled: 1
+    path: Assets/_Project/Scenes/VehicleLab.unity
+    guid: 375b8e737071547b2b0e1e553e806a62
+  - enabled: 1
+    path: Assets/_Project/Scenes/Garage.unity
+    guid: 6f06b10b2666e442696fa6721fa0b6d7
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

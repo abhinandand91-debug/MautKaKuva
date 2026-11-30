@@ -8,6 +8,8 @@ namespace MautKaKuva.EditorTools
     public static class DeathCarModelBuilder
     {
         private const float WheelGrowth = 1.8f;
+        private const float SunkenWheelGrowth = 1.3f;
+        private const float WheelOutset = 0.02f;
         private static readonly string[] BodyPrefixes = { "Body", "Fender", "Hood" };
 
         public static VehicleModelParts Build(Transform root, GameObject asset, float targetLength, Color bodyTint, bool monsterStance)
@@ -21,7 +23,11 @@ namespace MautKaKuva.EditorTools
 
             if (monsterStance)
             {
-                RaiseOnBigWheels(instance);
+                RaiseOnBigWheels(instance, WheelGrowth);
+            }
+            else
+            {
+                RevealSunkenWheels(instance);
             }
 
             VehicleModelParts parts = new VehicleModelParts { FrontZ = targetLength * 0.5f, UsesPackAddOns = true };
@@ -41,7 +47,7 @@ namespace MautKaKuva.EditorTools
             instance.transform.position += new Vector3(-bounds.center.x, -bounds.min.y, -bounds.center.z);
         }
 
-        private static void RaiseOnBigWheels(GameObject instance)
+        private static void RaiseOnBigWheels(GameObject instance, float growth)
         {
             List<Transform> wheels = FindWheels(instance);
 
@@ -58,7 +64,7 @@ namespace MautKaKuva.EditorTools
             }
 
             oldRadius /= wheels.Count;
-            float newRadius = oldRadius * WheelGrowth;
+            float newRadius = oldRadius * growth;
             float lift = newRadius - oldRadius;
 
             foreach (Transform child in instance.transform)
@@ -71,9 +77,58 @@ namespace MautKaKuva.EditorTools
 
             foreach (Transform wheel in wheels)
             {
-                wheel.localScale *= WheelGrowth;
+                wheel.localScale *= growth;
                 wheel.position = new Vector3(wheel.position.x, newRadius, wheel.position.z);
             }
+        }
+
+        private static void RevealSunkenWheels(GameObject instance)
+        {
+            List<Transform> wheels = FindWheels(instance);
+
+            if (wheels.Count == 0)
+            {
+                return;
+            }
+
+            float bodyHalfWidth = BodyHalfWidth(instance, wheels);
+            float worstGap = 0f;
+
+            foreach (Transform wheel in wheels)
+            {
+                Bounds b = wheel.GetComponent<MeshRenderer>().bounds;
+                worstGap = Mathf.Max(worstGap, bodyHalfWidth - (Mathf.Abs(b.center.x) + b.extents.x));
+            }
+
+            if (worstGap < 0.02f)
+            {
+                return;
+            }
+
+            RaiseOnBigWheels(instance, SunkenWheelGrowth);
+
+            foreach (Transform wheel in wheels)
+            {
+                Bounds b = wheel.GetComponent<MeshRenderer>().bounds;
+                float outer = Mathf.Abs(b.center.x) + b.extents.x;
+                float push = bodyHalfWidth - outer + WheelOutset;
+                wheel.position += new Vector3(Mathf.Sign(b.center.x) * push, 0f, 0f);
+            }
+        }
+
+        private static float BodyHalfWidth(GameObject instance, List<Transform> wheels)
+        {
+            float half = 0f;
+
+            foreach (Renderer renderer in instance.GetComponentsInChildren<Renderer>())
+            {
+                if (!wheels.Contains(renderer.transform))
+                {
+                    half = Mathf.Max(half, Mathf.Max(Mathf.Abs(renderer.bounds.min.x), Mathf.Abs(renderer.bounds.max.x)));
+                }
+            }
+
+            return half;
         }
 
         private static List<Transform> FindWheels(GameObject instance)

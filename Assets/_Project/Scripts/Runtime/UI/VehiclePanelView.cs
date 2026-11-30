@@ -56,6 +56,8 @@ namespace MautKaKuva.UI
             root.SetActive(false);
         }
 
+        public bool IsOpen => root.activeSelf;
+
         public void Show()
         {
             index = IndexOf(inventory.SelectedId);

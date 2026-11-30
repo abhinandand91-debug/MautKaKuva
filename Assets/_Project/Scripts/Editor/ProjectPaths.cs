@@ -12,6 +12,10 @@ namespace MautKaKuva.EditorTools
         public const string Prefabs = Root + "/Prefabs";
         public const string Materials = Root + "/Art/Materials";
         public const string Scenes = Root + "/Scenes";
+        public const string UiToolkit = Root + "/UiToolkit";
+        public const string MenuToolkitScene = Scenes + "/MenuToolkit.unity";
+        public const string VehicleLabScene = Scenes + "/VehicleLab.unity";
+        public const string GarageScene = Scenes + "/Garage.unity";
         public const string GameplayScene = Scenes + "/Gameplay.unity";
         public const string BootScene = Scenes + "/Boot.unity";
         public const string MenuScene = Scenes + "/Menu.unity";
@@ -35,6 +39,12 @@ namespace MautKaKuva.EditorTools
         public const string BallEmblemSprite = UiArt + "/BallEmblem.png";
         public const string HeartSprite = UiArt + "/Heart.png";
         public const string CrosshairSprite = UiArt + "/Crosshair.png";
+        public const string TurnArrowSprite = UiArt + "/TurnArrow.png";
+
+        public static string IconPath(string name)
+        {
+            return UiArt + "/Icon" + name + ".png";
+        }
         public const string StarSprite = UiArt + "/Star.png";
         public const string TextureArt = Root + "/Art/Textures";
         public const string FloorTexture = TextureArt + "/Floor.png";

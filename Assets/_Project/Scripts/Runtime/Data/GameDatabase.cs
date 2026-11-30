@@ -16,7 +16,6 @@ namespace MautKaKuva.Data
         [SerializeField] private FootballData football;
         [SerializeField] private TeamBattleData teamBattle;
         [SerializeField] private VehicleCatalog vehicles;
-        [SerializeField] private TrailCatalog trails;
 
         public GameConfig Config => config;
         public CarTuningData PlayerTuning => playerTuning;
@@ -29,6 +28,5 @@ namespace MautKaKuva.Data
         public FootballData Football => football;
         public TeamBattleData TeamBattle => teamBattle;
         public VehicleCatalog Vehicles => vehicles;
-        public TrailCatalog Trails => trails;
     }
 }

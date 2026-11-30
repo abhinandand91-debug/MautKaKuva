@@ -44,6 +44,8 @@ namespace MautKaKuva.UI
             Refresh();
         }
 
+        public bool IsOpen => root.activeSelf;
+
         public void Show()
         {
             root.SetActive(true);

@@ -54,6 +54,7 @@ namespace MautKaKuva.Flow
                 input,
                 new TeamBattleGateSystem(),
                 new CarTimerSystem(),
+                new TurretSystem(),
                 new WeaponSystem(),
                 new MovementSystem(),
                 new CollisionSystem(),

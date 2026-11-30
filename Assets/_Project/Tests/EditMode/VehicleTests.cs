@@ -143,6 +143,90 @@ namespace MautKaKuva.Tests
             return data;
         }
 
+        private static void FollowStick(CarState car, Vector2 stick, float seconds, out float maxOvershoot)
+        {
+            float target = AngleUtilHeading(stick);
+            float start = car.Heading;
+            maxOvershoot = 0f;
+            int steps = Mathf.RoundToInt(seconds / Step);
+
+            for (int i = 0; i < steps; i++)
+            {
+                Vector2 drive = MautKaKuva.Controls.SteeringAssist.Direction(stick, car.Heading, 0f, CarDynamics.LateralSpeed(car), 0.5f, car.YawRate, car.Speed);
+                car.Input.Steer = drive.x;
+                car.Input.Throttle = drive.y;
+                CarDynamics.Step(car, Step);
+                float past = Mathf.DeltaAngle(target, car.Heading) * Mathf.Sign(Mathf.DeltaAngle(start, target));
+                maxOvershoot = Mathf.Max(maxOvershoot, past);
+            }
+        }
+
+        private static float AngleUtilHeading(Vector2 stick)
+        {
+            return MautKaKuva.Utils.AngleUtil.HeadingOf(stick);
+        }
+
+        [Test]
+        public void StickPulledBackBacksAStuckCarAwayFromTheWall()
+        {
+            foreach (string id in new[] { "buggy", "tuktuk", "suv", "monster", "supercar" })
+            {
+                CarState car = Spawn(Vehicle(id).Tuning);
+                Vector2 start = car.Position;
+
+                for (int i = 0; i < Mathf.RoundToInt(2f / Step); i++)
+                {
+                    Vector2 drive = MautKaKuva.Controls.SteeringAssist.Direction(Vector2.down, car.Heading, 0f, CarDynamics.LateralSpeed(car), 0.5f, car.YawRate, car.Speed);
+                    car.Input.Steer = drive.x;
+                    car.Input.Throttle = drive.y;
+                    CarDynamics.Step(car, Step);
+                }
+
+                Vector2 back = -MautKaKuva.Utils.AngleUtil.Forward(car.Heading);
+                Assert.Greater(Vector2.Dot(car.Position - start, back), 2f, id + " did not back away");
+            }
+        }
+
+        [Test]
+        public void SteeringALongBendKeepsMostOfTheSpeed()
+        {
+            foreach (string id in new[] { "buggy", "tuktuk", "suv", "monster", "supercar" })
+            {
+                CarState car = Spawn(Vehicle(id).Tuning);
+                car.Input.Throttle = 1f;
+                Run(car, 8f);
+                float top = car.Speed;
+                Vector2 stick = new Vector2(0.25f, 0.6f);
+
+                for (int i = 0; i < Mathf.RoundToInt(3f / Step); i++)
+                {
+                    Vector2 drive = MautKaKuva.Controls.SteeringAssist.Direction(stick, car.Heading, car.Heading, CarDynamics.LateralSpeed(car), 0.5f, car.YawRate, car.Speed);
+                    car.Input.Steer = drive.x;
+                    car.Input.Throttle = drive.y;
+                    CarDynamics.Step(car, Step);
+                }
+
+                Assert.Greater(car.Speed, top * 0.85f, id + " lost speed " + car.Speed + " of " + top);
+            }
+        }
+
+        [Test]
+        public void EveryVehicleFollowsTheStickDirectionWithoutWobble()
+        {
+            foreach (string id in new[] { "buggy", "tuktuk", "suv", "monster", "supercar" })
+            {
+                CarState car = Spawn(Vehicle(id).Tuning);
+                car.Input.Throttle = 0.6f;
+                Run(car, 2f);
+                Vector2 stick = new Vector2(0.8f, 0.6f).normalized;
+                FollowStick(car, stick, 6f, out float overshoot);
+                float error = Mathf.Abs(Mathf.DeltaAngle(car.Heading, AngleUtilHeading(stick)));
+
+                Assert.Less(error, 12f, id + " heading error " + error);
+                Assert.Less(overshoot, 18f, id + " overshoot " + overshoot);
+            }
+        }
+
         [Test]
         public void OnlyTheFrontWheelsSteerOnEveryVehicle()
         {

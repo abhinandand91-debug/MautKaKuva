@@ -15,6 +15,14 @@ namespace MautKaKuva.UI
         [SerializeField] private Text livesText;
         [SerializeField] private Text[] slotTexts;
         [SerializeField] private Image[] slotCooldowns;
+        [SerializeField] private Image[] slotIcons;
+        [SerializeField] private Color readyIconColor = Color.white;
+        [SerializeField] private Color activeIconColor = new Color(0.45f, 0.95f, 1f);
+        [SerializeField] private Color coolingIconColor = new Color(1f, 1f, 1f, 0.4f);
+        [SerializeField] private Color emptyIconColor = new Color(1f, 0.35f, 0.3f, 0.5f);
+        private const float PulseSeconds = 0.25f;
+        private readonly SlotState[] shownIconStates = { (SlotState)(-1), (SlotState)(-1) };
+        private readonly float[] pulseLeft = new float[2];
         [SerializeField] private Color cooldownColor = new Color(0f, 0f, 0f, 0.62f);
         [SerializeField] private Color activeColor = new Color(0.35f, 0.9f, 1f, 0.5f);
         [SerializeField] private Color healthyColor = new Color(0.25f, 0.85f, 0.35f);
@@ -53,6 +61,7 @@ namespace MautKaKuva.UI
             ShowLives(context.PlayerLives);
             ShowSlots(player);
             ShowCooldowns(player);
+            ShowIcons(player);
         }
 
         private void ResetCache()
@@ -120,6 +129,52 @@ namespace MautKaKuva.UI
 
             shownLives = lives;
             livesText.text = "LIVES " + lives;
+        }
+
+        private void ShowIcons(CarState player)
+        {
+            if (slotIcons == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < slotIcons.Length && i < shownIconStates.Length; i++)
+            {
+                ShowIcon(player, i);
+            }
+        }
+
+        private void ShowIcon(CarState player, int index)
+        {
+            Image icon = slotIcons[index];
+
+            if (icon == null || index >= player.Weapons.Count)
+            {
+                return;
+            }
+
+            SlotState state = SlotCooldown.StateOf(player.Weapons[index]);
+
+            if (state != shownIconStates[index])
+            {
+                if (shownIconStates[index] == SlotState.Cooling && state == SlotState.Ready)
+                {
+                    pulseLeft[index] = PulseSeconds;
+                }
+
+                shownIconStates[index] = state;
+                icon.color = state == SlotState.Active ? activeIconColor : (state == SlotState.Cooling ? coolingIconColor : (state == SlotState.Empty ? emptyIconColor : readyIconColor));
+            }
+
+            if (pulseLeft[index] > 0f)
+            {
+                pulseLeft[index] = Mathf.Max(0f, pulseLeft[index] - Time.unscaledDeltaTime);
+                icon.rectTransform.localScale = Vector3.one * (1f + 0.3f * (pulseLeft[index] / PulseSeconds));
+            }
+            else if (icon.rectTransform.localScale.x != 1f)
+            {
+                icon.rectTransform.localScale = Vector3.one;
+            }
         }
 
         private void ShowCooldowns(CarState player)
